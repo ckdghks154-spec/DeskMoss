@@ -74,7 +74,7 @@ footer{color:var(--ink-2);font-size:12px;text-align:center;padding:24px}
   <div class="card"><b>일할 때 같이 큰다</b><p>꺼져 있던 시간에는 자라지 않는다. 하루 8시간이면 이슬 약 900개.</p></div>
 </div>
 
-<h2>디자인 시안 — 톤 두 가지</h2>
+<h2>디자인 시안 — 완전히 다른 두 방향</h2>
 <div class="tonebar">
   <span style="color:var(--ink-2);font-size:13px">실제 크기(3배) · 실제 게임과 같은 8 FPS</span>
   <span style="flex:1"></span>
@@ -83,20 +83,162 @@ footer{color:var(--ink-2);font-size:12px;text-align:center;padding:24px}
 <div id="tones"></div>
 
 <table>
-  <thead><tr><th></th><th>A. 맑은 아침</th><th>B. 포근한 숲</th></tr></thead>
+  <thead><tr><th></th><th>A. 맑은 아침</th><th>B. 말랑 마리모</th></tr></thead>
   <tbody>
-    <tr><td>느낌</td><td>선명하고 경쾌한 봄 이끼</td><td>차분하고 따뜻한 오후 숲</td></tr>
-    <tr><td>색</td><td>밝은 초록 · 하늘색 이슬 · 빨간 버섯</td><td>올리브 · 호박색 · 민트 이슬 · 주황 금잔화</td></tr>
-    <tr><td>모스링 4종</td><td>초록 · 가을 · 서리 · 벚꽃</td><td>올리브 · 호박 · 세이지 · 자두</td></tr>
-    <tr><td>밤</td><td>푸른 밤, 연두빛 반딧불이</td><td>보랏빛 밤, 호박색 반딧불이</td></tr>
-    <tr><td>잘 맞는 화면</td><td>밝은 배경화면, 라이트 모드</td><td>어두운 배경화면, 다크 모드</td></tr>
+    <tr><td>그림 방식</td><td>픽셀아트 (320×48 을 정수배 확대)</td><td>부드러운 도형 (화면 해상도 그대로 그림)</td></tr>
+    <tr><td>느낌</td><td>레트로 · 아기자기 · 선명</td><td>말랑 · 포근 · 그림책/스티커</td></tr>
+    <tr><td>모스링</td><td>이끼 두건 쓴 꼬마 (초록·가을·서리·벚꽃)</td><td>털뭉치 마리모 (세이지·복숭아·라벤더·버터)</td></tr>
+    <tr><td>밤</td><td>푸른 밤, 반짝이는 픽셀 반딧불이</td><td>남색 밤, 은은하게 번지는 빛</td></tr>
+    <tr><td>고해상도 모니터</td><td>2·3·4배만</td><td>어떤 배율도 선명</td></tr>
+    <tr><td>만들 때 부담</td><td>기획안 그대로. 가장 가벼움</td><td>가장자리 부드럽게(안티앨리어싱) → GPU 조금 더. 검은 배경 대체 모드에선 가장자리가 거칠어짐. 숫자용 글꼴 필요</td></tr>
   </tbody>
 </table>
-<div class="ask">어느 톤이 더 좋은지, 섞고 싶은 부분이 있는지 알려주세요.</div>
+<div class="ask">어느 쪽이 더 좋은지, 섞고 싶은 부분이 있는지 알려주세요.</div>
 
 </main>
-<footer>Desk Moss · 기획안 R3 기준 시안 · 화면은 브라우저에서 코드로 그린 실제 픽셀입니다</footer>
+<footer>Desk Moss · 기획안 R3 기준 시안 · 화면은 이미지 파일 없이 코드로 그린 실제 화면입니다</footer>
 
+<script>
+// ── B. 말랑 마리모: 픽셀이 아니라 부드러운 도형(벡터)으로 그린다 ──
+var SW = 320, SH = 48, SGX = 88;
+var SOFT = {
+  name:'B. 말랑 마리모', desc:'픽셀 대신 부드러운 도형. 털뭉치 같은 마리모 모스링, 파스텔 색, 그림자와 광택. 그림책·스티커 느낌.',
+  g:{ back:'#c9e0bd', top:'#9fcd92', mid:'#78ad7a', deep:'#4f8662', fuzz:'#b5dfa5', dot:'#5f966a' },
+  bodies:[['#86c592','#b8e5bd','#5f9e6c'],['#f4b894','#fbdcc6','#d08a68'],['#bcaae3','#e0d6f6','#8f7dc0'],['#f2d97c','#faedb8','#c9ac4e']],
+  names:['세이지','복숭아','라벤더','버터'],
+  eye:'#3a3340', blush:'rgba(255,128,140,.5)', feet:'#f7eedc', dew:'#a6dcf2', petal:'#ffffff', cen:'#ffcf5a',
+  cap:'#f29a84', stem:'#f6ecd9', stone:'#cfc9bd', heart:'#ff7d8f', fly:'#fff3a0', leaf:'#8fd17c', stalk:'#5d9a5e'
+};
+function sGround(x) { var y = 38 + 1.4 * Math.sin(x * 0.045 + 1) + 0.8 * Math.sin(x * 0.13); if (x < SGX + 10) y += (SGX + 10 - x) * 0.9; return y; }
+function sEll(c, x, y, rx, ry, rot) { c.beginPath(); c.ellipse(x, y, Math.max(rx, .01), Math.max(ry, .01), rot || 0, 0, Math.PI * 2); c.fill(); }
+function sDew(c, x, y, k) {
+  k = k || 1; c.fillStyle = SOFT.dew; c.beginPath(); c.moveTo(x, y - 3.4 * k);
+  c.quadraticCurveTo(x + 2.3 * k, y - 0.6 * k, x + 2 * k, y + 0.5 * k); c.arc(x, y + 0.5 * k, 2 * k, 0, Math.PI);
+  c.quadraticCurveTo(x - 2.3 * k, y - 0.6 * k, x, y - 3.4 * k); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.9)'; sEll(c, x - 0.7 * k, y - 0.1 * k, 0.5 * k, 0.9 * k, -0.3);
+}
+function sMoss(c, cx, o) {
+  var B = SOFT.bodies[o.v || 0], s = o.s || 0, lift = o.lift || 0, dir = o.flip ? -1 : 1;
+  var rx = 7 * (1 + 0.13 * s), ry = 6.3 * (1 - 0.13 * s), gy = sGround(cx) - lift, cy = gy - ry - 0.8;
+  c.fillStyle = 'rgba(30,60,35,' + (0.22 - lift * 0.03) + ')'; sEll(c, cx, sGround(cx) + 0.3, rx * (0.85 - lift * 0.04), 1.2);
+  c.fillStyle = SOFT.feet; sEll(c, cx - 3, gy - 0.7 - (o.foot === 1 ? 0.9 : 0), 1.7, 1.05); sEll(c, cx + 3, gy - 0.7 - (o.foot === 2 ? 0.9 : 0), 1.7, 1.05);
+  var a;
+  c.fillStyle = B[2]; for (a = 0; a < Math.PI * 2; a += Math.PI / 9) sEll(c, cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, 1.5, 1.5);
+  c.fillStyle = B[0]; sEll(c, cx, cy, rx, ry);
+  for (a = Math.PI * 1.05; a < Math.PI * 1.95; a += Math.PI / 8) sEll(c, cx + Math.cos(a) * (rx - 0.2), cy + Math.sin(a) * (ry - 0.2), 1.4, 1.4);
+  c.fillStyle = B[1]; sEll(c, cx - rx * 0.34, cy - ry * 0.42, rx * 0.36, ry * 0.26, -0.3);
+  c.save(); c.translate(cx, cy - ry - 0.4); c.rotate((o.sway || 0) * 0.18 - 0.05);
+  c.strokeStyle = SOFT.stalk; c.lineWidth = 0.8; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(0, 0.6); c.quadraticCurveTo(0.6, -1.5, 0, -3); c.stroke();
+  c.fillStyle = SOFT.leaf; sEll(c, -1.5, -3.1, 1.7, 0.85, 0.5); sEll(c, 1.4, -3.6, 1.7, 0.85, -0.5);
+  c.restore();
+  var fx = cx + dir * 1.1, ey = cy + 0.7, e = o.eyes || 'open';
+  c.strokeStyle = SOFT.eye; c.lineWidth = 0.6; c.lineCap = 'round';
+  [-2.5, 2.5].forEach(function (d) {
+    var ex = fx + d;
+    if (e === 'open') { c.fillStyle = SOFT.eye; sEll(c, ex, ey, 1.05, 1.15); c.fillStyle = '#fff'; sEll(c, ex - 0.35, ey - 0.45, 0.42, 0.42); }
+    else if (e === 'blink') { c.beginPath(); c.moveTo(ex - 1, ey + 0.3); c.lineTo(ex + 1, ey + 0.3); c.stroke(); }
+    else if (e === 'happy') { c.beginPath(); c.arc(ex, ey + 0.8, 1, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
+    else { c.beginPath(); c.arc(ex, ey - 0.2, 1, Math.PI * 0.15, Math.PI * 0.85); c.stroke(); }
+  });
+  c.fillStyle = SOFT.blush; sEll(c, fx - 4, ey + 1.6, 1.3, 0.75); sEll(c, fx + 4, ey + 1.6, 1.3, 0.75);
+  c.lineWidth = 0.5; c.beginPath(); c.arc(fx, ey + 1.4, e === 'happy' ? 0.9 : 0.6, Math.PI * 0.15, Math.PI * 0.85); c.stroke();
+}
+function sHeart(c, x, y, k, al) {
+  c.globalAlpha = al; c.fillStyle = SOFT.heart; c.beginPath(); c.moveTo(x, y + 1.6 * k);
+  c.bezierCurveTo(x - 3 * k, y - 0.5 * k, x - 1.4 * k, y - 2.6 * k, x, y - 1 * k);
+  c.bezierCurveTo(x + 1.4 * k, y - 2.6 * k, x + 3 * k, y - 0.5 * k, x, y + 1.6 * k); c.fill(); c.globalAlpha = 1;
+}
+function sProps(c) {
+  function sprig(x) { var y = sGround(x); c.strokeStyle = SOFT.stalk; c.lineWidth = 0.7; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 1, y - 4, x + 0.5, y - 8); c.stroke(); c.fillStyle = SOFT.leaf; [[-1.6,-3,0.6],[1.4,-4.5,-0.6],[-1.2,-6.4,0.5],[1.2,-7.6,-0.5]].forEach(function (l) { sEll(c, x + l[0], y + l[1], 1.7, 0.8, l[2]); }); }
+  function flower(x, col) { var y = sGround(x) - 5; c.strokeStyle = SOFT.stalk; c.lineWidth = 0.6; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 5); c.stroke(); c.fillStyle = col; for (var i = 0; i < 5; i++) { var a = i / 5 * Math.PI * 2; sEll(c, x + Math.cos(a) * 1.2, y + Math.sin(a) * 1.2, 1, 1); } c.fillStyle = SOFT.cen; sEll(c, x, y, 0.8, 0.8); }
+  function mush(x, k) { var y = sGround(x); c.fillStyle = SOFT.stem; c.beginPath(); c.roundRect(x - 1.1 * k, y - 3.5 * k, 2.2 * k, 3.5 * k, 0.8 * k); c.fill(); c.fillStyle = SOFT.cap; c.beginPath(); c.ellipse(x, y - 3.4 * k, 3.4 * k, 2.8 * k, 0, Math.PI, 0); c.fill(); c.fillStyle = '#fff'; sEll(c, x - 1.3 * k, y - 4.6 * k, 0.55 * k, 0.55 * k); sEll(c, x + 1.2 * k, y - 5.2 * k, 0.45 * k, 0.45 * k); }
+  function stone(x) { var y = sGround(x); c.fillStyle = SOFT.stone; sEll(c, x, y - 1.2, 3, 2); c.fillStyle = 'rgba(255,255,255,.5)'; sEll(c, x - 1, y - 2, 1, 0.5); }
+  sprig(100); flower(112, '#fff'); stone(149); flower(198, '#ffb3c7'); flower(205, '#fff'); sprig(254); mush(300, 1); mush(308, 0.65); flower(315, '#ffb3c7');
+}
+function sScene(c, t, night) {
+  c.clearRect(0, 0, SW, SH);
+  var x, g = SOFT.g;
+  c.fillStyle = g.back; c.beginPath(); c.moveTo(SGX + 14, SH);
+  for (x = SGX + 14; x <= SW; x += 2) c.lineTo(x, sGround(x) - 3 + 2 * Math.sin(x * 0.07));
+  c.lineTo(SW, SH); c.fill();
+  var gr = c.createLinearGradient(0, 34, 0, SH); gr.addColorStop(0, g.top); gr.addColorStop(0.45, g.mid); gr.addColorStop(1, g.deep);
+  c.fillStyle = gr; c.beginPath(); c.moveTo(SGX, SH);
+  for (x = SGX; x <= SW; x += 1) c.lineTo(x, sGround(x)); c.lineTo(SW, SH); c.fill();
+  for (x = SGX + 5; x < SW; x += 3.3) { c.fillStyle = (Math.round(x) % 2) ? g.top : g.fuzz; sEll(c, x, sGround(x) + 0.7, 1.9, 1.9); }
+  c.fillStyle = g.dot; for (var i = 0; i < 40; i++) { x = SGX + 8 + (i * 37) % 226; sEll(c, x, sGround(x) + 4 + (i * 13) % 6, 0.5, 0.5); }
+  sProps(c);
+  var dews = [];
+  function dew(x, y) { dews.push([x, y]); sDew(c, x, y); }
+  dew(141, sGround(141) - 2.2); dew(285, sGround(285) - 2.2);
+  var fp = t % 48; if (fp < 44) dew(178, Math.min(sGround(178) - 2.2, -4 + fp * 3));
+  var w = t % 84, wx = w < 42 ? 160 + w : 202 - (w - 42), wf = w >= 42, st = t % 2;
+  sMoss(c, wx, { v:0, s: st ? 0 : -0.7, lift: st ? 0 : 0.8, foot: st ? 1 : 2, sway: st ? 1 : -1, flip: wf, eyes: t % 37 === 0 ? 'blink' : 'open' });
+  sMoss(c, 130, { v:1, s: 0.35 * Math.sin(t * 0.6), sway: Math.sin(t * 0.3), flip: wx < 130, eyes: night ? 'sleep' : (t % 29 === 3 ? 'blink' : 'open') });
+  var p = t % 40, hx = 238, o = { v:2, sway: Math.sin(t * 0.8) };
+  if (p <= 14) { hx = 224 + p * 0.95; o.s = p % 2 ? 0 : -0.7; o.lift = p % 2 ? 0 : 0.7; o.foot = p % 2 ? 1 : 2; }
+  else if (p <= 16) { hx = 238; o.s = 0.9; }
+  else if (p <= 20) { hx = 238; o.s = -0.9; o.lift = [3, 5.5, 5.5, 3][p - 17]; }
+  else if (p === 21) { hx = 238; o.s = 1; o.eyes = 'happy'; }
+  else if (p <= 27) { hx = 238; o.eyes = 'happy'; o.s = 0.4 * Math.sin(p * 1.6); }
+  else { hx = 238 - (p - 28) * 1.2; o.flip = true; o.s = p % 2 ? 0 : -0.7; o.lift = p % 2 ? 0 : 0.7; o.foot = p % 2 ? 1 : 2; }
+  if (p < 21 || p > 36) dew(246, sGround(246) - 2.2);
+  sMoss(c, hx, o);
+  if (p >= 21 && p <= 31) sHeart(c, hx + 5, sGround(hx) - 18 - (p - 21) * 1.2, 1.2, 1 - (p - 21) / 12);
+  sMoss(c, 272, { v:3, s: night ? 0.6 : 0.3 * Math.sin(t * 0.8), flip: true, sway: Math.sin(t * 0.25), eyes: night ? 'sleep' : (t % 23 === 5 ? 'blink' : 'open') });
+  if (night) {
+    c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(24,30,84,.5)'; c.fillRect(0, 0, SW, SH);
+    c.globalCompositeOperation = 'source-over';
+    dews.forEach(function (d) { var rg = c.createRadialGradient(d[0], d[1], 0, d[0], d[1], 5); rg.addColorStop(0, 'rgba(170,230,255,.55)'); rg.addColorStop(1, 'rgba(170,230,255,0)'); c.fillStyle = rg; sEll(c, d[0], d[1], 5, 5); sDew(c, d[0], d[1]); });
+    for (var f = 0; f < 6; f++) {
+      var al = 0.55 + 0.45 * Math.sin(t * 0.7 + f * 1.7); if (al < 0.15) continue;
+      var X = 110 + f * 36 + 5 * Math.sin(t * 0.3 + f), Y = 16 + 7 * Math.sin(t * 0.2 + f * 2);
+      var rg2 = c.createRadialGradient(X, Y, 0, X, Y, 3.5); rg2.addColorStop(0, 'rgba(255,240,150,' + al + ')'); rg2.addColorStop(1, 'rgba(255,240,150,0)');
+      c.fillStyle = rg2; sEll(c, X, Y, 3.5, 3.5); c.fillStyle = SOFT.fly; sEll(c, X, Y, 0.6, 0.6);
+    }
+    c.fillStyle = 'rgba(225,232,255,.9)'; c.font = '700 4px Pretendard, sans-serif';
+    for (var k = 0; k < 3; k++) { var q = (t + k * 5) % 15; if (q < 12) { c.globalAlpha = 1 - q / 12; c.fillText('z', 279 + q * 0.4, sGround(272) - 15 - q); } }
+    c.globalAlpha = 1;
+  }
+  c.fillStyle = 'rgba(255,255,255,.88)'; c.beginPath(); c.roundRect(SGX + 2, 2, 27, 8, 4); c.fill();
+  sDew(c, SGX + 6.5, 6.2, 0.75);
+  c.fillStyle = '#3a3340'; c.font = '700 5.4px Pretendard, sans-serif'; c.fillText((1284 + (t >> 3)).toLocaleString(), SGX + 10, 8.1);
+}
+var softViews = [];
+function softCanvas(w, h, scale) {
+  var dpr = window.devicePixelRatio || 1, cv = document.createElement('canvas');
+  cv.width = Math.round(w * scale * dpr); cv.height = Math.round(h * scale * dpr); cv.style.width = w * scale + 'px'; cv.style.imageRendering = 'auto';
+  var c = cv.getContext('2d'); c.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0); return [cv, c];
+}
+function buildSoft(root) {
+  softViews = [];
+  var box = document.createElement('section'); box.className = 'tone';
+  var h = document.createElement('h3'); h.textContent = SOFT.name;
+  var p = document.createElement('p'); p.className = 'desc'; p.textContent = SOFT.desc;
+  box.appendChild(h); box.appendChild(p);
+  ['light', 'dark'].forEach(function (b) {
+    var wrap = document.createElement('div'); wrap.className = 'bg ' + b;
+    var sc = document.createElement('div'); sc.className = 'scene';
+    var pair = softCanvas(SW, SH, 3); sc.appendChild(pair[0]);
+    var tb = document.createElement('div'); tb.className = 'tb';
+    wrap.appendChild(sc); wrap.appendChild(tb); box.appendChild(wrap); softViews.push(pair[1]);
+  });
+  var line = document.createElement('div'); line.className = 'lineup';
+  [[{ v:0 }, SOFT.names[0]], [{ v:1 }, SOFT.names[1]], [{ v:2 }, SOFT.names[2]], [{ v:3 }, SOFT.names[3]], [{ v:0, eyes:'happy' }, '기쁨'], [{ v:0, eyes:'sleep', s:0.6 }, '잠']].forEach(function (it) {
+    var pair = softCanvas(22, 22, 5), c = pair[1];
+    var save = sGround; sGround = function () { return 20; };
+    sMoss(c, 11, it[0]); sGround = save;
+    var fig = document.createElement('figure'), cap = document.createElement('figcaption'); cap.textContent = it[1];
+    fig.appendChild(pair[0]); fig.appendChild(cap); line.appendChild(fig);
+  });
+  box.appendChild(line);
+  var sw = document.createElement('div'); sw.className = 'sw';
+  [SOFT.g.top, SOFT.g.mid, SOFT.g.deep].concat(SOFT.bodies.map(function (b) { return b[0]; })).concat([SOFT.feet, SOFT.dew, SOFT.cap, SOFT.cen, SOFT.heart]).forEach(function (col) { var s = document.createElement('span'); s.style.background = col; sw.appendChild(s); });
+  box.appendChild(sw);
+  root.appendChild(box);
+}
+function drawSoftAll(t) { softViews.forEach(function (c) { sScene(c, t, night); }); }
+</script>
 <script>
 var W = 320, H = 48, GX = 88;
 var TONES = [
@@ -111,19 +253,7 @@ var TONES = [
       stone:'#a3a395', stoneSh:'#737367', stOl:'#2c2c28', soil:'#6b4a33',
       ui:'#fffdf2', uiOl:'#1b1d22', heart:'#ff6b86', hOl:'#5a1f2c', zz:'#d6e6ff', zOl:'#2a3550', fly:'#f4ff9c' },
     VARS:[['#c6e77c','#8cc85a','#56a04b','#33703f'],['#ffd88a','#f2a44c','#d2723a','#9c4c2c'],['#c2f2e6','#76d3c4','#3f9e9a','#2a6b72'],['#ffd9e7','#f6a3c3','#d77496','#a24c6c']],
-    names:['초록','가을','서리','벚꽃'] },
-  { id:'B', name:'B. 포근한 숲', desc:'차분하고 따뜻한 오후 숲. 올리브 이끼와 호박색 빛.',
-    night:[0.5,22, 0.44,12, 0.58,40],
-    C:{ mHi:'#dcd98c', mLi:'#a7b663', mMid:'#748c4a', mDk:'#4d6539', mDeep:'#33432f', mOl:'#2b2820',
-      bHi:'#fff3df', bBase:'#f1d9b3', bSh:'#d6b088', bDeep:'#a9835c', bOl:'#3b261e',
-      eye:'#33241f', eyeHi:'#fff8ec', blush:'#ee8f7a', mouth:'#8a4a36',
-      dew:'#a9e0d3', dewSh:'#68a89d', dewOl:'#24403c',
-      pet:'#eca35f', petSh:'#c3723c', cen:'#fff0a8', wpet:'#fff4e0', flOl:'#3a2418',
-      cap:'#c9643c', capSh:'#8f3f26', spot:'#fbe9cf', stem:'#eadbbc', stemSh:'#c2a881', muOl:'#331a12',
-      stone:'#a99f8b', stoneSh:'#7a7262', stOl:'#2e2a24', soil:'#5e4030',
-      ui:'#fff6e6', uiOl:'#2a201a', heart:'#f07a6a', hOl:'#4e1e18', zz:'#f3e2c0', zOl:'#3a2e22', fly:'#ffd27a' },
-    VARS:[['#dcd98c','#a7b663','#748c4a','#4d6539'],['#ffd99c','#eaa95f','#c47b3f','#8c4f2a'],['#d3e4d4','#9fbfab','#6d927f','#47665a'],['#eccad7','#c997ae','#9c6a86','#6e465e']],
-    names:['올리브','호박','세이지','자두'] }
+    names:['초록','가을','서리','벚꽃'] }
 ];
 var night = false;
 
@@ -314,9 +444,10 @@ function build() {
     root.appendChild(box);
     views.push({ tn:tn, ctxs:ctxs });
   });
+  buildSoft(root);
 }
 var t = 0;
-function frame() { views.forEach(function (v) { var d = v.tn.compose(t); v.ctxs.forEach(function (c) { v.tn.paint(c, d, W, H); }); }); }
+function frame() { views.forEach(function (v) { var d = v.tn.compose(t); v.ctxs.forEach(function (c) { v.tn.paint(c, d, W, H); }); }); drawSoftAll(t); }
 document.getElementById('tod').addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return; night = b.dataset.t === 'night';
   tones.forEach(function (tn) { tn.resetNight(); });
