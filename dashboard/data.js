@@ -62,7 +62,8 @@ window.DESKMOSS_DATA = {
     "짧은·긴 설명 (한/영)",
     "\"관리자 창 입력은 수집하지 않음\" 문구",
     "태그: Desktop Companion, Idle, Casual, Relaxing",
-    "Desktop Companion Fest opt-in (Coming Soon 트랙)"
+    "Desktop Companion Fest opt-in (Coming Soon 트랙)",
+    "가격 확정 (기본안 $3.99) · 지역별 가격은 Steam 권장가 사용"
    ]
   },
   {
@@ -294,8 +295,8 @@ window.DESKMOSS_DATA = {
   },
   {
    "q": "가격",
-   "a": "기획안은 \"무료\", 조사 중앙값 $3.99 — 결정 필요 (기획안 R4 15장 #8)",
-   "s": "todo"
+   "a": "소액 유료로 결정 (2026-12-22). 기본안 $3.99 — 최종가는 12-31 상점 페이지 제출 전 확정",
+   "s": "doing"
   },
   {
    "q": "\"온라인 게임 집중 모드\" 트레이 메뉴",
@@ -437,5 +438,5 @@ window.DESKMOSS_DATA = {
    "s": "doing"
   }
  ],
- "updated": "2026-12-22T00:30"
+ "updated": "2026-12-22T01:00"
 };
