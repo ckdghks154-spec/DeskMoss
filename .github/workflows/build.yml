@@ -1,10 +1,11 @@
-# main 에 푸시할 때마다 GitHub 이 DeskMoss.exe 를 빌드해서 "latest" 릴리스에 올린다.
+# 모든 브랜치·PR 에서 빌드와 테스트를 돌린다. main 일 때만 exe 를 "latest" 릴리스에 올린다.
 # 팀원은 아무것도 설치하지 않고 저장소의 Releases 에서 exe 만 받으면 된다.
 name: build
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -19,7 +20,10 @@ jobs:
         run: |
           cmake -S . -B build -A x64
           cmake --build build --config Release
-      - name: latest 릴리스에 올리기
+      - name: 테스트
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: latest 릴리스에 올리기 (main 만)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

@@ -94,6 +94,7 @@ footer{color:var(--ink-2);font-size:var(--fs-meta);text-align:center;padding:20p
     <button class="tab" data-v="res">자원 목표</button>
     <button class="tab" data-v="sched">출시 일정</button>
     <button class="tab" data-v="dec">결정</button>
+    <button class="tab" data-v="act">작업 내역</button>
     <button class="tab" data-v="fb">피드백·이슈</button>
     <button class="tab" data-v="risk">리스크</button>
   </nav>
@@ -104,12 +105,14 @@ footer{color:var(--ink-2);font-size:var(--fs-meta);text-align:center;padding:20p
   <section class="view" id="v-res"></section>
   <section class="view" id="v-sched"></section>
   <section class="view" id="v-dec"></section>
+  <section class="view" id="v-act"></section>
   <section class="view" id="v-fb"></section>
   <section class="view" id="v-risk"></section>
 </main>
 <footer>기준 데이터: 저장소의 dashboard/data.js (팀 공유). 브라우저에서 고친 내용은 그 브라우저에만 남고, 저장소가 갱신되면 저장소 기준으로 돌아간다. · 근거: 기획안 R3, 선행조사 2026-12-21</footer>
 
 <script src="data.js"></script>
+<script src="activity.js"></script>
 <script>
 var KEY = 'deskmoss-dashboard-v3';
 var ST = { todo:'대기', doing:'진행', done:'완료', block:'막힘', hold:'보류' };
@@ -180,6 +183,8 @@ function renderHome() {
   });
   v.appendChild(el('div', { cls:'scroll' }, [el('table', { cls:'tbl stack' }, [el('thead', null, [el('tr', null, ['단계','상태','목표일','진행'].map(function (h) { return el('th', { text:h }); }))]), tb])]));
   var next = S.schedule.filter(function (s) { return s.d >= t && s.kind !== 'skip'; }).slice(0, 3);
+  var recent = actList().slice(0, 3);
+  if (recent.length) { v.appendChild(el('h2', { text:'최근 작업' })); var rc = el('div', { cls:'card' }); recent.forEach(function (a) { rc.appendChild(actRow(a)); }); v.appendChild(rc); }
   v.appendChild(el('h2', { text:'다가오는 일정' }));
   var c = el('div', { cls:'card' });
   next.forEach(function (s) { c.appendChild(el('div', { cls:'task' }, [el('span', { cls:'c', text:s.d }), el('span', { text:' ' + s.t })])); });
@@ -310,7 +315,25 @@ function renderFb() {
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') add(); });
   v.appendChild(el('div', { cls:'addrow' }, [inp, el('button', { cls:'btn', text:'추가', onclick:add })]));
 }
-function renderAll() { renderHome(); renderMs(); renderRes(); renderSched(); renderDec(); renderFb(); renderRisk(); }
+function actList() { return window.DESKMOSS_ACTIVITY || []; }
+function actRow(a) {
+  var when = (a.at || '').replace('T', ' ').slice(0, 16);
+  var areas = Object.keys(a.areas || {}).map(function (k) { return el('span', { cls:'chip', text:k + ' ' + a.areas[k] }); });
+  return el('div', { cls:'task' }, [
+    el('div', { style:'flex:1' }, [
+      el('div', null, [el('b', { text:a.who }), el('span', { cls:'meta', text:'  ' + a.branch + ' · ' + when + ' · 커밋 ' + a.n + '개  ' })].concat(areas)),
+      el('div', { text:(a.titles || []).join(' / ') }),
+      a.url ? el('a', { href:a.url, target:'_blank', rel:'noopener', cls:'meta', text:'바뀐 내용 보기' }) : null
+    ])
+  ]);
+}
+function renderAct() {
+  var v = clear(document.getElementById('v-act')), list = actList();
+  v.appendChild(el('p', { cls:'meta', text:'누가 어느 브랜치에 푸시하든 GitHub 가 자동으로 요약해 여기에 기록한다 (.github/workflows/activity.yml). 최신 내역은 git pull 후 새로고침.' }));
+  if (!list.length) { v.appendChild(el('div', { cls:'card', text:'아직 기록된 푸시가 없습니다.' })); return; }
+  var c = el('div', { cls:'card' }); list.forEach(function (a) { c.appendChild(actRow(a)); }); v.appendChild(c);
+}
+function renderAll() { renderHome(); renderMs(); renderRes(); renderSched(); renderDec(); renderAct(); renderFb(); renderRisk(); }
 
 document.getElementById('today').textContent = '오늘 ' + today();
 document.getElementById('tabs').addEventListener('click', function (e) {

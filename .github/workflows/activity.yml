@@ -1,0 +1,37 @@
+# 누가 어떤 브랜치에 푸시하든, 작업 내역을 요약해서 main 의 dashboard/activity.js 에 기록한다.
+# 대시보드 "작업 내역" 탭과 첫 화면에 바로 보인다.
+name: activity
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: activity
+  cancel-in-progress: false
+
+jobs:
+  summarize:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 요약해서 기록
+        run: node tools/activity.mjs
+      - name: main 에 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dashboard/activity.js
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(activity): 작업 내역 갱신 [skip ci]"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase; done
+          exit 1

@@ -16,6 +16,7 @@ C++17 + raylib 5.5 + Win32. 타이핑·클릭으로 이슬을 모아 정원을 �
 | `dashboard/index.html` | 제작 관리 대시보드 (브라우저로 열기). 데이터는 `dashboard/data.js` |
 | `docs/share/desk-moss-intro.html` | 공유용 소개 + 디자인 시안 |
 | `NOTES.md` | 명세와 다르게 한 결정과 이유 |
+| `CONTRIBUTING.md` | **같이 작업하는 법 — 브랜치 규칙, 자동 요약** |
 
 ## 받아서 실행 (설치 필요 없음)
 
