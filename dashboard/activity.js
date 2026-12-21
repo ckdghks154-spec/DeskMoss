@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T00:48:59+09:00",
+  "who": "sik8h",
+  "branch": "docs/companion-marketing-research",
+  "n": 1,
+  "areas": {
+   "문서": 1,
+   "기타": 1
+  },
+  "titles": [
+   "docs: 조사 문서 보강 — 미확인 표시·배급사·번역 범위, README 인수인계"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/ac21a87d1c48...0d21429d53a3",
+  "summary": "sik8h 님이 docs/companion-marketing-research 에 커밋 1개 — 파일 2개 (문서 1 · 기타 1). docs: 조사 문서 보강 — 미확인 표시·배급사·번역 범위, README 인수인계"
+ },
+ {
   "at": "2026-12-22T00:46:48+09:00",
   "who": "sik8h",
   "branch": "docs/companion-marketing-research",
