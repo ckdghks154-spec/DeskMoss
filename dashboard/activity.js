@@ -1,6 +1,25 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T01:50:38+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-save",
+  "n": 3,
+  "areas": {
+   "문서": 2,
+   "대시보드": 1,
+   "코드": 3,
+   "테스트": 1
+  },
+  "titles": [
+   "docs(dashboard): M4 완료 항목 체크 표시, 갱신 시각 수정",
+   "fix(save): 2차 검토 반영 — 본 파일을 못 읽어도 .bak 으로 이어 저장, 실패 반복 시 1분 간격, 테스트용 잠금 이름",
+   "docs: 저장 실패 처리 바뀐 내용을 NOTES·README 에 반영"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/f809b0b5ed8c...ec360e85b796",
+  "summary": "sik8h 님이 feat/m5-save 에 커밋 3개 — 파일 7개 (코드 3 · 문서 2 · 대시보드 1 · 테스트 1). docs(dashboard): M4 완료 항목 체크 표시, 갱신 시각 수정 / fix(save): 2차 검토 반영 — 본 파일을 못 읽어도 .bak 으로 이어 저장, 실패 반복 시 1분 간격, 테스트용 잠금 이름 / docs: 저장 실패 처리 바뀐 내용을 NOTES·README 에 반영"
+ },
+ {
   "at": "2026-12-22T01:38:26+09:00",
   "who": "sik8h",
   "branch": "feat/m5-save",
