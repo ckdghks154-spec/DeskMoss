@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T00:24:54+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "문서": 2,
+   "빌드·자동화": 2
+  },
+  "titles": [
+   "chore: 팀원 PC 자동 최신화 — build.bat 이 빌드 전에 최신 main 을 받아 반영 (#19)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/51d7c477ed41...21851d97d067",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 4개 (문서 2 · 빌드·자동화 2). chore: 팀원 PC 자동 최신화 — build.bat 이 빌드 전에 최신 main 을 받아 반영 (#19)"
+ },
+ {
   "at": "2026-12-22T00:23:03+09:00",
   "who": "marvelousjerry",
   "branch": "chore/auto-sync",
