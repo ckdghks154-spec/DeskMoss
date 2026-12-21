@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T00:09:07+09:00",
+  "who": "marvelousjerry",
+  "branch": "chore/auto-branch-rules",
+  "n": 1,
+  "areas": {
+   "기타": 3,
+   "빌드·자동화": 1,
+   "코드": 1,
+   "문서": 1
+  },
+  "titles": [
+   "chore: 팀 규칙 자동화 — main 직접 커밋 시 자동 브랜치, main 직접 푸시 차단, 열린 PR 에 main 자동 반영"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/a7c2eb4fadf1",
+  "summary": "marvelousjerry 님이 chore/auto-branch-rules 에 커밋 1개 — 파일 6개 (기타 3 · 빌드·자동화 1 · 코드 1 · 문서 1). chore: 팀 규칙 자동화 — main 직접 커밋 시 자동 브랜치, main 직접 푸시 차단, 열린 PR 에 main 자동 반영"
+ },
+ {
   "at": "2026-12-22T00:06:48+09:00",
   "who": "marvelousjerry",
   "branch": "feat/m4-shop-ui",
