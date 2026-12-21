@@ -83,5 +83,7 @@ Next Fest(6월)를 기다리지 않고 바로 출시한다.
   - **안전 게이트(`.githooks`):** `pre-commit`(비밀키·민감파일·충돌 표시·10MB 차단 + `main` 커밋 자동 분리), `commit-msg`(커밋 형식 강제), `pre-push`(`main` 직접 푸시 차단 + 단위 테스트 통과 확인), `post-commit`(선택형 안전 자동 푸시, 기본 꺼짐, `git config deskmoss.autopush true` 로 활성화).
   - **정식 버전 릴리스:** `VERSION` + `CHANGELOG.md` + 우클릭 메뉴 버전 표기(`Desk Moss vX.Y.Z (sha)`) + `vX.Y.Z` 태그 푸시 시 `release.yml` 이 테스트 통과 후 `DeskMoss-vX.Y.Z.exe` + `SHA256SUMS.txt` 발행 (`tools/release.ps1` 지원).
   - **개인 버전 (`ver/<아이디>`):** `ver/marvelousjerry`, `ver/sik8h`, `ver/ckdghks154-spec` 장기 브랜치 — `main` 자동 덮어쓰기 제외 및 `ver-<아이디>` 별도 exe 빌드.
+- **출시 홍보 조사 (2026-12-22):** `docs/research/2026-12-22-성공작-출시홍보-장기유지.md` — 성공작 7개의 찜 모으기·장기 유지 방법과
+  Coming Soon 15일 일정에 맞춘 할 일 표. 미검증: Ropuka 출시 때 팔로워 수(인터뷰 본문 접속 실패), 각 게임 출시 때 찜 수 대부분.
 - **다음:** M5 (저장·불러오기·백업·손상 복구, 업적 로직, Steam 어댑터). M4 에서 산 것·장식 배치·설정은 아직 저장되지 않는다(재시작하면 처음 상태).
   결정 대기 2건(메모리 목표, 가격)은 대시보드 결정 탭. 디자인 다듬기는 "어디가 아쉬운지" 구체화 대기.
