@@ -1,0 +1,58 @@
+# 팀원 PC 자동 최신화 — build.bat 이 빌드 전에 부른다 (cmake -P tools/sync.cmake).
+#   main 에 있으면: 최신 main 으로 빨리감기
+#   작업 브랜치에 있으면: 최신 main 을 합쳐 넣는다 (충돌 나면 되돌리고 알려 줌 — 코드는 절대 안 망가뜨림)
+#   고치던 파일(커밋 안 한 변경)이 있으면: 건드리지 않고 알려만 준다
+# 실패해도 빌드는 계속한다.
+cmake_minimum_required(VERSION 3.24)
+get_filename_component(ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+find_program(GIT git)
+if(NOT GIT OR NOT EXISTS "${ROOT}/.git")
+  return()
+endif()
+
+function(g out)
+  execute_process(COMMAND "${GIT}" ${ARGN} WORKING_DIRECTORY "${ROOT}"
+                  OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE r OUTPUT_STRIP_TRAILING_WHITESPACE)
+  set(${out} "${o}" PARENT_SCOPE)
+  set(${out}_RC "${r}" PARENT_SCOPE)
+endfunction()
+
+g(R fetch -q --prune origin)
+if(R_RC)
+  message("[desk-moss] 최신 main 을 못 받았습니다 (인터넷·로그인 확인). 지금 코드로 빌드합니다.")
+  return()
+endif()
+
+g(BRANCH symbolic-ref --short -q HEAD)
+g(BEHIND rev-list --count HEAD..origin/main)
+if(BEHIND STREQUAL "" OR BEHIND EQUAL 0)
+  message("[desk-moss] 최신 main 반영됨 (${BRANCH})")
+  return()
+endif()
+
+g(DIRTY status --porcelain --untracked-files=no)
+if(NOT DIRTY STREQUAL "")
+  message("[desk-moss] main 에 새 커밋 ${BEHIND}개가 있지만, 고치던 파일이 있어 자동 반영을 건너뜁니다.")
+  message("[desk-moss]   커밋한 뒤 build.bat 을 다시 돌리면 자동으로 반영됩니다.")
+  return()
+endif()
+
+if(BRANCH STREQUAL "main")
+  g(R merge -q --ff-only origin/main)
+  if(R_RC)
+    message("[desk-moss] 내 main 에 올리지 않은 커밋이 있어 자동 반영을 못 했습니다. 그 커밋은 브랜치로 옮겨 PR 로 올려 주세요.")
+  else()
+    message("[desk-moss] main 을 최신으로 받았습니다 (+${BEHIND} 커밋)")
+  endif()
+elseif(BRANCH STREQUAL "")
+  message("[desk-moss] 브랜치가 아닌 곳(detached)이라 자동 반영을 건너뜁니다.")
+else()
+  g(R merge -q --no-edit origin/main)
+  if(R_RC)
+    g(R merge --abort)
+    message("[desk-moss] ${BRANCH} 에 최신 main(${BEHIND} 커밋)을 합치다 충돌이 나서 되돌렸습니다. 코드는 그대로입니다.")
+    message("[desk-moss]   직접 풀기: git merge origin/main → 충돌 파일 고치기 → git add . → git commit")
+  else()
+    message("[desk-moss] ${BRANCH} 에 최신 main 을 합쳤습니다 (+${BEHIND} 커밋). 푸시하면 PR 에도 반영됩니다.")
+  endif()
+endif()

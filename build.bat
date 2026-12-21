@@ -5,6 +5,8 @@ setlocal
 for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do set VSDIR=%%i
 if not defined VSDIR (echo Visual Studio 2022 not found. & exit /b 1)
 call "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
+rem Team sync: fetch latest main and merge it into this branch (tools/sync.cmake). Skip with: set DM_NO_SYNC=1
+if not defined DM_NO_SYNC cmake -P "%~dp0tools\sync.cmake"
 cmake -S "%~dp0." -B "%~dp0build" -G Ninja -DCMAKE_BUILD_TYPE=Release || exit /b 1
 cmake --build "%~dp0build" || exit /b 1
 echo.
