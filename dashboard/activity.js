@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T00:10:48+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "코드": 7,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(shop-core): 상점 구조 — 가격·구매·장식 배치 순수 로직과 테스트 (#13)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/6e84575d4c9f...e4858fdde306",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 8개 (코드 7 · 테스트 1). feat(shop-core): 상점 구조 — 가격·구매·장식 배치 순수 로직과 테스트 (#13)"
+ },
+ {
   "at": "2026-12-22T00:10:38+09:00",
   "who": "marvelousjerry",
   "branch": "main",
