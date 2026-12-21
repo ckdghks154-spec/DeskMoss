@@ -81,8 +81,8 @@ void shop_shutdown() {
 }
 
 void shop_draw_button() {
-    art::draw_panel(302, 1, 18, 16);
-    art::draw_icon(art::ICON_SHOP, 311, 9);
+    art::draw_panel(300, 1, 20, 16); // "shop" 글자 아이콘(17px)이 들어가도록 2px 넓힘
+    art::draw_icon(art::ICON_SHOP, 310, 9);
 }
 
 void shop_draw(const ShopState& s, const econ::State& eco, const Garden& g) {

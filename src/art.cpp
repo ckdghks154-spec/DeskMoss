@@ -139,7 +139,7 @@ void buildIcons() {
     gIcons[ICON_EXPAND].pix = bake(spr::ICON_EXPAND, {Key{'A', mHi}, Key{'G', mLi}, Key{'g', mMid}}, mOl);
     gIcons[ICON_ADOPT].pix = bake(spr::ICON_ADOPT, {Key{'g', mMid}, Key{'G', mHi}, Key{'e', eye}, Key{'W', eyeHi},
                                                     Key{'p', blush}, Key{'m', mouth}}, bOl);
-    gIcons[ICON_SHOP].pix = bake(spr::ICON_SHOP, {Key{'c', coin}, Key{'C', coinHi}, Key{'d', coinSh}}, coinOl);
+    gIcons[ICON_SHOP].pix = bake(spr::ICON_SHOP, {Key{'X', coinHi}}, coinOl);
     gIcons[ICON_CHECK].pix = bake(spr::ICON_CHECK, {Key{'g', check}}, uiOl);
     gIcons[ICON_CLOSE].pix = bake(spr::ICON_CLOSE, {Key{'X', ui}}, uiOl);
     gIcons[ICON_MUSH].pix = bake(spr::DECOR_MUSH, {Key{'R', cap}, Key{'r', capSh}, Key{'S', spot}, Key{'t', stem},

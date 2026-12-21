@@ -19,7 +19,7 @@ inline int item_at(int x, int y) {
     return (x - kX0) / kCellW;
 }
 inline bool close_at(int x, int y) { return x >= 305 && y >= 0 && y < 22; }   // 닫기 버튼
-inline bool button_at(int x, int y) { return x >= 302 && y >= 0 && y < 18; }  // 우상단 상점 버튼
+inline bool button_at(int x, int y) { return x >= 300 && y >= 0 && y < 18; }  // 우상단 상점 버튼 (shop 글자)
 } // namespace shop_layout
 
 struct ShopState {
