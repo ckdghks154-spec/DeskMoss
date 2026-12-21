@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk Moss 아트 방향 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--paper:#f4f5f7;--surface:#fff;--ink:#1a1d23;--ink-2:#5b6270;--rule:#e2e5ea;--accent:#2b59c3;--accent-bg:#e8eefb;--radius:6px}
+@media (prefers-color-scheme:dark){:root{--paper:#121418;--surface:#1a1d22;--ink:#e6e8ec;--ink-2:#9aa1ad;--rule:#2a2e35;--accent:#7c9cf0;--accent-bg:#1f2840}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:13px/1.5 Pretendard,system-ui,sans-serif}
+header{background:var(--surface);border-bottom:1px solid var(--rule);padding:14px 20px;position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:18px;margin:0}
+.meta{color:var(--ink-2);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
+.seg button{font:inherit;font-weight:600;border:0;background:var(--surface);color:var(--ink-2);padding:6px 12px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:20px}
+.dir{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
+.dir h2{font-size:15px;margin:0 0 2px;display:flex;gap:8px;align-items:center}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--accent-bg);color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.bg{border-radius:4px;overflow:hidden;border:1px solid var(--rule)}
+.bg .lbl{font-size:11px;color:var(--ink-2);padding:3px 6px;background:var(--surface)}
+.scene{padding-top:30px}
+canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.tb{height:16px}
+.bg.light .scene{background:linear-gradient(#cfe0f0,#e9eef5)}
+.bg.dark .scene{background:linear-gradient(#10131c,#252a38)}
+.bg.busy .scene{background:repeating-linear-gradient(115deg,#e2a85b 0 14px,#3f6fa0 14px 30px,#f4f0e4 30px 40px,#2c3a2a 40px 58px)}
+.bg.light .tb{background:#f3f3f3;border-top:1px solid #d6d6d6}
+.bg.dark .tb,.bg.busy .tb{background:#202020}
+.sheet{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:10px}
+.sheet figure{margin:0;text-align:center}
+.sheet figcaption{font-size:11px;color:var(--ink-2)}
+.sw{display:flex;flex-wrap:wrap;gap:3px;margin-top:10px}
+.sw span{width:22px;height:22px;border-radius:3px;border:1px solid var(--rule)}
+p.why{margin:6px 0 0;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Desk Moss 아트 방향 시안</h1>
+  <span class="meta">실제 크기와 같은 3배율 · 기획안 방식 그대로 문자열 격자 스프라이트 + 16색</span>
+  <span style="flex:1"></span>
+  <div class="seg" id="tod"><button class="on" data-t="day">낮</button><button data-t="night">밤</button></div>
+</header>
+<main id="main"></main>
+<script>
+// 기획안 6장 방식: 한 글자 = 팔레트 번호, '.' = 투명
+// 1 외곽선 2 몸 3 몸밝음 4 새싹 5 눈 6 볼 7 이끼어둠 8 이끼중간 9 이끼밝음 a 이슬 b 이슬빛 c 버섯갓 d 버섯대 e 돌 f 글자
+var SPR = {
+  walk1: ['...44...','..1441..','.122221.','12522521','12622621','12222221','.111111.','.1....1.'],
+  walk2: ['...44...','..1441..','.123321.','12522521','12622621','12222221','.111111.','..1..1..'],
+  sleep: ['........','...44...','..1441..','.123321.','12111121','12622621','12222221','.111111.'],
+  tile:  ['..1....1','.191..19','19991199','99999999','98989898','88888888','88788878','77777777'],
+  dew:   ['.1.','1b1','1a1','.1.'],
+  mush:  ['.111.','1cbc1','11111','.1d1.','.1d1.'],
+  stone: ['.111.','1eee1','11111']
+};
+var DIG = ['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001001010010','111101111101111','111101111001111'];
+var DIRS = [
+  { id:'A', name:'또렷한 이끼', tag:'추천', why:'진한 외곽선 + 선명한 초록. 밝은·어두운·복잡한 배경 모두에서 읽힌다.',
+    day:  {1:'#1f2a1c',2:'#7ccf5a',3:'#b4ec8a',4:'#3fa34d',5:'#1f2a1c',6:'#f08a7e',7:'#2f6b35',8:'#4f9a3e',9:'#8fd16a',a:'#6fc7ff',b:'#e8f8ff',c:'#d9553f',d:'#f1e3c8',e:'#8a8f86',f:'#f4f1e6'},
+    night:{1:'#0f1420',2:'#4f8f6a',3:'#7fb894',4:'#2e6b52',5:'#0f1420',6:'#b86a78',7:'#1b3a33',8:'#2b5a46',9:'#4f8a6a',a:'#9ff3ff',b:'#ffffff',c:'#8f3d4a',d:'#b8b0a0',e:'#555b66',f:'#dfe8f0'} },
+  { id:'B', name:'수채 동화', tag:'', why:'채도 낮은 파스텔, 외곽선도 옅게. 부드럽지만 밝은 배경과 작업표시줄 위에서 흐려진다.',
+    day:  {1:'#6b7a5e',2:'#b7d9a0',3:'#e2f1cf',4:'#8dbb7a',5:'#4a5444',6:'#f2b8ae',7:'#7a9c6a',8:'#a3c48d',9:'#cfe5b5',a:'#a9d8ef',b:'#ffffff',c:'#e9a08f',d:'#f6ecd9',e:'#bdbcb0',f:'#fbf8ef'},
+    night:{1:'#3d4656',2:'#8aa596',3:'#b3c8b8',4:'#6c8a7a',5:'#2c3340',6:'#b08a96',7:'#4f6460',8:'#6b827a',9:'#93aaa0',a:'#c4e6f5',b:'#ffffff',c:'#9c7480',d:'#cfc8bb',e:'#7d8088',f:'#e9edf2'} },
+  { id:'C', name:'밤의 테라리움', tag:'', why:'어두운 이끼에 이슬이 빛난다. 분위기는 가장 강하지만 어두운 배경에서 묻힌다.',
+    day:  {1:'#141a14',2:'#5a8a4a',3:'#86b56a',4:'#2f5a2e',5:'#141a14',6:'#c47a6a',7:'#1e3a22',8:'#2f5530',9:'#4c7a40',a:'#59d6c8',b:'#d8fff8',c:'#a0463a',d:'#d6c8a8',e:'#5a5e58',f:'#e8efe2'},
+    night:{1:'#05080a',2:'#2f5a48',3:'#4f8a6a',4:'#1d3d30',5:'#05080a',6:'#7a4a58',7:'#0e1f1a',8:'#173328',9:'#2a5040',a:'#7dfff0',b:'#ffffff',c:'#5a2a33',d:'#8f8676',e:'#2f3438',f:'#c8f5ec'} }
+];
+// 모스링 색 4종 (기획안 5장) — 몸/몸밝음만 바꾼다
+var VAR = [null, ['#e6c85a','#f7e7a0'], ['#6aa8d8','#a8d4f2'], ['#e68fb0','#f6c2d6']];
+var BGS = [['light','밝은 배경화면 + 라이트 작업표시줄'],['dark','어두운 배경화면'],['busy','복잡한 배경화면']];
+var tod = 'day', tick = 0, W = 128, H = 48, S = 3;
+
+function shade(hex, k) {
+  var n = parseInt(hex.slice(1), 16), r = (n >> 16) * k, g = (n >> 8 & 255) * k, b = (n & 255) * k;
+  return 'rgb(' + (r|0) + ',' + (g|0) + ',' + (b|0) + ')';
+}
+function pal(d, v) {
+  var p = {}, base = d[tod];
+  for (var k in base) p[k] = base[k];
+  if (VAR[v]) { var k2 = tod === 'night' ? 0.62 : 1; p[2] = shade(VAR[v][0], k2); p[3] = shade(VAR[v][1], k2); }
+  return p;
+}
+function blit(ctx, rows, x, y, p, flip) {
+  for (var j = 0; j < rows.length; j++) for (var i = 0; i < rows[j].length; i++) {
+    var c = rows[j][flip ? rows[j].length - 1 - i : i];
+    if (c === '.') continue;
+    ctx.fillStyle = p[c]; ctx.fillRect(x + i, y + j, 1, 1);
+  }
+}
+function num(ctx, n, x, y, p) {
+  String(n).split('').forEach(function (ch, k) {
+    var g = DIG[+ch], ox = x + k * 4;
+    for (var pass = 0; pass < 2; pass++) for (var j = 0; j < 5; j++) for (var i = 0; i < 3; i++) {
+      if (g[j * 3 + i] !== '1') continue;
+      ctx.fillStyle = pass ? p.f : p[1];
+      if (pass) ctx.fillRect(ox + i, y + j, 1, 1);
+      else ctx.fillRect(ox + i - 1, y + j - 1, 3, 3);
+    }
+  });
+}
+function scene(ctx, d) {
+  ctx.clearRect(0, 0, W, H);
+  var p0 = pal(d, 0);
+  for (var x = 0; x < W; x += 8) blit(ctx, SPR.tile, x, 40, p0);
+  blit(ctx, SPR.stone, 18, 37, p0);
+  blit(ctx, SPR.mush, 104, 35, p0);
+  blit(ctx, SPR.dew, 44, 36, p0); blit(ctx, SPR.dew, 88, 36, p0);
+  blit(ctx, SPR.dew, 70, 6 + (tick * 3) % 30, p0);
+  if (tod === 'night') { ctx.fillStyle = p0.a; ctx.globalAlpha = 0.25; ctx.fillRect(43, 35, 5, 6); ctx.fillRect(87, 35, 5, 6); ctx.globalAlpha = 1; }
+  num(ctx, 128 + Math.floor(tick / 4), 3, 3, p0);
+  var xs = [30, 56, 78, 112], dirs = [1, -1, 1, -1];
+  for (var m = 0; m < 4; m++) {
+    var asleep = tod === 'night' && m === 3;
+    var x2 = asleep ? xs[m] : (xs[m] + dirs[m] * (tick % 24) + W) % (W - 8);
+    blit(ctx, asleep ? SPR.sleep : (tick % 2 ? SPR.walk1 : SPR.walk2), x2, 32, pal(d, m), dirs[m] < 0);
+  }
+}
+function big(rows, p, s) {
+  var c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length;
+  c.style.width = rows[0].length * s + 'px'; c.style.height = rows.length * s + 'px';
+  blit(c.getContext('2d'), rows, 0, 0, p); return c;
+}
+var canvases = [];
+function build() {
+  var main = document.getElementById('main'); main.textContent = ''; canvases = [];
+  DIRS.forEach(function (d) {
+    var box = document.createElement('section'); box.className = 'dir';
+    var h = document.createElement('h2'); h.textContent = d.id + '. ' + d.name;
+    if (d.tag) { var t = document.createElement('span'); t.className = 'chip'; t.textContent = d.tag; h.appendChild(t); }
+    var why = document.createElement('p'); why.className = 'why'; why.textContent = d.why;
+    box.appendChild(h); box.appendChild(why);
+    var row = document.createElement('div'); row.className = 'row';
+    BGS.forEach(function (b) {
+      var wrap = document.createElement('div'); wrap.className = 'bg ' + b[0];
+      var lbl = document.createElement('div'); lbl.className = 'lbl'; lbl.textContent = b[1];
+      var sc = document.createElement('div'); sc.className = 'scene';
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.style.width = W * S + 'px'; cv.style.height = H * S + 'px';
+      sc.appendChild(cv);
+      var tb = document.createElement('div'); tb.className = 'tb';
+      wrap.appendChild(lbl); wrap.appendChild(sc); wrap.appendChild(tb); row.appendChild(wrap);
+      canvases.push([cv.getContext('2d'), d]);
+    });
+    box.appendChild(row);
+    var sheet = document.createElement('div'); sheet.className = 'sheet';
+    [['walk1','걷기 1'],['walk2','걷기 2'],['sleep','잠']].forEach(function (f) {
+      var fig = document.createElement('figure'); fig.appendChild(big(SPR[f[0]], pal(d, 0), 8));
+      var cap = document.createElement('figcaption'); cap.textContent = f[1] + ' 8×8'; fig.appendChild(cap); sheet.appendChild(fig);
+    });
+    for (var v = 1; v < 4; v++) { var fig = document.createElement('figure'); fig.appendChild(big(SPR.walk1, pal(d, v), 8)); var cap = document.createElement('figcaption'); cap.textContent = '색 ' + (v + 1); fig.appendChild(cap); sheet.appendChild(fig); }
+    [['tile','이끼 타일'],['dew','이슬'],['mush','버섯 장식']].forEach(function (f) {
+      var fig = document.createElement('figure'); fig.appendChild(big(SPR[f[0]], pal(d, 0), 8));
+      var cap = document.createElement('figcaption'); cap.textContent = f[1]; fig.appendChild(cap); sheet.appendChild(fig);
+    });
+    box.appendChild(sheet);
+    var sw = document.createElement('div'); sw.className = 'sw'; var p = d[tod];
+    Object.keys(p).forEach(function (k) { var s = document.createElement('span'); s.style.background = p[k]; s.title = k + ' ' + p[k]; sw.appendChild(s); });
+    box.appendChild(sw);
+    main.appendChild(box);
+  });
+  draw();
+}
+function draw() { canvases.forEach(function (c) { scene(c[0], c[1]); }); }
+document.getElementById('tod').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return; tod = b.dataset.t;
+  [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); build();
+});
+build();
+setInterval(function () { tick++; draw(); }, 250);
+</script>
+</body>
+</html>
