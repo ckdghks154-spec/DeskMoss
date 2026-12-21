@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T00:49:35+09:00",
+  "who": "sik8h",
+  "branch": "docs/companion-marketing-research",
+  "n": 2,
+  "areas": {
+   "코드": 13,
+   "문서": 2,
+   "대시보드": 1
+  },
+  "titles": [
+   "feat(shop-ui): 상점 상호작용 — 상점 버튼·패널·툴팁·장식 아이콘·배치 (#16)",
+   "Merge remote-tracking branch 'origin/main' into docs/companion-marketing-research"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/0d21429d53a3...3b668707c85e",
+  "summary": "sik8h 님이 docs/companion-marketing-research 에 커밋 2개 — 파일 16개 (코드 13 · 문서 2 · 대시보드 1). feat(shop-ui): 상점 상호작용 — 상점 버튼·패널·툴팁·장식 아이콘·배치 (#16) / Merge remote-tracking branch 'origin/main' into docs/companion-marketing-research"
+ },
+ {
   "at": "2026-12-22T00:48:59+09:00",
   "who": "sik8h",
   "branch": "docs/companion-marketing-research",
