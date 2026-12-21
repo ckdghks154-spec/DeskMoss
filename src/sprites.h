@@ -23,6 +23,37 @@ inline const char* const PEBBLE[] = {".ss.", "ssSS"};
 inline const char* const BFLY_A[] = {"yy.yy", "yYbYy", ".y.y."}; // 날개 펼침
 inline const char* const BFLY_B[] = {".....", ".YbY.", ".y.y."}; // 날개 접음
 
+// ── 상점 아이콘 (M4) ──
+inline const char* const ICON_EXPAND[] = {"....A....", "...AA....", "..AAA....", ".AAAAAAAA", "..AAA....",
+                                          "...AA....", "....A....", "..ggggg..", ".gGGGGGg.", "ggggggggg"};
+inline const char* const ICON_ADOPT[] = {"..gggggg..", ".gGGGGGGg.", "gGGggggGGg", "gggggggggg", "gGWeGGWeGg",
+                                         "gGeeGGeeGg", "gGpGGGGpGg", "gGGmmmmGGg", ".gGGGGGGg.", "..gggggg.."};
+inline const char* const ICON_SHOP[] = {"..bb.bb..", "...bbb...", "..cCCcc..", ".cCCcccc.", ".cCCcccd.",
+                                        ".ccccccd.", "..ccccd..", "...cdd..."};
+inline const char* const ICON_CHECK[] = {"....g", "...gg", "g.gg.", "ggg..", ".g..."};
+inline const char* const ICON_CLOSE[] = {"XX...XX", "XXX.XXX", ".XXXXX.", "..XXX..", ".XXXXX.", "XXX.XXX", "XX...XX"};
+
+// ── 장식 8종 (M4) ──
+inline const char* const DECOR_MUSH[] = {"...RRR...", "..RSRRR..", ".RRRRSRR.", "RRRRSRRRR",
+                                         "rrrrrrrrr", "...ttt...", "...tTt...", "..ttTtt.."};
+inline const char* const DECOR_PEBBLE[] = {"...sss..", "..sSSss.", ".sssSSss", "ssSSssss", "sSSsssss"};
+inline const char* const DECOR_LANTERN[] = {"...mmm...", "..mLLLm..", "..mLWLm..", "..mLLLm..", "..mlllm.",
+                                            "...mmm...", "...mmm...", "...mmm...", "...mmm...", "..mmmmm.",
+                                            ".mmmmmmm."};
+inline const char* const DECOR_PUDDLE[] = {"...wwwwww...", ".wwwWWwwwww.", "wwwWWwwwwwww", ".wwwwwwwww.."};
+inline const char* const DECOR_FERN[] = {"....h....", "...hlh...", "..h.l.h..", ".hl.m.lh.", "..l.m.l..", ".ll.m.ll.",
+                                         "..l.m.l..", "...lml...", "....m....", "....m....", "...dmd..."};
+inline const char* const DECOR_BENCH[] = {".WWWWWWWWWW.", "WwwwwwwwwwwW", "WwwwwwwwwwwW", ".WWWWWWWWWW.", ".WddddddddW.",
+                                          ".W.W....W.W.", ".W.W....W.W.", ".W.W....W.W.", ".W.W....W.W."};
+inline const char* const DECOR_WINDMILL[] = {"..b...B...b..", "...b..B..b...", "....b.B.b....", "..BBBBHBBBB..",
+                                             "....b.B.b....", "...b..B..b...", "..b...B...b..", ".....www.....",
+                                             "....wwwww....", "....wWdww....", "....wwwww....", "....wWdww....",
+                                             "....wwwww....", "....wWdww....", "...wwwwwww...", "...wWwwdw....",
+                                             "..wwwwwwwww..", "..ddddddddd.."};
+inline const char* const DECOR_GREENHOUSE[] = {"....GGGG....", "...GggggG...", "..GgGggGgG..", ".GggGggGggG.",
+                                               "GGGGGGGGGGGG", "FggggggggggF", "FgGggGGggGgF", "FgggGggGgggF",
+                                               "FgGggGGggGgF", "FggggggggggF", "ffffffffffff"};
+
 // 숫자 3×5 (M3 이슬 개수 표시용)
 inline const char* const DIGITS[10] = {
     "111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001",

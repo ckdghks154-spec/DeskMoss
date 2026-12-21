@@ -17,6 +17,7 @@ bool gNight = false;
 int gGardenW = 64;
 int gSurf[W];
 Spr gStatic[SPRITE_COUNT];
+Spr gIcons[ICON_COUNT];
 Spr gDigits[10];
 std::unordered_map<int, Spr> gMoss;
 uint8_t* gMask = nullptr;
@@ -133,16 +134,40 @@ void buildStatic() {
     for (int d = 0; d < 10; ++d) gDigits[d].pix = bakeDigit(spr::DIGITS[d]);
 }
 
+void buildIcons() {
+    using namespace pal;
+    gIcons[ICON_EXPAND].pix = bake(spr::ICON_EXPAND, {Key{'A', mHi}, Key{'G', mLi}, Key{'g', mMid}}, mOl);
+    gIcons[ICON_ADOPT].pix = bake(spr::ICON_ADOPT, {Key{'g', mMid}, Key{'G', mHi}, Key{'e', eye}, Key{'W', eyeHi},
+                                                    Key{'p', blush}, Key{'m', mouth}}, bOl);
+    gIcons[ICON_SHOP].pix = bake(spr::ICON_SHOP, {Key{'c', coin}, Key{'C', coinHi}, Key{'d', coinSh}}, coinOl);
+    gIcons[ICON_CHECK].pix = bake(spr::ICON_CHECK, {Key{'g', check}}, uiOl);
+    gIcons[ICON_CLOSE].pix = bake(spr::ICON_CLOSE, {Key{'X', ui}}, uiOl);
+    gIcons[ICON_MUSH].pix = bake(spr::DECOR_MUSH, {Key{'R', cap}, Key{'r', capSh}, Key{'S', spot}, Key{'t', stem},
+                                                   Key{'T', stemSh}}, muOl);
+    gIcons[ICON_PEBBLE].pix = bake(spr::DECOR_PEBBLE, {Key{'s', stone}, Key{'S', stoneSh}}, stOl);
+    gIcons[ICON_LANTERN].pix = bake(spr::DECOR_LANTERN, {Key{'m', metal}, Key{'M', metalHi}, Key{'l', lampSh},
+                                                         Key{'L', lamp}, Key{'W', lampHi}}, lampOl);
+    gIcons[ICON_PUDDLE].pix = bake(spr::DECOR_PUDDLE, {Key{'w', water}, Key{'W', waterHi}}, waterOl);
+    gIcons[ICON_FERN].pix = bake(spr::DECOR_FERN, {Key{'h', mHi}, Key{'l', mLi}, Key{'m', mMid}, Key{'d', mDk}}, mOl);
+    gIcons[ICON_BENCH].pix = bake(spr::DECOR_BENCH, {Key{'W', woodHi}, Key{'w', wood}, Key{'d', woodSh}}, woodOl);
+    gIcons[ICON_WINDMILL].pix = bake(spr::DECOR_WINDMILL, {Key{'B', blade}, Key{'b', bladeSh}, Key{'H', cap},
+                                                           Key{'W', woodHi}, Key{'w', wood}, Key{'d', woodSh}}, woodOl);
+    gIcons[ICON_GREENHOUSE].pix = bake(spr::DECOR_GREENHOUSE, {Key{'G', glassHi}, Key{'g', glass}, Key{'s', glassSh},
+                                                               Key{'F', frame}, Key{'f', frameSh}}, frameOl);
+}
+
 void unloadAll() {
     for (Spr& s : gStatic) unload(s);
     for (Spr& s : gDigits) unload(s);
     for (auto& kv : gMoss) unload(kv.second);
+    for (Spr& s : gIcons) unload(s);
     gMoss.clear();
     env_unload();
 }
 
 void uploadAll() {
     for (Spr& s : gStatic) s.tex = upload(s.pix);
+    for (Spr& s : gIcons) s.tex = upload(s.pix);
     for (Spr& s : gDigits) s.tex = upload(s.pix);
     env_upload();
 }
@@ -213,6 +238,7 @@ void init(int gardenWidth, bool isNight) {
     gNight = isNight;
     buildStatic();
     env_build(garden_x0(), gSurf);
+    buildIcons();
     uploadAll();
 }
 
@@ -297,5 +323,63 @@ void draw_dew_counter(long long dew) {
             for (int i = 0; i < w; ++i) gMask[(y + j) * W + x + i] = 1;
     blit(gStatic[DEW], x + 1, y + 1, false);
     draw_number(dew, x + 8, y + 2);
+}
+
+void draw_icon(Icon ic, int cx, int cy) {
+    if (ic < 0 || ic >= ICON_COUNT) return;
+    const Spr& s = gIcons[ic];
+    blit(s, cx - s.pix.w / 2, cy - s.pix.h / 2, false);
+}
+
+void draw_decor(int kind, int cellX, int tick) {
+    if (kind < 0 || kind >= 8) return;
+    const Spr& s = gIcons[ICON_MUSH + kind];
+    const int x = cellX + (16 - s.pix.w) / 2;
+    const int y = surface_y(cellX + 8) - s.pix.h + 1;
+    if (gNight && kind == 2) { // 작은 등불: 밤에 은은하게 빛난다 (기획안 5.3)
+        Color glow = pal::lamp;
+        glow.a = (tick % 16 < 8) ? 64 : 40;
+        const int gx = x + s.pix.w / 2, gy = y + 5;
+        for (int dy = -7; dy <= 7; ++dy)
+            for (int dx = -7; dx <= 7; ++dx) {
+                int d2 = dx * dx + dy * dy;
+                if (d2 <= 49 && d2 > 6) DrawPixel(gx + dx, gy + dy, glow);
+            }
+    }
+    blit(s, x, y, false);
+}
+
+void draw_panel(int x, int y, int w, int h) {
+    DrawRectangle(x, y, w, h, pal::panelBg);
+    DrawRectangleLines(x, y, w, h, pal::panelLine);
+    if (!gMask) return;
+    for (int j = 0; j < h; ++j)
+        for (int i = 0; i < w; ++i) {
+            int X = x + i, Y = y + j;
+            if (X >= 0 && Y >= 0 && X < W && Y < H) gMask[Y * W + X] = 1;
+        }
+}
+
+void draw_highlight(int x, int y, int w, int h, bool ok) {
+    DrawRectangle(x, y, w, h, ok ? pal::cellOk : pal::cellNo);
+    DrawRectangleLines(x, y, w, h, ok ? pal::check : pal::heart);
+    if (!gMask) return;
+    for (int j = 0; j < h; ++j)
+        for (int i = 0; i < w; ++i) {
+            int X = x + i, Y = y + j;
+            if (X >= 0 && Y >= 0 && X < W && Y < H) gMask[Y * W + X] = 1;
+        }
+}
+
+void draw_placement_cursor(int cellX, int tick, bool ok) {
+    Color fill = ok ? pal::check : pal::heart;
+    Color c = (tick % 8 < 4) ? pal::ui : fill;
+    fill.a = 36;
+    DrawRectangle(cellX, 6, 16, 41, fill);
+    DrawRectangleLines(cellX, 6, 16, 41, c);
+    if (!gMask) return;
+    if (cellX < 0 || cellX + 16 > W) return;
+    for (int Y = 6; Y < H; ++Y)
+        for (int X = cellX; X < cellX + 16; ++X) gMask[Y * W + X] = 1;
 }
 } // namespace art

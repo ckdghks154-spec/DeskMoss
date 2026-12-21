@@ -38,6 +38,7 @@ add_executable(DeskMoss WIN32
   src/world.cpp
   src/econ.cpp
   src/garden.cpp
+  src/shop.cpp
   src/input_counter.cpp
   src/scene.cpp
   src/sound.cpp

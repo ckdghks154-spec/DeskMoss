@@ -3,9 +3,16 @@
 #include "art.h"
 #include "raylib.h"
 
-void scene_draw(const World& world, long long dew, int tick, uint8_t* mask) {
+void scene_draw(const World& world, long long dew, int tick, uint8_t* mask, const Garden* garden) {
     art::begin_scene(mask);
     art::draw_props(tick);
+    if (garden) {
+        int x0 = art::garden_x0();
+        for (int c = 0; c < garden->cells(); ++c) {
+            int d = garden_decor_at(*garden, c);
+            if (d >= 0) art::draw_decor(d, x0 + c * kCellW, tick);
+        }
+    }
     world_draw(world, tick);
     art::draw_ambient(tick);
     art::draw_dew_counter(dew);
