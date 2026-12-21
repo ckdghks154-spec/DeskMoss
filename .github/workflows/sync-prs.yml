@@ -34,7 +34,12 @@ jobs:
               [ "$flagged" = true ] && gh pr edit "$n" --remove-label "충돌" >/dev/null
               gh workflow run build.yml --ref "$head" >/dev/null || true
             else
-              state=$(gh pr view "$n" --json mergeable --jq .mergeable)
+              # main 이 막 바뀌면 GitHub 가 충돌 여부를 계산하는 동안 UNKNOWN 이 나온다 → 잠깐 기다렸다 다시 본다
+              for i in 1 2 3 4 5 6; do
+                state=$(gh pr view "$n" --json mergeable --jq .mergeable)
+                [ "$state" != UNKNOWN ] && break
+                sleep 10
+              done
               if [ "$state" = CONFLICTING ] && [ "$flagged" != true ]; then
                 echo "#$n ($head) 충돌"
                 gh pr edit "$n" --add-label "충돌" >/dev/null
