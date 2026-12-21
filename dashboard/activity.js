@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T01:27:37+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-save",
+  "n": 1,
+  "areas": {
+   "문서": 2
+  },
+  "titles": [
+   "docs: M5-1 저장 결정 메모와 README 인수인계"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/c679c44f8e86...4dc879d55ca1",
+  "summary": "sik8h 님이 feat/m5-save 에 커밋 1개 — 파일 2개 (문서 2). docs: M5-1 저장 결정 메모와 README 인수인계"
+ },
+ {
   "at": "2026-12-22T01:26:39+09:00",
   "who": "sik8h",
   "branch": "feat/m5-save",
