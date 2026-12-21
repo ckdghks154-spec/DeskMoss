@@ -1,6 +1,32 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T00:45:29+09:00",
+  "who": "ckdghks154-spec",
+  "branch": "ver/ckdghks154-spec",
+  "n": 7,
+  "areas": {
+   "기타": 4,
+   "빌드·자동화": 5,
+   "코드": 23,
+   "문서": 4,
+   "대시보드": 3,
+   "아트": 4,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(shop-core): 상점 구조 — 가격·구매·장식 배치 순수 로직과 테스트 (#13)",
+   "fix: sync-prs 가 충돌 계산 중(UNKNOWN)인 PR 을 놓치던 문제, 쌓은 PR 합치는 순서 안내 (#17)",
+   "docs: 인수인계 — 상점 구조/상호작용 분리, 팀 규칙 자동화 (#18)",
+   "chore: 팀원 PC 자동 최신화 — build.bat 이 빌드 전에 최신 main 을 받아 반영 (#19)",
+   "chore: 각자 개인 버전(ver/<아이디>) 분리 — 자동 합치기 제외 및 버전별 exe 빌드 (#20)",
+   "feat(shop-ui): 상점 상호작용 — 상점 버튼·패널·툴팁·장식 아이콘·배치 (#16)",
+   "feat: 상점 버튼 아이콘을 shop 글자로 변경"
+  ],
+  "url": "https://github.com/ckdghks154-spec/DeskMoss/compare/e4858fdde306^...39f66260984a",
+  "summary": "ckdghks154-spec 님이 ver/ckdghks154-spec 에 커밋 7개 — 파일 44개 (코드 23 · 빌드·자동화 5 · 기타 4 · 문서 4 · 아트 4 · 대시보드 3 · 테스트 1). feat(shop-core): 상점 구조 — 가격·구매·장식 배치 순수 로직과 테스트 (#13) / fix: sync-prs 가 충돌 계산 중(UNKNOWN)인 PR 을 놓치던 문제, 쌓은 PR 합치는 순서 안내 (#17) / docs: 인수인계 — 상점 구조/상호작용 분리, 팀 규칙 자동화 (#18) / chore: 팀원 PC 자동 최신화 — build.bat 이 빌드 전에 최신 main 을 받아 반영 (#19) / chore: 각자 개인 버전(ver/<아이디>) 분리 — 자동 합치기 제외 및 버전별 exe 빌드 (#20) 외 2개"
+ },
+ {
   "at": "2026-12-21T23:56:21+09:00",
   "who": "ckdghks154-spec",
   "branch": "feat/m4-shop",
