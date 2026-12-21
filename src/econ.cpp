@@ -19,6 +19,10 @@ void credit(State& s, int k, int mosslings) {
 
 int64_t price_expand(int n) { return static_cast<int64_t>(std::floor(25.0 * std::pow(1.35, n) + 1e-9)); }
 int64_t price_adopt(int n) { return static_cast<int64_t>(std::floor(60.0 * std::pow(1.55, n) + 1e-9)); }
+int64_t price_decor(int kind) {
+    static constexpr int64_t kPrices[kDecorCount] = {30, 40, 80, 120, 160, 220, 300, 450};
+    return (kind >= 0 && kind < kDecorCount) ? kPrices[kind] : -1;
+}
 
 int on_inputs(State& s, int n, double now, int dayKey, int mosslings) {
     if (n <= 0) return 0;
