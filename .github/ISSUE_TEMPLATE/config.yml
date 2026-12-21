@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 제작 관리 대시보드 안내
+    url: https://github.com/marvelousjerry/desk-moss/blob/main/CONTRIBUTING.md
+    about: 브랜치 규칙·작업 영역 분리·버전 릴리스 방법은 CONTRIBUTING.md 를 참고하세요

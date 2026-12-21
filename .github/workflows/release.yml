@@ -1,0 +1,59 @@
+# 정식 버전 태그(v0.4.0, v1.0.0 등)를 푸시하면 빌드·테스트 통과 후 정식 GitHub Release 를 발행한다.
+# 예: git tag -a v0.4.0 -m "v0.4.0: M4 완료" && git push origin v0.4.0
+name: release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: VERSION 파일과 태그 일치 확인
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          EXPECTED="${TAG#v}"
+          ACTUAL="$(tr -d '\r\n ' < VERSION)"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::VERSION($ACTUAL)과 태그($TAG)가 다릅니다. VERSION 을 $EXPECTED 로 맞춘 뒤 태그를 올려 주세요."
+            exit 1
+          fi
+          echo "버전 일치 확인: $TAG"
+
+      - name: 빌드
+        run: |
+          cmake -S . -B build -A x64
+          cmake --build build --config Release
+
+      - name: 테스트
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: 아티팩트 패키징 및 정식 릴리스 발행
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          ASSET="DeskMoss-${TAG}.exe"
+          cp build/Release/DeskMoss.exe "$ASSET"
+          sha256sum "$ASSET" > SHA256SUMS.txt
+          FLAGS="--generate-notes"
+          case "$TAG" in
+            *-*) FLAGS="$FLAGS --prerelease" ;;
+          esac
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET" SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" "$ASSET" SHA256SUMS.txt --title "Desk Moss $TAG" $FLAGS
+          fi

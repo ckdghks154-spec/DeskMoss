@@ -1,6 +1,72 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T00:59:36+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "기타": 7,
+   "빌드·자동화": 5,
+   "문서": 6,
+   "코드": 2
+  },
+  "titles": [
+   "chore: 개발자 협업 버전관리·작업영역 분리·안전 게이트 도입 (#22)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/192ea30a87d0...5c634cdf2a93",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 20개 (기타 7 · 문서 6 · 빌드·자동화 5 · 코드 2). chore: 개발자 협업 버전관리·작업영역 분리·안전 게이트 도입 (#22)"
+ },
+ {
+  "at": "2026-12-22T00:57:46+09:00",
+  "who": "marvelousjerry",
+  "branch": "chore/collab-versioning",
+  "n": 1,
+  "areas": {
+   "기타": 7,
+   "빌드·자동화": 5,
+   "문서": 6,
+   "코드": 2
+  },
+  "titles": [
+   "chore: 개발자 협업 버전관리·작업영역 분리·안전 게이트 도입"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/f08431d19211",
+  "summary": "marvelousjerry 님이 chore/collab-versioning 에 커밋 1개 — 파일 20개 (기타 7 · 문서 6 · 빌드·자동화 5 · 코드 2). chore: 개발자 협업 버전관리·작업영역 분리·안전 게이트 도입"
+ },
+ {
+  "at": "2026-12-22T00:49:35+09:00",
+  "who": "sik8h",
+  "branch": "docs/companion-marketing-research",
+  "n": 2,
+  "areas": {
+   "코드": 13,
+   "문서": 2,
+   "대시보드": 1
+  },
+  "titles": [
+   "feat(shop-ui): 상점 상호작용 — 상점 버튼·패널·툴팁·장식 아이콘·배치 (#16)",
+   "Merge remote-tracking branch 'origin/main' into docs/companion-marketing-research"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/0d21429d53a3...3b668707c85e",
+  "summary": "sik8h 님이 docs/companion-marketing-research 에 커밋 2개 — 파일 16개 (코드 13 · 문서 2 · 대시보드 1). feat(shop-ui): 상점 상호작용 — 상점 버튼·패널·툴팁·장식 아이콘·배치 (#16) / Merge remote-tracking branch 'origin/main' into docs/companion-marketing-research"
+ },
+ {
+  "at": "2026-12-22T00:48:59+09:00",
+  "who": "sik8h",
+  "branch": "docs/companion-marketing-research",
+  "n": 1,
+  "areas": {
+   "문서": 1,
+   "기타": 1
+  },
+  "titles": [
+   "docs: 조사 문서 보강 — 미확인 표시·배급사·번역 범위, README 인수인계"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/ac21a87d1c48...0d21429d53a3",
+  "summary": "sik8h 님이 docs/companion-marketing-research 에 커밋 1개 — 파일 2개 (문서 1 · 기타 1). docs: 조사 문서 보강 — 미확인 표시·배급사·번역 범위, README 인수인계"
+ },
+ {
   "at": "2026-12-22T00:46:48+09:00",
   "who": "sik8h",
   "branch": "docs/companion-marketing-research",

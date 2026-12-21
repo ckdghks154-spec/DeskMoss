@@ -1,6 +1,46 @@
 #!/bin/sh
-# Desk Moss 규칙: main 에 바로 커밋하지 않는다.
-# main 에서 커밋하면 자동으로 work/<이름>-<월일-시분> 브랜치를 따서 그쪽에 커밋한다 (main 은 그대로).
+# Desk Moss pre-commit 게이트:
+#   1) 민감 파일(.env, .pem, .key 등) 및 10MB 초과 파일 차단
+#   2) 비밀키/토큰 패턴 및 병합 충돌 표시(<<<<<<< 등) 차단
+#   3) main 에서 커밋하면 자동으로 work/<이름>-<월일-시분> 브랜치로 이동 (main 보호)
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+if [ -n "$staged" ]; then
+  # 1. 민감 파일명 차단
+  bad_files=$(printf '%s\n' "$staged" | grep -Ei '(^|/)\.env(\.|$)|\.(pem|key|pfx|p12|jks|keystore)$|(^|/)id_rsa($|\.)|(^|/)secrets\.(json|ya?ml|txt)$' || true)
+  if [ -n "$bad_files" ]; then
+    echo "[desk-moss] 차단: 민감 파일은 커밋할 수 없습니다:" >&2
+    printf '  %s\n' $bad_files >&2
+    exit 1
+  fi
+
+  # 2. 대용량 파일 차단 (10MB 초과)
+  for f in $staged; do
+    if [ -f "$f" ]; then
+      sz=$(wc -c < "$f" 2>/dev/null || echo 0)
+      if [ "$sz" -gt 10485760 ]; then
+        echo "[desk-moss] 차단: 10MB 가 넘는 파일은 저장소에 올리지 않습니다: $f ($sz bytes)" >&2
+        exit 1
+      fi
+    fi
+  done
+
+  # 3. 추가된 줄에서 비밀키 패턴·충돌 표시 검사 (검사 스크립트 자체 제외)
+  added=$(git diff --cached -U0 -- ':!.githooks/*' ':!.github/workflows/pr-check.yml' | grep -E '^\+[^+]' || true)
+  if printf '%s\n' "$added" | grep -Eq 'ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9]{20,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'; then
+    echo "[desk-moss] 차단: 스테이징된 변경에서 비밀키/API 토큰 패턴이 감지됐습니다." >&2
+    echo "[desk-moss]   키를 제거하고 환경변수나 로컬 전용 설정으로 옮겨 주세요." >&2
+    exit 1
+  fi
+
+  if printf '%s\n' "$added" | grep -Eq '^\+(<{7} |={7}$|>{7} )'; then
+    echo "[desk-moss] 차단: 병합 충돌 표시(<<<<<<< / ======= / >>>>>>>)가 남아 있습니다." >&2
+    echo "[desk-moss]   충돌을 마저 정리한 뒤 다시 커밋해 주세요." >&2
+    exit 1
+  fi
+fi
+
+# 4. main 직접 커밋 시 자동 브랜치 분리
 b=$(git symbolic-ref --short -q HEAD)
 if [ "$b" = main ]; then
   u=$(git config user.name | tr -cs 'A-Za-z0-9' '-' | tr 'A-Z' 'a-z' | sed 's/^-*//;s/-*$//')

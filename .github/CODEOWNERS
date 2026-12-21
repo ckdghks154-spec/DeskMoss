@@ -1,0 +1,40 @@
+# Desk Moss 작업 영역별 자동 리뷰어 지정 (CODEOWNERS)
+# 각 영역에 PR 이 올라오면 해당 담당자에게 리뷰 요청이 자동으로 붙는다.
+# 담당자를 세분화하려면 영역별 줄의 @아이디만 조정하면 된다.
+
+# 기본 (전체)
+*                       @marvelousjerry
+
+# 1. 코어 로직·경제·테스트
+/src/econ.*             @marvelousjerry @ckdghks154-spec
+/src/garden.*           @marvelousjerry @ckdghks154-spec
+/src/world.*            @marvelousjerry @ckdghks154-spec
+/src/mossling.*         @marvelousjerry @ckdghks154-spec
+/tests/                 @marvelousjerry @ckdghks154-spec
+
+# 2. 아트·렌더링·애니메이션
+/src/art*               @marvelousjerry @sik8h
+/src/palette.h          @marvelousjerry @sik8h
+/src/sprites.h          @marvelousjerry @sik8h
+/src/scene.*            @marvelousjerry @sik8h
+/docs/art/              @marvelousjerry @sik8h
+
+# 3. UI·상점·Win32·시스템
+/src/shop.*             @ckdghks154-spec @marvelousjerry
+/src/window_win32.*     @ckdghks154-spec @marvelousjerry
+/src/input_counter.*    @marvelousjerry @ckdghks154-spec
+/src/sound.*            @ckdghks154-spec @marvelousjerry
+/src/strings.h          @ckdghks154-spec @marvelousjerry
+
+# 4. 공용 허브 파일 (충돌 주의 — 최소 변경 원칙)
+/src/main.cpp           @marvelousjerry @ckdghks154-spec @sik8h
+/CMakeLists.txt         @marvelousjerry @ckdghks154-spec
+
+# 5. 문서·대시보드·빌드·자동화
+/docs/                  @marvelousjerry @sik8h
+/dashboard/             @marvelousjerry
+/.github/               @marvelousjerry
+/.githooks/             @marvelousjerry
+/tools/                 @marvelousjerry
+/VERSION                @marvelousjerry
+/CHANGELOG.md           @marvelousjerry

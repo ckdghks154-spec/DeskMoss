@@ -16,7 +16,8 @@ C++17 + raylib 5.5 + Win32. 타이핑·클릭으로 이슬을 모아 정원을 �
 | `dashboard/index.html` | 제작 관리 대시보드 (브라우저로 열기). 데이터는 `dashboard/data.js` |
 | `docs/share/desk-moss-intro.html` | 공유용 소개 + 디자인 시안 |
 | `NOTES.md` | 명세와 다르게 한 결정과 이유 |
-| `CONTRIBUTING.md` | **같이 작업하는 법 — 브랜치 규칙, 자동 요약** |
+| `CONTRIBUTING.md` | **같이 작업하는 법 — 작업 영역 분리, 안전 게이트, 버전관리·릴리스** |
+| `CHANGELOG.md` | 버전별 변경 이력 (`VERSION` 파일이 현재 버전 기준) |
 
 ## 받아서 실행 (설치 필요 없음)
 
@@ -77,8 +78,11 @@ Next Fest(6월)를 기다리지 않고 바로 출시한다.
   상점 버튼·패널 모양, 툴팁 한글 표시, 구매 후 이슬 차감·모스링 추가·정원 확장이 화면에 반영되는지, 장식 배치 칸 위치, 등불의 밤 빛.
 - **상점 PR 정리 (2026-12-22):** 팀원 PR #12 는 구조(#13, 병합됨 — garden 로직·테스트 117건)와 상호작용(#16 — 버튼·패널·툴팁·배치)으로 나뉘어 최신 main 위에 다시 올라왔고, #12 는 닫았다.
   **#16 병합 후 사람 확인:** 상점 버튼·패널 모양, 한글 툴팁, 구매 후 이슬 차감·입양·확장, 장식 배치 칸.
-- **팀 규칙 자동화 (#15, #17, #19):** build.bat 을 돌리면 git 훅이 켜진다 — main 에서 커밋하면 자동으로 work/<이름>-<시각> 브랜치, main 직접 푸시 차단, **build.bat 실행 때마다 최신 main 자동 반영**(tools/sync.cmake, 충돌 시 되돌림). main 이 바뀌면 sync-prs 가 열린 PR 에 main 을 반영하고 빌드를 다시 돌리며, 충돌이면 `충돌` 라벨. 깨지면 .githooks/ 와 .github/workflows/sync-prs.yml 부터 볼 것.
-- **개인 버전 (`ver/<아이디>`):** 팀원 각자(`ver/marvelousjerry`, `ver/sik8h`, `ver/ckdghks154-spec`) 끝까지 따로 완성하는 장기 브랜치. `tools/sync.cmake` 와 `sync-prs` 가 main 을 자동으로 합치지 않으며, 푸시할 때마다 Releases 의 `ver-<아이디>` 에 `DeskMoss-<아이디>.exe` 를 따로 빌드한다.
+- **팀 협업·버전관리 체계 (#15, #17, #19, #20~):**
+  - **작업 영역 분리:** 5개 영역 + 공용 허브(`src/main.cpp`, `CMakeLists.txt`) 분리, `.github/CODEOWNERS` 자동 리뷰어, PR/이슈 템플릿, `pr-check.yml`(제목·보안·400줄·영역 요약).
+  - **안전 게이트(`.githooks`):** `pre-commit`(비밀키·민감파일·충돌 표시·10MB 차단 + `main` 커밋 자동 분리), `commit-msg`(커밋 형식 강제), `pre-push`(`main` 직접 푸시 차단 + 단위 테스트 통과 확인), `post-commit`(선택형 안전 자동 푸시, 기본 꺼짐, `git config deskmoss.autopush true` 로 활성화).
+  - **정식 버전 릴리스:** `VERSION` + `CHANGELOG.md` + 우클릭 메뉴 버전 표기(`Desk Moss vX.Y.Z (sha)`) + `vX.Y.Z` 태그 푸시 시 `release.yml` 이 테스트 통과 후 `DeskMoss-vX.Y.Z.exe` + `SHA256SUMS.txt` 발행 (`tools/release.ps1` 지원).
+  - **개인 버전 (`ver/<아이디>`):** `ver/marvelousjerry`, `ver/sik8h`, `ver/ckdghks154-spec` 장기 브랜치 — `main` 자동 덮어쓰기 제외 및 `ver-<아이디>` 별도 exe 빌드.
 - **출시 홍보 조사 (2026-12-22):** `docs/research/2026-12-22-성공작-출시홍보-장기유지.md` — 성공작 7개의 찜 모으기·장기 유지 방법과
   Coming Soon 15일 일정에 맞춘 할 일 표. 미검증: Ropuka 출시 때 팔로워 수(인터뷰 본문 접속 실패), 각 게임 출시 때 찜 수 대부분.
 - **다음:** M5 (저장·불러오기·백업·손상 복구, 업적 로직, Steam 어댑터). M4 에서 산 것·장식 배치·설정은 아직 저장되지 않는다(재시작하면 처음 상태).

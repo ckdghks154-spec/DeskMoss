@@ -1,0 +1,18 @@
+#!/bin/sh
+# Desk Moss 커밋 메시지 규칙:
+#   feat: / fix: / art: / docs: / chore: / test: / refactor: / release:
+#   (선택적 스코프 허용: 예 feat(shop): 상점 UI 추가)
+msg_file="$1"
+first=$(head -n 1 "$msg_file" | tr -d '\r')
+
+case "$first" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;;
+esac
+
+if ! printf '%s' "$first" | grep -Eq '^(feat|fix|art|docs|chore|test|refactor|release)(\([a-z0-9._-]+\))?: .+'; then
+  echo "[desk-moss] 커밋 메시지 형식이 맞지 않습니다: '$first'" >&2
+  echo "[desk-moss] 앞에 종류를 붙여 주세요: feat: fix: art: docs: chore: test: refactor: release:" >&2
+  echo "[desk-moss]   예) feat(shop): 장식 배치 클릭 판정 추가" >&2
+  exit 1
+fi
+exit 0

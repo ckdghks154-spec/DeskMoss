@@ -1,0 +1,121 @@
+# PR 규칙·보안·작업 영역 자동 검사:
+#   1) PR 제목 형식 (feat/fix/art/docs/chore/test/refactor/release)
+#   2) 브랜치 접두어 확인
+#   3) 비밀키 패턴·충돌 표시 잔존 차단
+#   4) src/ 파일 400줄 제한 확인
+#   5) 바뀐 작업 영역·허브 파일 요약 출력
+name: pr-check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: PR 제목·브랜치·보안·작업 영역 검사
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          FAIL=0
+
+          echo "### PR 자동 검사 결과" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+          # 1. PR 제목 형식
+          if ! printf '%s' "$PR_TITLE" | grep -Eq '^(feat|fix|art|docs|chore|test|refactor|release)(\([a-z0-9._-]+\))?: .+'; then
+            echo "::error::PR 제목이 규칙과 다릅니다: '$PR_TITLE' (예: feat: 상점 UI 추가, fix(menu): 포커스 복구)"
+            echo "- ❌ **PR 제목 형식 오류:** \`$PR_TITLE\`" >> "$GITHUB_STEP_SUMMARY"
+            FAIL=1
+          else
+            echo "- ✅ **PR 제목:** \`$PR_TITLE\`" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          # 2. 브랜치 접두어
+          if ! printf '%s' "$HEAD_REF" | grep -Eq '^(feat|fix|art|docs|chore|release|work|ver)/'; then
+            echo "::warning::권장 브랜치 접두어(feat/, fix/, art/, docs/, chore/, release/)가 아닙니다: $HEAD_REF"
+            echo "- ⚠️ **브랜치명:** \`$HEAD_REF\` (권장 접두어 아님)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- ✅ **브랜치:** \`$HEAD_REF\`" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          # 3. 바뀐 파일 목록
+          CHANGED=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" || true)
+
+          # 4. 비밀키·민감 파일·충돌 마커 검사 (추가된 줄 기준, 검사 스크립트 자체 제외)
+          SENSITIVE=$(printf '%s\n' "$CHANGED" | grep -Ei '(^|/)\.env(\.|$)|\.(pem|key|pfx|p12|jks|keystore)$|id_rsa|secrets\.(json|ya?ml|txt)$' || true)
+          if [ -n "$SENSITIVE" ]; then
+            echo "::error::민감 파일이 PR 에 포함됐습니다: $SENSITIVE"
+            echo "- ❌ **민감 파일 감지:** \`$SENSITIVE\`" >> "$GITHUB_STEP_SUMMARY"
+            FAIL=1
+          fi
+
+          ADDED_LINES=$(git diff -U0 "$BASE_SHA...$HEAD_SHA" -- ':!.githooks/*' ':!.github/workflows/pr-check.yml' | grep -E '^\+[^+]' || true)
+          if printf '%s\n' "$ADDED_LINES" | grep -Eq 'ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'; then
+            echo "::error::PR diff 에서 비밀키/토큰 패턴이 감지됐습니다."
+            echo "- ❌ **비밀키/토큰 패턴 감지**" >> "$GITHUB_STEP_SUMMARY"
+            FAIL=1
+          else
+            echo "- ✅ **비밀키/민감 파일 검사:** 이상 없음" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          if printf '%s\n' "$ADDED_LINES" | grep -Eq '^\+(<{7} |={7}$|>{7} )'; then
+            echo "::error::PR diff 에 병합 충돌 표시(<<<<<<< / ======= / >>>>>>>)가 남아 있습니다."
+            echo "- ❌ **병합 충돌 표시 잔존**" >> "$GITHUB_STEP_SUMMARY"
+            FAIL=1
+          fi
+
+          # 5. src/ 400줄 제한 검사
+          OVER=""
+          for f in $CHANGED; do
+            case "$f" in
+              src/*)
+                if [ -f "$f" ]; then
+                  LINES=$(wc -l < "$f")
+                  if [ "$LINES" -gt 400 ]; then
+                    OVER="$OVER $f(${LINES}줄)"
+                  fi
+                fi
+                ;;
+            esac
+          done
+          if [ -n "$OVER" ]; then
+            echo "::error::src/ 파일 400줄 제한 초과:$OVER"
+            echo "- ❌ **400줄 제한 초과:**$OVER" >> "$GITHUB_STEP_SUMMARY"
+            FAIL=1
+          else
+            echo "- ✅ **src/ 파일 크기(≤400줄):** 통과" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          # 6. 작업 영역 요약
+          AREAS=""
+          HUBS=""
+          for f in $CHANGED; do
+            case "$f" in
+              src/econ.*|src/garden.*|src/world.*|src/mossling.*|tests/*) AREAS="$AREAS 코어·테스트" ;;
+              src/art*|src/palette.h|src/sprites.h|src/scene.*|docs/art/*) AREAS="$AREAS 아트·렌더" ;;
+              src/shop.*|src/window_win32.*|src/input_counter.*|src/sound.*|src/strings.h) AREAS="$AREAS UI·시스템" ;;
+              src/main.cpp|CMakeLists.txt) HUBS="$HUBS $f" ;;
+              docs/*|dashboard/*|*.md) AREAS="$AREAS 문서·대시보드" ;;
+              .github/*|.githooks/*|tools/*|build.bat|VERSION|.gitattributes|.editorconfig) AREAS="$AREAS 빌드·자동화" ;;
+            esac
+          done
+          UNIQUE_AREAS=$(printf '%s\n' $AREAS | sort -u | tr '\n' ' ' | sed 's/ $//')
+          echo "- 📦 **수정 작업 영역:** ${UNIQUE_AREAS:-기타}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$HUBS" ]; then
+            echo "- 🔀 **공용 허브 파일 수정됨:** \`$HUBS\` — 다른 PR 과 충돌 가능성이 있으니 변경을 최소화하고 리뷰 시 확인하세요." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          exit $FAIL

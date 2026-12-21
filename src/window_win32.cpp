@@ -9,9 +9,23 @@
 
 #include "window_win32.h"
 
+#ifndef DM_VERSION
+#define DM_VERSION "0.0.0"
+#endif
+#ifndef DM_GIT_SHA
+#define DM_GIT_SHA "dev"
+#endif
+
 namespace {
 constexpr wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 constexpr wchar_t kRunValue[] = L"DeskMoss";
+
+void FormatVersionLabel(wchar_t* out, size_t cap) {
+    wchar_t ver[32] = {}, sha[32] = {};
+    MultiByteToWideChar(CP_UTF8, 0, DM_VERSION, -1, ver, 32);
+    MultiByteToWideChar(CP_UTF8, 0, DM_GIT_SHA, -1, sha, 32);
+    std::swprintf(out, cap, L"Desk Moss v%ls (%ls)", ver, sha);
+}
 } // namespace
 
 DmRect dm_strip_rect(int width, int height) {
@@ -70,6 +84,11 @@ DmMenuCmd dm_show_context_menu(void* h, const DmMenuState& st) {
     HWND hwnd = static_cast<HWND>(h);
     HMENU menu = CreatePopupMenu();
     if (!menu) return DM_MENU_NONE;
+
+    wchar_t verLabel[96];
+    FormatVersionLabel(verLabel, 96);
+    AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, verLabel);
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
 
     AppendMenuW(menu, MF_STRING, DM_MENU_SCALE_2, L"배율 2배");
     AppendMenuW(menu, MF_STRING, DM_MENU_SCALE_3, L"배율 3배");
