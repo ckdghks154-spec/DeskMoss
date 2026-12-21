@@ -1,6 +1,7 @@
 // 푸시 한 번을 요약해서 dashboard/activity.js 맨 앞에 붙인다. GitHub Actions(activity.yml)에서 실행.
 // 요약은 규칙 기반: 누가 · 어느 브랜치 · 커밋 몇 개 · 어떤 영역 파일이 바뀌었나 · 커밋 제목.
 import fs from 'node:fs';
+import { execSync } from 'node:child_process';
 
 const FILE = 'dashboard/activity.js';
 const PREFIX = 'window.DESKMOSS_ACTIVITY = ';
@@ -23,8 +24,21 @@ function area(path) {
   return '기타';
 }
 
-const files = new Set();
-for (const c of commits) for (const p of [...(c.added || []), ...(c.modified || []), ...(c.removed || [])]) files.add(p);
+// 푸시 이벤트에는 파일 목록이 비어 오는 경우가 있어 git 으로 직접 구한다
+function changedFiles() {
+  const sh = (cmd) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  try {
+    sh(`git fetch --quiet origin ${ev.after}`);
+    const zero = /^0+$/.test(ev.before || '0');
+    const range = zero ? `origin/main...${ev.after}` : `${ev.before} ${ev.after}`;
+    return sh(`git diff --name-only ${range}`).split('\n').filter(Boolean);
+  } catch (e) {
+    const list = [];
+    for (const c of commits) list.push(...(c.added || []), ...(c.modified || []), ...(c.removed || []));
+    return list;
+  }
+}
+const files = new Set(changedFiles());
 const areas = {};
 for (const p of files) areas[area(p)] = (areas[area(p)] || 0) + 1;
 
