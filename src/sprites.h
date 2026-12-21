@@ -28,8 +28,8 @@ inline const char* const ICON_EXPAND[] = {"....A....", "...AA....", "..AAA....",
                                           "...AA....", "....A....", "..ggggg..", ".gGGGGGg.", "ggggggggg"};
 inline const char* const ICON_ADOPT[] = {"..gggggg..", ".gGGGGGGg.", "gGGggggGGg", "gggggggggg", "gGWeGGWeGg",
                                          "gGeeGGeeGg", "gGpGGGGpGg", "gGGmmmmGGg", ".gGGGGGGg.", "..gggggg.."};
-inline const char* const ICON_SHOP[] = {".XX.XXX.X...XXX", "X...X.X.X...X.X", ".XX.X.X.XXX.XXX",
-                                        "..X.X.X.X.X.X..", "XX..XXX.X.X.X.."}; // "shop" 글자 아이콘 (3×5 글꼴)
+inline const char* const ICON_SHOP[] = {".XX.X...XXX.XXX", "X...X...X.X.X.X", ".XX.XXX.X.X.XXX",
+                                        "..X.X.X.X.X.X..", "XX..X.X.XXX.X.."}; // "shop" 글자 아이콘 (3×5 글꼴, s-h-o-p 순서)
 inline const char* const ICON_CHECK[] = {"....g", "...gg", "g.gg.", "ggg..", ".g..."};
 inline const char* const ICON_CLOSE[] = {"XX...XX", "XXX.XXX", ".XXXXX.", "..XXX..", ".XXXXX.", "XXX.XXX", "XX...XX"};
 
