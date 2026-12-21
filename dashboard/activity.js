@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T00:46:48+09:00",
+  "who": "sik8h",
+  "branch": "docs/companion-marketing-research",
+  "n": 1,
+  "areas": {
+   "기타": 1
+  },
+  "titles": [
+   "docs: 바탕화면 게임 성공작 출시 홍보·장기 유지 조사"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/ac21a87d1c48",
+  "summary": "sik8h 님이 docs/companion-marketing-research 에 커밋 1개 — 파일 1개 (기타 1). docs: 바탕화면 게임 성공작 출시 홍보·장기 유지 조사"
+ },
+ {
   "at": "2026-12-22T00:38:34+09:00",
   "who": "ckdghks154-spec",
   "branch": "main",
