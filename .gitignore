@@ -1,0 +1,9 @@
+.omc/
+build/
+out/
+*.pfx
+*.p12
+steam_appid.txt
+sdk/
+.vs/
+.vscode/

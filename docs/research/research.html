@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk Moss 선행조사 정리 · 2026-12-21</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --paper:#f4f5f7;--surface:#fff;--ink:#1a1d23;--ink-2:#5b6270;--rule:#e2e5ea;
+  --accent:#2b59c3;--accent-bg:#e8eefb;--hold:#a15c00;--hold-bg:#fff1d6;
+  --overdue:#b42318;--overdue-bg:#fde8e6;--ok:#1f7a4d;--ok-bg:#e3f4ea;--soon:#b54708;
+  --fs-row:13px;--fs-meta:12px;--fs-detail:15px;--fs-title:18px;--radius:6px;--row-h:40px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#121418;--surface:#1a1d22;--ink:#e6e8ec;--ink-2:#9aa1ad;--rule:#2a2e35;
+  --accent:#7c9cf0;--accent-bg:#1f2840;--hold:#f0b45c;--hold-bg:#3a2a10;
+  --overdue:#f2837a;--overdue-bg:#3a1a18;--ok:#6fd19e;--ok-bg:#163024;--soon:#f0a36b;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:var(--fs-row)/1.55 Pretendard,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{background:var(--surface);border-bottom:1px solid var(--rule);padding:16px 20px 0;position:sticky;top:0;z-index:5}
+h1{font-size:var(--fs-title);margin:0 0 4px}
+.meta{color:var(--ink-2);font-size:var(--fs-meta)}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:12px;scrollbar-width:none}
+.tab{padding:8px 12px;color:var(--ink-2);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;font-weight:600}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--accent);border-color:var(--accent)}
+main{max-width:1120px;margin:0 auto;padding:20px}
+section{margin-bottom:28px;scroll-margin-top:110px}
+h2{font-size:var(--fs-detail);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h3{font-size:var(--fs-row);margin:16px 0 8px;color:var(--ink-2)}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:14px 16px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.kpi .n{font-size:22px;font-weight:700}
+.kpi .l{color:var(--ink-2);font-size:var(--fs-meta)}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:var(--fs-meta);font-weight:600;background:var(--rule);color:var(--ink-2);white-space:nowrap}
+.chip.p1{background:var(--overdue-bg);color:var(--overdue)}
+.chip.p2{background:var(--hold-bg);color:var(--hold)}
+.chip.p3{background:var(--accent-bg);color:var(--accent)}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.no{background:var(--overdue-bg);color:var(--overdue)}
+.chip.hold{background:var(--hold-bg);color:var(--hold)}
+.tbl{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
+.tbl th,.tbl td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+.tbl th{font-size:var(--fs-meta);color:var(--ink-2);font-weight:600;background:var(--paper)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.c{white-space:nowrap}
+.scroll{overflow-x:auto;border-radius:var(--radius)}
+code{font:12px/1.4 ui-monospace,Consolas,monospace;background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:0 4px}
+.decide{border-left:3px solid var(--accent);padding-left:10px;margin-top:6px}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl li{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:8px 0;border-bottom:1px dashed var(--rule)}
+.tl li:last-child{border-bottom:0}
+.tl .d{font-weight:600;font-variant-numeric:tabular-nums}
+.tl li.key .d,.tl li.key .e{color:var(--accent);font-weight:700}
+.tl li.dead .e{color:var(--ink-2);text-decoration:line-through}
+.list{margin:0;padding-left:20px}
+.list li{margin:6px 0}
+.note{background:var(--hold-bg);color:var(--hold);border-radius:var(--radius);padding:10px 14px;font-weight:600}
+.econ{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:170px 1fr 60px;align-items:center;gap:10px}
+.bar .t{height:14px;background:var(--rule);border-radius:4px;position:relative}
+.bar .f{height:100%;background:var(--accent);border-radius:4px}
+.bar .goal{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--overdue)}
+.bar .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.check li{list-style:none;margin:8px 0;padding-left:26px;position:relative}
+.check li::before{content:"";position:absolute;left:0;top:3px;width:14px;height:14px;border:1.5px solid var(--ink-2);border-radius:3px}
+a{color:var(--accent)}
+footer{color:var(--ink-2);font-size:var(--fs-meta);text-align:center;padding:20px}
+@media (max-width:640px){
+  main{padding:12px}
+  .tl li{grid-template-columns:1fr;gap:2px}
+  .bar{grid-template-columns:110px 1fr 46px}
+  .tbl.stack thead{display:none}
+  .tbl.stack tr{display:block;border-bottom:1px solid var(--rule);padding:6px 0}
+  .tbl.stack td{display:block;border:0;padding:3px 12px}
+  .tbl.stack td[data-l]::before{content:attr(data-l);display:block;color:var(--ink-2);font-size:11px;font-weight:600}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Desk Moss 선행조사 정리</h1>
+  <div class="meta">확인 기준일 2026-12-21 (KST) · 출처: 「[최신화 2026-12-21] Desk Moss 선행조사 및 바탕화면 게임 마스터 아카이브」 · 기획안 Q1~Q4 · M1~M6 확정용</div>
+  <nav class="tabs" id="tabs">
+    <a class="tab on" href="#sum">요약</a>
+    <a class="tab" href="#verdict">11개 판정</a>
+    <a class="tab" href="#steam">스팀 일정·규정</a>
+    <a class="tab" href="#market">시장</a>
+    <a class="tab" href="#complain">경쟁작 불만</a>
+    <a class="tab" href="#econ">경제 수식</a>
+    <a class="tab" href="#tech">기술 함정</a>
+    <a class="tab" href="#stack">스택 비교</a>
+    <a class="tab" href="#m1">M1 실기 시험</a>
+  </nav>
+</header>
+<main>
+
+<section id="sum">
+  <h2>핵심 결론</h2>
+  <div class="grid">
+    <div class="card kpi"><div class="n">불가</div><div class="l">1월 Desktop Companion Fest 맞춤 출시 (24일 내 신규 출시 불가)</div></div>
+    <div class="card kpi"><div class="n">2027-04-25</div><div class="l">Next Fest 6월 에디션 등록 마감 (행사 06-14~21)</div></div>
+    <div class="card kpi"><div class="n">327개</div><div class="l">데스크톱 컴패니언 게임 (Markan, 리뷰 10+) · 2026년 출시 3.4배 급증</div></div>
+    <div class="card kpi"><div class="n">$3.99</div><div class="l">중앙값 가격 (Desktop Idle 유료 중앙값 $4.99)</div></div>
+  </div>
+  <h3>Q1~Q4 확정 사항</h3>
+  <table class="tbl stack">
+    <thead><tr><th>질문</th><th>확정</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td data-l="질문"><span class="chip p3">Q1</span> 출시 시점</td><td data-l="확정">외부 에셋 0개 코드 기반 MVP 완주 우선 → 상점 페이지 오픈 → 2027-06 Next Fest 공략</td><td data-l="근거">수수료·세무 검증·21일 대기·Coming Soon 14일·빌드 심사 최대 12영업일</td></tr>
+      <tr><td data-l="질문"><span class="chip p3">Q2</span> 경제 수식</td><td data-l="확정">50입력당 1개 + 활성 90초당 1개 (+8%). 분당 인정 입력 300회, 하루 입력 이슬 800개 초과 시 100입력당 1개 소프트캡</td><td data-l="근거">WhatPulse 평균 유저 708개/일 = 첫날 목표 656개 달성</td></tr>
+      <tr><td data-l="질문"><span class="chip p3">Q3</span> 히트마스크</td><td data-l="확정">매 프레임 갱신되는 동적 CPU 히트마스크 (GPU 리드백 금지)</td><td data-l="근거">320×48 = 1,920바이트, 갱신 0.01ms 미만</td></tr>
+      <tr><td data-l="질문"><span class="chip p3">Q4</span> 우선순위</td><td data-l="확정"><b>P0</b> 포커스 비탈취 · 유휴 저전력 · Raw Input 카운트<br><b>P1</b> 전체화면 숨김 · 자동 숨김 작업표시줄 4px 이격 · 멀티모니터 · 고DPI · 트레이 복구</td><td data-l="근거">경쟁작 부정 리뷰 불만 축</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="verdict">
+  <h2>선행조사 11개 항목 최종 판정</h2>
+  <div class="scroll">
+  <table class="tbl stack">
+    <thead><tr><th>#</th><th>항목</th><th>판정</th><th>설계 반영</th></tr></thead>
+    <tbody>
+      <tr><td data-l="#" class="c"><span class="chip p1">1-1</span></td><td data-l="항목">Desktop Companion Fest 2027 실존·마감</td><td data-l="판정"><span class="chip ok">실존</span> 01-14 10:00 ~ 01-18 10:00 PST. 행사 시작 시각까지 opt-in 가능, F2P·Coming Soon·무료 데모 참가 허용</td><td data-l="설계 반영">24일 내 신규 출시 불가로 축제 맞춤 출시 배제</td></tr>
+      <tr><td data-l="#" class="c"><span class="chip p1">1-2</span></td><td data-l="항목">Steam 출시 최소 소요 기간</td><td data-l="판정"><span class="chip no">24일 내 불가</span> $100 + 세무 검증 최대 30일 + 결제 후 21일 대기 + Coming Soon 14일 + 빌드 심사 최대 12영업일</td><td data-l="설계 반영">Q1 확정: MVP 우선 → 6월 Next Fest</td></tr>
+      <tr><td data-l="#" class="c"><span class="chip p1">1-3</span></td><td data-l="항목">경쟁작 부정 리뷰 불만</td><td data-l="판정"><span class="chip ok">확인</span> 안티치트 오탐 밴, CPU/RAM/DWM 과부하, 자동 숨김 작업표시줄 먹통, 포커스 탈취, 고가 DLC·봇</td><td data-l="설계 반영">Q4 우선순위 확정 (P0/P1)</td></tr>
+      <tr><td data-l="#" class="c"><span class="chip p2">2-4</span></td><td data-l="항목">메모리 60MB 목표</td><td data-l="판정"><span class="chip hold">보류</span> OpenGL ICD(<code>nvoglv64.dll</code>) 매핑으로 빈 창도 60~120MB 변동</td><td data-l="설계 반영">M1에서 Private Working Set·Commit 분리 실측. 오디오 지연 초기화, 창 크기 고정, 한글 ~100자만 로드</td></tr>
+      <tr><td data-l="#" class="c"><span class="chip p2">2-5</span></td><td data-l="항목">클릭 시 포커스 비탈취·통과 토글</td><td data-l="판정"><span class="chip ok">확인</span> GLFW는 <code>WM_MOUSEACTIVATE</code>를 기본 처리해 클릭 시 활성화됨</td><td data-l="설계 반영"><code>SetWindowSubclass</code>로 <code>MA_NOACTIVATE</code> 반환 필수. 드래그 중 통과 OFF</td></tr>
+      <tr><td data-l="#" class="c"><span class="chip p2">2-6</span></td><td data-l="항목">전역 입력 누락 (UIPI·관리자 창·RDP)</td><td data-l="판정"><span class="chip ok">확인</span> 관리자 창이 앞에 있으면 일반 권한 앱은 입력 차단. Steam 경로는 <code>uiAccess</code> 불가</td><td data-l="설계 반영">우회 금지, 스토어·README에 명시. 키는 <code>RI_KEY_BREAK</code>만 집계</td></tr>
+      <tr><td data-l="#" class="c"><span class="chip p2">2-7</span></td><td data-l="항목">전체화면 감지 오탐</td><td data-l="판정"><span class="chip ok">확인</span> FSO 환경 <code>QUNS_BUSY</code>, 바탕화면·타 모니터 오탐</td><td data-l="설계 반영">Progman/WorkerW/Shell_TrayWnd 제외 + 같은 모니터 + DWM 확장 프레임이 모니터 덮음 + 캡션 없음</td></tr>
+      <tr><td data-l="#" class="c"><span class="chip p2">2-8</span></td><td data-l="항목">투명 창 검은 배경 (GPU)</td><td data-l="판정"><span class="chip ok">확인</span> NVIDIA Optimus 환경 재현 (raylib #2932)</td><td data-l="설계 반영">마젠타 <code>LWA_COLORKEY</code> 폴백. 툴팁은 불투명 박스 안에만</td></tr>
+      <tr><td data-l="#" class="c"><span class="chip p3">3-9</span></td><td data-l="항목">Q2 경제 수식·상한</td><td data-l="판정"><span class="chip ok">확정</span> 평균 708개/일, 분당 60입력 967개/일</td><td data-l="설계 반영">분당 300입력 인정, 일 800개 초과 소프트캡</td></tr>
+      <tr><td data-l="#" class="c"><span class="chip p3">3-10</span></td><td data-l="항목">Q3 동적 CPU 히트마스크</td><td data-l="판정"><span class="chip ok">확정</span> 1,920바이트, 0.01ms 미만</td><td data-l="설계 반영">매 프레임 갱신, <code>LoadImageFromScreen</code> 금지</td></tr>
+      <tr><td data-l="#" class="c"><span class="chip p3">3-11</span></td><td data-l="항목"><code>raylib.h</code> ↔ <code>windows.h</code> 이름 충돌</td><td data-l="판정"><span class="chip ok">확인</span> <code>CloseWindow</code>, <code>DrawText</code>, <code>Rectangle</code>, <code>near</code>/<code>far</code> 충돌</td><td data-l="설계 반영"><b>교정</b>: Win32 파일에선 <code>raylib.h</code> include 금지, <code>NOUSER</code> 정의 금지 (<code>WIN32_LEAN_AND_MEAN</code>만)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note" style="margin-top:10px">⚠ 3-11 교정: 기획안 R2의 "<code>NOGDI</code>/<code>NOUSER</code>" 문구를 그대로 따르면 Win32 파일에서 창·입력 API 선언이 사라져 컴파일이 깨진다. 두 헤더를 같은 .cpp에 함께 넣지 않는 것이 원칙.</p>
+</section>
+
+<section id="steam">
+  <h2>스팀 일정 · 출시 규정</h2>
+  <div class="grid">
+    <div class="card">
+      <h3 style="margin-top:0">출시 최소 소요 규정</h3>
+      <ol class="list">
+        <li><b>Steam Direct 수수료 $100</b> — 환불 불가, 조정 총수익 $1,000 달성 시 회수</li>
+        <li><b>세무 검증 최대 30일</b> — W-8BEN 미제출 시 미국 소득 30% 원천징수</li>
+        <li><b>결제 후 21일 대기</b> — 신규 파트너 첫 타이틀 강제</li>
+        <li><b>Coming Soon 최소 14일</b> 공개 유지</li>
+        <li><b>상점·빌드 심사</b> 통상 3~5영업일 → 2026-11-03 공지로 <b>최대 12영업일</b> 지연</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Desktop Companion Fest 2027</h3>
+      <ul class="tl">
+        <li><span class="d">2027-01-08</span><span class="e">예고편 런칭, 자체 홍보 시작</span></li>
+        <li class="key"><span class="d">01-15 03:00 KST</span><span class="e">행사 시작 = 할인 입력·참가 취소 마감</span></li>
+        <li><span class="d">01-19 03:00 KST</span><span class="e">행사 종료</span></li>
+      </ul>
+      <p class="meta">참가 트랙: 할인 출시작 · F2P · Coming Soon · 무료 데모</p>
+    </div>
+  </div>
+  <h3>2027 상반기 Steam 행사 일정</h3>
+  <div class="card">
+    <ul class="tl">
+      <li><span class="d">12-17 ~ 01-04</span><span class="e">Winter Sale 2026</span></li>
+      <li class="key"><span class="d">01-14 ~ 01-18</span><span class="e">Desktop Companion Fest</span></li>
+      <li><span class="d">01-25 ~ 02-01</span><span class="e">Shop Keeper Fest</span></li>
+      <li><span class="d">02-04 ~ 02-08</span><span class="e">Sheep Fest</span></li>
+      <li><span class="d">02-08 ~ 02-15</span><span class="e">Couch Co-Op Fest</span></li>
+      <li class="dead"><span class="d">02-22 ~ 03-01</span><span class="e">Next Fest 2월 — 공식 취소 (심사 적체)</span></li>
+      <li><span class="d">03-08 ~ 03-15</span><span class="e">Rhythm Fest</span></li>
+      <li><span class="d">03-18 ~ 03-25</span><span class="e">Spring Sale 2027</span></li>
+      <li><span class="d">03-29 ~ 04-05</span><span class="e">Dinos vs. Robots Fest</span></li>
+      <li><span class="d">04-12 ~ 04-19</span><span class="e">Racing Fest</span></li>
+      <li><span class="d">04-22 ~ 04-26</span><span class="e">Witch Fest</span></li>
+      <li class="key"><span class="d">04-25 (PDT)</span><span class="e">Next Fest 6월 사전 등록 마감</span></li>
+      <li><span class="d">04-26 ~ 05-03</span><span class="e">Fighting Fest</span></li>
+      <li><span class="d">05-10 ~ 05-17</span><span class="e">Real-Time Strategy Fest</span></li>
+      <li><span class="d">05-31 ~ 06-03</span><span class="e">Mountaineering Fest</span></li>
+      <li class="key"><span class="d">06-14 ~ 06-21</span><span class="e">Steam Next Fest: June 2027 (미출시 데모 전용)</span></li>
+      <li><span class="d">06-24 ~ 07-08</span><span class="e">Summer Sale 2027</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="market">
+  <h2>시장 규모 · 대표작</h2>
+  <div class="grid">
+    <div class="card kpi"><div class="n">327</div><div class="l">Markan (리뷰 10+) · 무료 72 · 2025년 69개 → 2026년 238개</div></div>
+    <div class="card kpi"><div class="n">877</div><div class="l">Desktop Idle DB · 출시 586 + 예정 291 · 무료 25%</div></div>
+    <div class="card kpi"><div class="n">1,107</div><div class="l">Games-Stats 태그 전체 · 스팀 전체의 약 0.5%</div></div>
+  </div>
+  <p class="meta">경쟁 심화: 2025년 출시작 중앙값 리뷰 169개(약 7k 판매) → 2026년 출시작 34개(약 1k 판매)</p>
+  <div class="scroll">
+  <table class="tbl stack">
+    <thead><tr><th>타이틀</th><th>출시</th><th>가격</th><th>리뷰 · 긍정률</th><th>판매 / 매출</th><th>특징</th></tr></thead>
+    <tbody>
+      <tr><td data-l="타이틀"><b>Bongo Cat</b></td><td data-l="출시" class="c">2025-03</td><td data-l="가격">Free</td><td data-l="리뷰">120,015 · 96%</td><td data-l="판매">7.1M 다운로드 · 월 순수익 $2~4k (적자)</td><td data-l="특징">Unity, 전역 입력 카운트, 상자 드롭·DLC</td></tr>
+      <tr><td data-l="타이틀"><b>TBH: Task Bar Hero</b></td><td data-l="출시" class="c">2026-05</td><td data-l="가격">Free</td><td data-l="리뷰">63,209 · 61%</td><td data-l="판매">3.7M~9.5M 플레이어 · 인게임 ~$1.22M</td><td data-l="특징">작업표시줄 핵앤슬래시, 안티치트 오탐 밴 논란</td></tr>
+      <tr><td data-l="타이틀"><b>VPet-Simulator</b></td><td data-l="출시" class="c">2023-08</td><td data-l="가격">Free</td><td data-l="리뷰">52,748</td><td data-l="판매">추정 3.0M</td><td data-l="특징">C#/WPF 오픈소스 펫</td></tr>
+      <tr><td data-l="타이틀"><b>Spirit City: Lofi Sessions</b></td><td data-l="출시" class="c">2024-04</td><td data-l="가격">$11.99</td><td data-l="리뷰">15,783 · 95%+</td><td data-l="판매">845k장 · ~$3.6M</td><td data-l="특징">3D 집중 룸, 배터리·GPU 불만</td></tr>
+      <tr><td data-l="타이틀"><b>Rusty's Retirement</b></td><td data-l="출시" class="c">2024-04</td><td data-l="가격">$6.99</td><td data-l="리뷰">~15,000 · 94~97%</td><td data-l="판매">공식 800k+장 (한국 6%)</td><td data-l="특징">하단 스트립 농장 자동화의 표준</td></tr>
+      <tr><td data-l="타이틀"><b>Virtual Cottage 1·2</b></td><td data-l="출시" class="c">2020 / 2026</td><td data-l="가격">Free / 유료</td><td data-l="리뷰">11,153 · 97.7% / 930 · 97%</td><td data-l="판매">유료 후속작 안착</td><td data-l="특징">스터디 & 태스크 타이머</td></tr>
+      <tr><td data-l="타이틀"><b>Cast n Chill</b></td><td data-l="출시" class="c">2025-06</td><td data-l="가격">$14.99</td><td data-l="리뷰">8,770</td><td data-l="판매">455k장 · ~$2.5M</td><td data-l="특징">픽셀아트 방치형 낚시</td></tr>
+      <tr><td data-l="타이틀"><b>Tiny Pasture</b></td><td data-l="출시" class="c">2025-02</td><td data-l="가격">$5.99</td><td data-l="리뷰">7,180 · 93%</td><td data-l="판매">368k장 · ~$820K</td><td data-l="특징">하단 동물 목장, 오버레이 해제 안내</td></tr>
+      <tr><td data-l="타이틀"><b>gogh</b></td><td data-l="출시" class="c">2025-04</td><td data-l="가격">$11.99</td><td data-l="리뷰">5,148 · 90%+</td><td data-l="판매">260k장 · ~$1.2M</td><td data-l="특징">3D 아바타 코옵 스터디</td></tr>
+      <tr><td data-l="타이틀"><b>Chill Pulse</b></td><td data-l="출시" class="c">2024-05</td><td data-l="가격">유료</td><td data-l="리뷰">4,899 · 압도적 긍정</td><td data-l="판매">중화권 학습 수요</td><td data-l="특징">포모도로</td></tr>
+      <tr><td data-l="타이틀"><b>Deskrawl: Idle ARPG</b></td><td data-l="출시" class="c">2026-09</td><td data-l="가격">$6.99</td><td data-l="리뷰">4,216</td><td data-l="판매">210k장</td><td data-l="특징">2026 하반기 흥행 아이들 ARPG</td></tr>
+      <tr><td data-l="타이틀"><b>Ropuka's Idle Island</b></td><td data-l="출시" class="c">2025-01</td><td data-l="가격">$3.99</td><td data-l="리뷰">4,164 · 95%</td><td data-l="판매">207k장 · ~$320K</td><td data-l="특징">소형 스티커형 섬, 충돌 불만 제로 — <b>Desk Moss와 가장 가까운 형태</b></td></tr>
+      <tr><td data-l="타이틀"><b>My Little Life</b></td><td data-l="출시" class="c">2025-01</td><td data-l="가격">$5.99</td><td data-l="리뷰">1,060 · 89~90%</td><td data-l="판매">~$120K</td><td data-l="특징">하단 스트립 생활 시뮬</td></tr>
+      <tr><td data-l="타이틀"><b>Desktop Mate</b></td><td data-l="출시" class="c">2025-01</td><td data-l="가격">Free</td><td data-l="리뷰">9,634 · 67%</td><td data-l="판매">IP 콜라보 화제성</td><td data-l="특징">DLC 50종 합계 $595, 모딩 차단 비판</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="complain">
+  <h2>경쟁작 부정 리뷰 6대 불만 → Desk Moss 해법</h2>
+  <div class="scroll">
+  <table class="tbl stack">
+    <thead><tr><th>등급</th><th>불만</th><th>실제 사례</th><th>Desk Moss 해법</th></tr></thead>
+    <tbody>
+      <tr><td data-l="등급"><span class="chip p1">P0</span></td><td data-l="불만">키로거 의심 · 안티치트 오탐 밴</td><td data-l="사례">Bongo Cat 스파이웨어 의심, TBH 프리징 시 영구 밴 → 61%로 추락</td><td data-l="해법">전역 훅 금지, Raw Input 정수 카운트만(키 코드 즉시 폐기), 서버 전송 없음, 트레이에 "온라인 게임 집중 모드"</td></tr>
+      <tr><td data-l="등급"><span class="chip p2">P1</span></td><td data-l="불만">백신·SmartScreen 오탐</td><td data-l="사례">미서명 exe + 전역 키 리스너 + 관리자 권한 → Wacatac 휴리스틱</td><td data-l="해법"><code>asInvoker</code> 고정, UPX 금지, 출시 시 코드 서명</td></tr>
+      <tr><td data-l="등급"><span class="chip p1">P0</span></td><td data-l="불만">유휴 CPU·GPU·DWM·메모리·배터리</td><td data-l="사례">Bongo Cat VSync CPU 10%·RAM 1.2GB, Rusty's DWM CPU 24%·고주사율 끊김, TBH 유휴 25%</td><td data-l="해법">유휴 저FPS, 창 크기 고정, 지연 초기화</td></tr>
+      <tr><td data-l="등급"><span class="chip p2">P1</span></td><td data-l="불만">작업표시줄 먹통 · 화면 가림 · 멀티모니터</td><td data-l="사례">Bongo Cat 전체화면 투명 창 → 자동 숨김 작업표시줄 고장, 4일 만에 롤백</td><td data-l="해법">소형 창 고정, 자동 숨김 감지 후 4px 이격</td></tr>
+      <tr><td data-l="등급"><span class="chip p1">P0</span></td><td data-l="불만">포커스 탈취 · 한국 특유 환경</td><td data-l="사례">클릭 순간 한글 조합 분리, GameGuard/nxKey 충돌, 24시간 "플레이 중" 노출 부담</td><td data-l="해법"><code>MA_NOACTIVATE</code> 필수, 전역 후킹 없음</td></tr>
+      <tr><td data-l="등급"><span class="chip">P2</span></td><td data-l="불만">수익화 · 봇 · 도전과제 피로</td><td data-l="사례">Bongo Cat 초기 동접 절반이 장터 봇, 2,500만 클릭 업적이 매크로 유발</td><td data-l="해법">누적 이슬 1만·쓰다듬기 100회 업적 설계는 건전함 — 유지</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="econ">
+  <h2>Q2 경제 수식 검산 (8시간 기준)</h2>
+  <div class="card">
+    <p style="margin-top:0">수식: <b>(입력 ÷ 50 + 활성 90초당 1개) × 1.08</b> · 첫날 구매 목표 <b>656개</b> (359 + 297) · 빨간 선 = 목표</p>
+    <div class="econ">
+      <div class="bar"><span>가벼운 유저 8,000회</span><span class="t"><span class="f" style="width:51.8%"></span><span class="goal" style="left:65.6%"></span></span><span class="v">518</span></div>
+      <div class="bar"><span>WhatPulse 평균 16,836회</span><span class="t"><span class="f" style="width:70.8%"></span><span class="goal" style="left:65.6%"></span></span><span class="v">708</span></div>
+      <div class="bar"><span>분당 60입력 28,800회</span><span class="t"><span class="f" style="width:96.7%"></span><span class="goal" style="left:65.6%"></span></span><span class="v">967</span></div>
+    </div>
+    <h3>WhatPulse 실측 (2025-06 ~ 2026-06)</h3>
+    <ul class="list">
+      <li>일일 키 입력 평균 11,447회 (중앙값 구간 5k~10k, 40k+ 상위 4.5%)</li>
+      <li>일일 클릭 평균 5,389회 (중앙값 구간 3k~6k)</li>
+      <li>직군별 키 입력: 사무직 4k~9k · 개발자 8k~20k · 작가 12k~25k</li>
+    </ul>
+    <h3>권장 상한</h3>
+    <ul class="list">
+      <li>현행 분당 30개(=1,500입력)는 너무 넓음 → <b>분당 6개(=300입력)</b>로 조임</li>
+      <li>하드캡 대신 <b>하루 800개(=40,000입력) 초과분부터 100입력당 1개</b> 소프트캡</li>
+    </ul>
+  </div>
+</section>
+
+<section id="tech">
+  <h2>기술 리스크 · 기획안 숨은 함정</h2>
+  <h3>5대 핵심 기술 리스크</h3>
+  <div class="card">
+    <ol class="list">
+      <li><b>메모리 · OpenGL ICD</b> — 오디오는 소리 옵션 켤 때만 초기화, 창 크기 고정 후 내부 타일 가시 폭만 넓혀 스왑체인 재생성 0회</li>
+      <li><b>포커스 비탈취</b> — <code>FLAG_WINDOW_UNFOCUSED</code> + <code>WS_EX_APPWINDOW</code> 제거, <code>TOOLWINDOW | NOACTIVATE | TOPMOST</code>, 서브클래스에서 <code>MA_NOACTIVATE</code></li>
+      <li><b>히트마스크 · 드래그</b> — 불투명 픽셀 위 / 드래그 중 / 메뉴 열림이면 통과 OFF, 상태가 바뀔 때만 <code>SetWindowLongPtrW</code></li>
+      <li><b>UIPI · <code>RI_KEY_BREAK</code></b> — 관리자 창 입력은 못 받음, 키 뗌 1회만 카운트</li>
+      <li><b>전체화면 감지 · 검은 배경 폴백</b> — Shell_SecondaryTrayWnd까지 제외, 마젠타 컬러키 폴백</li>
+    </ol>
+  </div>
+  <h3>기획안 원문 대조로 찾은 함정 8선</h3>
+  <div class="scroll">
+  <table class="tbl stack">
+    <thead><tr><th>#</th><th>함정</th><th>대응</th></tr></thead>
+    <tbody>
+      <tr><td data-l="#">1</td><td data-l="함정">Steam Auto-Cloud가 임시 파일과 충돌</td><td data-l="대응"><code>save.json</code>(진행)과 <code>settings.local.json</code>(창·배율) 분리, Cloud 패턴은 <code>save.json</code> 단일 파일</td></tr>
+      <tr><td data-l="#">2</td><td data-l="함정">raylib <code>timeBeginPeriod(1)</code> 노트북 전력 소모</td><td data-l="대응">유휴 8 FPS / 비가시 1 Hz 에서는 저전력 슬립 위주 대기</td></tr>
+      <tr><td data-l="#">3</td><td data-l="함정">한글 폰트 전체 로드 시 RAM 100MB+</td><td data-l="대응"><code>strings.h</code> 고유 코드포인트(~100자)만 <code>LoadFontEx</code>, malgun.ttf 없으면 영문 폴백</td></tr>
+      <tr><td data-l="#">4</td><td data-l="함정">2배율 96px 창에서 5줄 우클릭 메뉴 잘림</td><td data-l="대응">Win32 <code>TrackPopupMenuEx</code>(트레이 메뉴와 공유) 또는 가로 2행</td></tr>
+      <tr><td data-l="#">5</td><td data-l="함정">자동 숨김 작업표시줄 미감지</td><td data-l="대응"><code>ABM_GETSTATE</code>의 <code>ABS_AUTOHIDE</code> 확인 후 하단 4px</td></tr>
+      <tr><td data-l="#">6</td><td data-l="함정">화면 잠금·RDP 중에도 렌더링</td><td data-l="대응"><code>WTSRegisterSessionNotification</code>으로 즉시 0 FPS</td></tr>
+      <tr><td data-l="#">7</td><td data-l="함정">Steam 알림 팝업 시 화면 찢어짐</td><td data-l="대응">Steamworks <code>DisableOverlay: Yes</code></td></tr>
+      <tr><td data-l="#">8</td><td data-l="함정">R2 명세 <code>NOUSER</code> 문구로 컴파일 실패</td><td data-l="대응">Win32 파일과 raylib 파일 완전 분리, 부득이할 때만 <code>NOGDI</code>/<code>NOUSER</code>/<code>#undef near/far</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="stack">
+  <h2>데스크톱 펫 기술 스택 비교</h2>
+  <div class="scroll">
+  <table class="tbl stack">
+    <thead><tr><th>스택</th><th>대표작</th><th>런타임 RAM</th><th>설치 용량</th><th>평가</th></tr></thead>
+    <tbody>
+      <tr><td data-l="스택">Unity</td><td data-l="대표작">Rusty's, Bongo Cat, Desktop Mate</td><td data-l="RAM">250MB ~ 1.2GB</td><td data-l="용량">150MB ~ 1GB+</td><td data-l="평가">유휴 RAM·VSync·DWM 끊김 불만 다발</td></tr>
+      <tr><td data-l="스택">C# / WPF</td><td data-l="대표작">VPet, eSheep</td><td data-l="RAM">120 ~ 400MB</td><td data-l="용량">60 ~ 300MB</td><td data-l="평가">확장성 좋으나 .NET 기본 오버헤드</td></tr>
+      <tr><td data-l="스택">Electron / Tauri</td><td data-l="대표작">BongoCat 클론 등</td><td data-l="RAM">80 ~ 350MB+</td><td data-l="용량">15 ~ 200MB</td><td data-l="평가">WebView 상주로 게이머용 불리</td></tr>
+      <tr><td data-l="스택">Godot 4</td><td data-l="대표작">소형 인디 토이</td><td data-l="RAM">110 ~ 250MB</td><td data-l="용량">40 ~ 100MB</td><td data-l="평가">60MB 목표 어려움</td></tr>
+      <tr><td data-l="스택"><b>C++17 + raylib 5.5 + Win32</b></td><td data-l="대표작"><b>Desk Moss</b></td><td data-l="RAM">40 ~ 90MB 추정</td><td data-l="용량">10MB 미만</td><td data-l="평가"><span class="chip ok">최경량</span> 경쟁작 핵심 불만을 구조적으로 해결</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="m1">
+  <h2>M1 착수 전 로컬 실기 시험 (1~2시간)</h2>
+  <div class="card">
+    <p class="meta" style="margin-top:0">아카이브 zip의 <code>m1_spike_blueprint/platform_win32.*</code>로 한 번에 확인</p>
+    <ul class="check" style="padding:0;margin:0">
+      <li><b>메모리</b> — 960×144 투명 창, 실행 직후·30분 후 Private Working Set / Private Bytes (내장 GPU · NVIDIA 각각)</li>
+      <li><b>포커스 · 한글 IME</b> — 메모장에 "모스ㄹ" 조합 중 캐릭터 좌클릭·드래그·우클릭해도 조합 유지</li>
+      <li><b>히트마스크 · 고속 드래그</b> — 투명 영역 클릭이 뒤 창으로 통과, 빠르게 흔들어도 안 놓침</li>
+      <li><b>Raw Input · UIPI</b> — 키 뗄 때만 1회 증가, 관리자 PowerShell 앞일 때 차단 확인</li>
+      <li><b>전체화면 · GPU</b> — 바탕화면 클릭, 자동 숨김 작업표시줄+최대화, 유튜브 전체화면(주/보조 모니터), Optimus·RDP 투명 배경과 마젠타 폴백</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+<footer>원문의 [사실]/[추정] 구분과 링크는 원본 아카이브 문서를 참고 · 이 페이지는 요약본</footer>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  var secs=tabs.map(function(t){return document.querySelector(t.getAttribute('href'));});
+  function on(){
+    var y=window.scrollY+130,idx=0;
+    for(var i=0;i<secs.length;i++){if(secs[i].offsetTop<=y)idx=i;}
+    if(window.innerHeight+window.scrollY>=document.body.scrollHeight-4)idx=secs.length-1;
+    tabs.forEach(function(t,i){t.classList.toggle('on',i===idx);});
+  }
+  window.addEventListener('scroll',on,{passive:true});on();
+})();
+</script>
+</body>
+</html>

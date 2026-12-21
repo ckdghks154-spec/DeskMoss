@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk Moss 제작 관리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --paper:#f4f5f7;--surface:#fff;--ink:#1a1d23;--ink-2:#5b6270;--rule:#e2e5ea;
+  --accent:#2b59c3;--accent-bg:#e8eefb;--hold:#a15c00;--hold-bg:#fff1d6;
+  --overdue:#b42318;--overdue-bg:#fde8e6;--ok:#1f7a4d;--ok-bg:#e3f4ea;--soon:#b54708;
+  --fs-row:13px;--fs-meta:12px;--fs-detail:15px;--fs-title:18px;--radius:6px;--row-h:40px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#121418;--surface:#1a1d22;--ink:#e6e8ec;--ink-2:#9aa1ad;--rule:#2a2e35;
+  --accent:#7c9cf0;--accent-bg:#1f2840;--hold:#f0b45c;--hold-bg:#3a2a10;
+  --overdue:#f2837a;--overdue-bg:#3a1a18;--ok:#6fd19e;--ok-bg:#163024;--soon:#f0a36b;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:var(--fs-row)/1.5 Pretendard,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{background:var(--surface);border-bottom:1px solid var(--rule);padding:14px 20px 0;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:var(--fs-title);margin:0}
+.meta{color:var(--ink-2);font-size:var(--fs-meta)}
+.sp{flex:1}
+.btn{font:inherit;font-weight:600;padding:6px 12px;border-radius:var(--radius);border:1px solid var(--rule);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+.tab{padding:8px 12px;color:var(--ink-2);border:0;background:none;font:inherit;font-weight:600;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--accent);border-color:var(--accent)}
+main{max-width:1120px;margin:0 auto;padding:20px}
+.view{display:none}.view.on{display:block}
+h2{font-size:var(--fs-detail);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:14px 16px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.kpi .n{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--ink-2);font-size:var(--fs-meta)}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:var(--fs-meta);font-weight:600;background:var(--rule);color:var(--ink-2);white-space:nowrap}
+.chip.todo{background:var(--rule);color:var(--ink-2)}
+.chip.doing{background:var(--accent-bg);color:var(--accent)}
+.chip.done{background:var(--ok-bg);color:var(--ok)}
+.chip.block,.chip.fail,.chip.late{background:var(--overdue-bg);color:var(--overdue)}
+.chip.hold,.chip.soon{background:var(--hold-bg);color:var(--hold)}
+.prog{height:6px;background:var(--rule);border-radius:3px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--accent)}
+.ms{margin-bottom:10px}
+.ms-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ms-h b{font-size:var(--fs-detail)}
+.ms-h .sp{flex:1}
+.ms-goal{color:var(--ink-2);margin:6px 0 4px}
+.ms-done{border-left:3px solid var(--accent);padding-left:10px;margin:6px 0 8px}
+.task{display:flex;align-items:flex-start;gap:8px;min-height:30px;padding:4px 0;border-top:1px dashed var(--rule)}
+.task input{margin-top:3px}
+.task.d span{color:var(--ink-2);text-decoration:line-through}
+select,input[type=date],input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:4px 6px}
+input[type=number]{width:90px}
+.tbl{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
+.tbl th,.tbl td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.tbl th{font-size:var(--fs-meta);color:var(--ink-2);font-weight:600;background:var(--paper)}
+.tbl tr:last-child td{border-bottom:0}
+.c{white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.note{background:var(--hold-bg);color:var(--hold);border-radius:var(--radius);padding:10px 14px;font-weight:600;margin-bottom:12px}
+.addrow{display:flex;gap:6px;margin-top:8px}
+.addrow input{flex:1}
+.x{border:0;background:none;color:var(--ink-2);cursor:pointer;font-size:14px}
+.x:hover{color:var(--overdue)}
+footer{color:var(--ink-2);font-size:var(--fs-meta);text-align:center;padding:20px}
+@media (max-width:640px){
+  main{padding:12px}
+  .tbl.stack thead{display:none}
+  .tbl.stack tr{display:block;border-bottom:1px solid var(--rule);padding:6px 0}
+  .tbl.stack td{display:block;border:0;padding:3px 12px}
+  .tbl.stack td[data-l]::before{content:attr(data-l);display:block;color:var(--ink-2);font-size:11px;font-weight:600}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Desk Moss 제작 관리</h1>
+    <span class="meta" id="today"></span>
+    <span class="sp"></span>
+    <button class="btn" id="exp">내보내기</button>
+    <button class="btn" id="imp">불러오기</button>
+    <input type="file" id="file" accept=".json" hidden>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-v="home">한눈에</button>
+    <button class="tab" data-v="ms">마일스톤</button>
+    <button class="tab" data-v="res">자원 목표</button>
+    <button class="tab" data-v="sched">출시 일정</button>
+    <button class="tab" data-v="dec">결정</button>
+    <button class="tab" data-v="risk">리스크</button>
+  </nav>
+</header>
+<main>
+  <section class="view on" id="v-home"></section>
+  <section class="view" id="v-ms"></section>
+  <section class="view" id="v-res"></section>
+  <section class="view" id="v-sched"></section>
+  <section class="view" id="v-dec"></section>
+  <section class="view" id="v-risk"></section>
+</main>
+<footer>이 브라우저에만 저장됩니다(localStorage). 다른 PC로 옮길 때는 내보내기 → 불러오기. · 근거: 기획안 R2, 선행조사 2026-12-21</footer>
+
+<script>
+var KEY = 'deskmoss-dashboard-v2';
+var ST = { todo:'대기', doing:'진행', done:'완료', block:'막힘', hold:'보류' };
+
+function seed() {
+  return {
+    milestones: [
+      { id:'M0', title:'M1 착수 전 실기 시험', due:'2026-12-22', status:'todo',
+        goal:'아카이브 zip의 m1_spike_blueprint/platform_win32.* 로 1~2시간 확인',
+        done:'5개 항목 결과를 NOTES.md 에 기록',
+        tasks:['메모리: 960×144 투명 창, 직후·30분 후 Private Working Set (내장 GPU / NVIDIA)','포커스·한글 IME: "모스ㄹ" 조합 중 클릭·드래그·우클릭해도 유지','히트마스크: 투명 영역 클릭 통과, 고속 드래그에도 안 놓침','Raw Input·UIPI: 키 뗄 때만 1회, 관리자 PowerShell 앞에서 차단','전체화면·GPU: 바탕화면, 자동 숨김 작업표시줄, 유튜브 전체화면(주/보조), Optimus·RDP, 마젠타 폴백'] },
+      { id:'M1', title:'뼈대와 투명 띠 창', due:'2026-12-24', status:'todo',
+        goal:'CMake 뼈대, raylib 투명 띠 창, 작업표시줄 위 배치, 작업표시줄·Alt+Tab에서 숨김',
+        done:'실행하면 작업표시줄 위에 반투명 테스트 사각형이 뜨고, 빈 곳 클릭은 바탕화면으로 간다',
+        tasks:['CMake + raylib 5.5 빌드','투명 320×48 창, 작업표시줄 위 배치','WS_EX_TOOLWINDOW | NOACTIVATE | TOPMOST, APPWINDOW 제거','SetWindowSubclass 로 WM_MOUSEACTIVATE → MA_NOACTIVATE','Win32 파일에 raylib.h 미포함, NOUSER 미정의 (WIN32_LEAN_AND_MEAN만)','검은 배경 시 마젠타 LWA_COLORKEY 폴백'] },
+      { id:'A', title:'아트 방향 확정', due:'2026-12-26', status:'doing',
+        goal:'아트풍 레퍼런스 조사 → 팔레트·픽셀 크기·모스링 실루엣 확정. M2 스프라이트와 상점 캡슐 이미지가 여기에 걸려 있다',
+        done:'docs/art/ 에 방향 1개 확정 + 팔레트 + 모스링 시안 3종',
+        tasks:['레퍼런스 조사 (경쟁작 · 픽셀아트 · 이끼/테라리움 무드)','48px 높이에서 읽히는 픽셀 크기 결정','팔레트 (낮·밤)','모스링 실루엣 시안 3종 → 1종 선택','상점 캡슐 이미지 방향 (헤더 920×430 등)'] },
+      { id:'S', title:'상점 페이지', due:'2026-12-31', status:'todo',
+        goal:'Coming Soon 상점 페이지를 1월 Fest 전에 공개',
+        done:'상점 페이지 심사 제출 완료 (늦어도 01-04)',
+        tasks:['캡슐 이미지 세트','스크린샷 5장 이상 (M2 화면)','짧은·긴 설명 (한/영)','"관리자 창 입력은 수집하지 않음" 문구','태그: Desktop Companion, Idle, Casual, Relaxing','Desktop Companion Fest opt-in (Coming Soon 트랙)'] },
+      { id:'M2', title:'스프라이트와 모스링', due:'2026-12-29', status:'todo',
+        goal:'스프라이트 시스템, 이끼 타일, 모스링 걷기·쉬기·잠, 낮밤 팔레트',
+        done:'모스링 1마리가 띠 위를 걸어 다니고, 8 FPS에서 CPU 0.5% 이하',
+        tasks:['코드 내장 문자열 스프라이트 (외부 에셋 0개)','이끼 타일','모스링 걷기·쉬기·잠','낮밤 팔레트','동적 CPU 히트마스크 매 프레임 갱신','유휴 8 FPS, 저전력 슬립 대기'] },
+      { id:'M3', title:'입력 집계와 경제', due:'2027-01-02', status:'todo',
+        goal:'Raw Input 집계, 이슬 생성·줍기, 경제 상수, 화면 숫자 표시',
+        done:'타이핑하면 이슬이 떨어지고 수가 오른다. 분당 상한이 지켜진다',
+        tasks:['RIDEV_INPUTSINK, 키는 RI_KEY_BREAK 만 집계','50입력당 1개 + 활성 90초당 1개 (econ.h 상수)','분당 인정 입력 300회 상한','일 800개 초과 소프트캡 (결정 대기)','경제 단위 테스트 (평균 유저 708개/일)'] },
+      { id:'M4', title:'상점과 메뉴', due:'2027-01-07', status:'todo',
+        goal:'상점 UI, 구매, 장식 배치, 우클릭 메뉴, 시작 프로그램 등록',
+        done:'모든 품목을 살 수 있고 가격 공식대로 오른다',
+        tasks:['상점 UI·구매','장식 배치','우클릭 메뉴는 TrackPopupMenuEx (96px 창 클리핑 방지)','시작 프로그램 등록','한글 고유 코드포인트만 LoadFontEx'] },
+      { id:'M5', title:'저장과 Steam', due:'2027-01-12', status:'todo',
+        goal:'저장·불러오기·백업·손상 복구, 업적 로직, Steam 어댑터',
+        done:'강제 종료 뒤 다시 켜도 진행이 남아 있다. 세이브를 깨뜨려도 .bak 으로 복구된다',
+        tasks:['save.json / settings.local.json 분리','손상 시 .bak 복구','업적 (누적 이슬 1만, 쓰다듬기 100회 등)','Steam 어댑터, Auto-Cloud 패턴은 save.json 단일','DisableOverlay: Yes'] },
+      { id:'M6', title:'최적화·검수·README', due:'2027-01-18', status:'todo',
+        goal:'자원 최적화 점검, 전체화면 감지, 2장 표 측정, README',
+        done:'2장 표의 모든 목표를 실측값과 함께 README에 기록',
+        tasks:['전체화면 감지 (Progman/WorkerW/TrayWnd 제외, 같은 모니터, DWM 프레임, 캡션 없음)','자동 숨김 작업표시줄 4px 이격','잠금·RDP 시 0 FPS (WTSRegisterSessionNotification)','자원 목표 실측 → 자원 목표 탭 기록','README에 "관리자 창 입력은 수집하지 않음" 명시'] }
+    ],
+    resources: [
+      { k:'CPU (평상시)', goal:'≤ 0.5%', max:0.5, unit:'%', how:'작업 관리자 5분 평균', v:'' },
+      { k:'CPU (마우스 올림)', goal:'≤ 2%', max:2, unit:'%', how:'작업 관리자 5분 평균', v:'' },
+      { k:'메모리', goal:'≤ 60MB (보류)', max:60, unit:'MB', how:'Private Working Set · Commit 분리', v:'' },
+      { k:'GPU', goal:'≈ 1%', max:1.5, unit:'%', how:'작업 관리자 GPU 열', v:'' },
+      { k:'설치 용량', goal:'≤ 15MB', max:15, unit:'MB', how:'빌드 폴더 크기', v:'' },
+      { k:'전체화면 중 CPU', goal:'≤ 0.1%, 렌더링 0', max:0.1, unit:'%', how:'전체화면 게임 켜고 확인', v:'' }
+    ],
+    schedule: [
+      { d:'2026-12-21', t:'선행조사 11개 항목 판정 완료', kind:'done' },
+      { d:'2026-12-22', t:'[직접] Steamworks 가입 · 신원·은행·세무(W-8BEN) 제출 · $100 결제 — 모든 일정의 출발점', kind:'key' },
+      { d:'2026-12-26', t:'아트 방향 확정 (캡슐 이미지·M2 스프라이트가 여기에 걸림)', kind:'step' },
+      { d:'2026-12-31', t:'상점 페이지 심사 제출 목표 (늦어도 01-04, 연말 Valve 휴무 감안)', kind:'key' },
+      { d:'2027-01-12', t:'결제 후 21일 대기 끝 (12-22 결제 기준)', kind:'step' },
+      { d:'2027-01-13', t:'Coming Soon 공개 + Desktop Companion Fest opt-in (01-14 10:00 PST 전)', kind:'key' },
+      { d:'2027-01-14', t:'Desktop Companion Fest (~01-18) — Coming Soon 트랙으로 위시리스트 모으기', kind:'key' },
+      { d:'2027-01-19', t:'출시 빌드 심사 제출 (통상 3~5영업일, 최대 12영업일)', kind:'key' },
+      { d:'2027-01-21', t:'세무 검증 최대 30일 끝', kind:'step' },
+      { d:'2027-01-28', t:'정식 출시 목표 (Coming Soon 14일 충족 다음 날)', kind:'key' },
+      { d:'2027-02-09', t:'지연 시 마지노선 (빌드 심사 12영업일 최악 02-04 + 여유)', kind:'step' }
+    ],
+    decisions: [
+      { q:'Q1 출시 시점', a:'Next Fest 폐기 → 1월 Fest에 Coming Soon 참가 → 2027-01-28 출시 (MVP, 코드 내장 스프라이트)', s:'done' },
+      { q:'아트 방향', a:'레퍼런스 조사 중 — 12-26 확정', s:'doing' },
+      { q:'Q2 경제 수식', a:'50입력당 1개 + 90초당 1개, ×1.08', s:'done' },
+      { q:'Q2 분당 상한', a:'분당 30개 → 6개(300입력)로 조임', s:'doing' },
+      { q:'Q2 일일 상한', a:'800개 초과분 100입력당 1개 소프트캡 (조사 권장)', s:'doing' },
+      { q:'Q3 히트마스크', a:'동적 CPU 히트마스크', s:'done' },
+      { q:'Q4 우선순위', a:'P0 포커스·저전력·Raw Input / P1 전체화면·작업표시줄·멀티모니터·DPI·트레이', s:'done' },
+      { q:'메모리 60MB 목표', a:'M0 실측 후 확정', s:'hold' },
+      { q:'가격', a:'미정 — 시장 중앙값 $3.99, 유료 중앙값 $4.99', s:'todo' },
+      { q:'"온라인 게임 집중 모드" 트레이 메뉴', a:'미정 — 안티치트 불안 대응용 (조사 권장)', s:'todo' },
+      { q:'코드 서명', a:'미정 — 출시 시 적용 권장 (Azure Artifact Signing)', s:'todo' }
+    ],
+    risks: [
+      { r:'투명 창이 일부 GPU에서 검게 보임 (Optimus)', lv:'high', m:'마젠타 LWA_COLORKEY 폴백, 툴팁은 불투명 박스', s:'todo' },
+      { r:'메모리 60MB 초과 (OpenGL ICD 60~120MB)', lv:'high', m:'M0 실측, 오디오 지연 초기화, 창 크기 고정', s:'todo' },
+      { r:'클릭 시 포커스 탈취 → 한글 조합 깨짐', lv:'high', m:'MA_NOACTIVATE 서브클래스', s:'todo' },
+      { r:'Steamworks 계정·결제가 늦어지면 전 일정이 그만큼 밀림', lv:'high', m:'12-22 직접 처리. 하루 늦을 때마다 출시일도 하루 밀림', s:'todo' },
+      { r:'연말 Valve 휴무로 상점 페이지 심사 지연 → Fest 놓침', lv:'high', m:'12-31 제출 목표, 놓치면 Fest 없이 출시일만 유지', s:'todo' },
+      { r:'Steam 빌드 심사 최대 12영업일 지연', lv:'mid', m:'01-19 제출, 최악 02-04 승인 → 02-09 마지노선', s:'todo' },
+      { r:'개발 기간 4주 — 범위 초과', lv:'high', m:'기획안 범위 고정, 새 기능은 출시 후 업데이트로', s:'todo' },
+      { r:'백신·SmartScreen 오탐', lv:'mid', m:'asInvoker, UPX 금지, 코드 서명', s:'todo' },
+      { r:'관리자 창 앞에서 입력 미집계 (UIPI)', lv:'low', m:'우회 금지, 스토어·README에 명시', s:'todo' },
+      { r:'경쟁 심화 (2026 출시작 중앙값 약 1k 판매)', lv:'mid', m:'1월 Fest Coming Soon 위시리스트 + 출시 할인', s:'todo' }
+    ],
+    checks: {}
+  };
+}
+
+var S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { S = seed(); }
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+
+function el(tag, attrs, kids) {
+  var n = document.createElement(tag);
+  if (attrs) for (var k in attrs) {
+    if (k === 'text') n.textContent = attrs[k];
+    else if (k === 'cls') n.className = attrs[k];
+    else if (k.slice(0,2) === 'on') n.addEventListener(k.slice(2), attrs[k]);
+    else n.setAttribute(k, attrs[k]);
+  }
+  (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return n;
+}
+function chip(s, label) { return el('span', { cls:'chip ' + s, text: label || ST[s] || s }); }
+function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+function days(a, b) { return Math.round((new Date(b) - new Date(a)) / 864e5); }
+function ck(mid, i) { return !!S.checks[mid + ':' + i]; }
+function pct(m) { if (!m.tasks.length) return 0; var c = 0; m.tasks.forEach(function (_, i) { if (ck(m.id, i)) c++; }); return Math.round(c * 100 / m.tasks.length); }
+function statusSel(val, onchange) {
+  var s = el('select', { onchange: function () { onchange(s.value); } });
+  for (var k in ST) { var o = el('option', { value:k, text:ST[k] }); if (k === val) o.selected = true; s.appendChild(o); }
+  return s;
+}
+function dueChip(m) {
+  if (m.status === 'done') return null;
+  var left = days(today(), m.due);
+  if (left < 0) return chip('late', left * -1 + '일 지남');
+  if (left <= 7) return chip('soon', 'D-' + left);
+  return el('span', { cls:'meta', text:'D-' + left });
+}
+function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+
+function renderHome() {
+  var v = clear(document.getElementById('v-home'));
+  var t = today();
+  var done = S.milestones.filter(function (m) { return m.status === 'done'; }).length;
+  var cur = S.milestones.filter(function (m) { return m.status !== 'done'; })[0];
+  var reg = days(t, '2027-01-13'), fest = days(t, '2027-01-28');
+  var open = S.decisions.filter(function (d) { return d.s !== 'done'; }).length;
+  v.appendChild(el('div', { cls:'grid' }, [
+    el('div', { cls:'card kpi' }, [el('div', { cls:'n', text: done + ' / ' + S.milestones.length }), el('div', { cls:'l', text:'마일스톤 완료 (M0 실기 시험 포함)' })]),
+    el('div', { cls:'card kpi' }, [el('div', { cls:'n', text: cur ? cur.id : '—' }), el('div', { cls:'l', text: cur ? '지금 단계 · ' + cur.title + ' · ' + pct(cur) + '%' : '모두 완료' })]),
+    el('div', { cls:'card kpi' }, [el('div', { cls:'n', text:'D-' + reg }), el('div', { cls:'l', text:'Coming Soon 공개 + Fest 참가 2027-01-13' })]),
+    el('div', { cls:'card kpi' }, [el('div', { cls:'n', text:'D-' + fest }), el('div', { cls:'l', text:'정식 출시 목표 2027-01-28' })]),
+    el('div', { cls:'card kpi' }, [el('div', { cls:'n', text: String(open) }), el('div', { cls:'l', text:'남은 결정' })])
+  ]));
+  v.appendChild(el('h2', { text:'마일스톤 진행' }));
+  var tb = el('tbody');
+  S.milestones.forEach(function (m) {
+    var p = pct(m);
+    tb.appendChild(el('tr', null, [
+      el('td', { cls:'c', 'data-l':'단계' }, [el('b', { text:m.id }), ' ' + m.title]),
+      el('td', { 'data-l':'상태' }, [chip(m.status), ' ', dueChip(m)]),
+      el('td', { cls:'c', 'data-l':'목표일', text:m.due }),
+      el('td', { 'data-l':'진행', style:'min-width:140px' }, [el('span', { cls:'meta', text:p + '%' }), el('div', { cls:'prog' }, [el('i', { style:'width:' + p + '%' })])])
+    ]));
+  });
+  v.appendChild(el('div', { cls:'scroll' }, [el('table', { cls:'tbl stack' }, [el('thead', null, [el('tr', null, ['단계','상태','목표일','진행'].map(function (h) { return el('th', { text:h }); }))]), tb])]));
+  var next = S.schedule.filter(function (s) { return s.d >= t && s.kind !== 'skip'; }).slice(0, 3);
+  v.appendChild(el('h2', { text:'다가오는 일정' }));
+  var c = el('div', { cls:'card' });
+  next.forEach(function (s) { c.appendChild(el('div', { cls:'task' }, [el('span', { cls:'c', text:s.d }), el('span', { text:' ' + s.t })])); });
+  v.appendChild(c);
+}
+
+function renderMs() {
+  var v = clear(document.getElementById('v-ms'));
+  v.appendChild(el('p', { cls:'meta', text:'기획안 9장 순서대로. 완료 기준을 실제로 실행해 확인한 뒤 다음으로 넘어간다. 목표일은 제안값이니 고쳐 쓰면 된다.' }));
+  S.milestones.forEach(function (m) {
+    var p = pct(m);
+    var card = el('div', { cls:'card ms' });
+    var date = el('input', { type:'date', value:m.due, onchange:function () { m.due = date.value; save(); renderAll(); } });
+    card.appendChild(el('div', { cls:'ms-h' }, [
+      el('b', { text:m.id + ' · ' + m.title }), dueChip(m), el('span', { cls:'sp' }),
+      date, statusSel(m.status, function (s) { m.status = s; save(); renderAll(); })
+    ]));
+    card.appendChild(el('div', { cls:'ms-goal', text:m.goal }));
+    card.appendChild(el('div', { cls:'ms-done' }, [el('span', { cls:'meta', text:'완료 기준 · ' }), m.done]));
+    m.tasks.forEach(function (t, i) {
+      var on = ck(m.id, i);
+      var box = el('input', { type:'checkbox', onchange:function () {
+        S.checks[m.id + ':' + i] = box.checked;
+        if (box.checked && m.status === 'todo') m.status = 'doing';
+        save(); renderAll();
+      } });
+      box.checked = on;
+      card.appendChild(el('label', { cls:'task' + (on ? ' d' : '') }, [box, el('span', { text:t }),
+        el('span', { cls:'sp' }),
+        el('button', { cls:'x', title:'삭제', text:'×', onclick:function (e) { e.preventDefault(); removeTask(m, i); } })]));
+    });
+    var inp = el('input', { type:'text', placeholder:'할 일 추가' });
+    function add() { if (!inp.value.trim()) return; m.tasks.push(inp.value.trim()); save(); renderAll(); }
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') add(); });
+    card.appendChild(el('div', { cls:'addrow' }, [inp, el('button', { cls:'btn', text:'추가', onclick:add })]));
+    card.appendChild(el('div', { cls:'prog' }, [el('i', { style:'width:' + p + '%' })]));
+    v.appendChild(card);
+  });
+}
+function removeTask(m, i) {
+  var next = {};
+  m.tasks.forEach(function (_, j) { if (j < i) next[j] = ck(m.id, j); else if (j > i) next[j - 1] = ck(m.id, j); });
+  m.tasks.splice(i, 1);
+  for (var k in S.checks) if (k.indexOf(m.id + ':') === 0) delete S.checks[k];
+  for (var j in next) if (next[j]) S.checks[m.id + ':' + j] = true;
+  save(); renderAll();
+}
+
+function renderRes() {
+  var v = clear(document.getElementById('v-res'));
+  v.appendChild(el('div', { cls:'note', text:'메모리 60MB 는 보류 상태 — OpenGL 드라이버만으로 60~120MB 가 나올 수 있어 M0 실측 후 확정한다.' }));
+  var tb = el('tbody');
+  S.resources.forEach(function (r) {
+    var n = parseFloat(r.v), st = r.v === '' || isNaN(n) ? chip('todo', '미측정') : (n <= r.max ? chip('done', '통과') : chip('fail', '초과'));
+    var inp = el('input', { type:'number', step:'0.01', value:r.v, onchange:function () { r.v = inp.value; save(); renderAll(); } });
+    tb.appendChild(el('tr', null, [
+      el('td', { 'data-l':'항목' }, [el('b', { text:r.k })]),
+      el('td', { cls:'c', 'data-l':'목표', text:r.goal }),
+      el('td', { 'data-l':'실측' }, [inp, ' ' + r.unit]),
+      el('td', { 'data-l':'판정' }, [st]),
+      el('td', { cls:'meta', 'data-l':'측정 방법', text:r.how })
+    ]));
+  });
+  v.appendChild(el('div', { cls:'scroll' }, [el('table', { cls:'tbl stack' }, [el('thead', null, [el('tr', null, ['항목','목표','실측','판정','측정 방법'].map(function (h) { return el('th', { text:h }); }))]), tb])]));
+  v.appendChild(el('p', { cls:'meta', text:'기획안 2장 표. M6 검수 때 그대로 측정하고 README 에 실측값을 남긴다.' }));
+}
+
+function renderSched() {
+  var v = clear(document.getElementById('v-sched'));
+  v.appendChild(el('p', { cls:'meta', text:'가장 빠른 출시 경로. 12-22 결제 → 01-13 Coming Soon(1월 Fest 참가) → 01-28 출시. Steam 규정: $100 수수료, 세무 검증 최대 30일, 결제 후 21일 대기, Coming Soon 최소 14일, 빌드 심사 최대 12영업일.' }));
+  var t = today(), tb = el('tbody');
+  S.schedule.forEach(function (s, i) {
+    var past = s.d < t;
+    var st = s.kind === 'skip' ? chip('hold', '건너뜀') : s.kind === 'done' || s.ok ? chip('done', '완료') : past ? chip('late', '지남') : s.kind === 'key' ? chip('doing', '마감') : chip('todo', 'D-' + days(t, s.d));
+    var date = el('input', { type:'date', value:s.d, onchange:function () { s.d = date.value; S.schedule.sort(function (a, b) { return a.d < b.d ? -1 : 1; }); save(); renderAll(); } });
+    var box = el('input', { type:'checkbox', title:'완료', onchange:function () { s.ok = box.checked; save(); renderAll(); } });
+    box.checked = !!s.ok || s.kind === 'done';
+    tb.appendChild(el('tr', null, [
+      el('td', { 'data-l':'완료' }, [box]),
+      el('td', { 'data-l':'날짜' }, [date]),
+      el('td', { 'data-l':'할 일' }, [s.kind === 'key' ? el('b', { text:s.t }) : s.t]),
+      el('td', { 'data-l':'상태' }, [st])
+    ]));
+  });
+  v.appendChild(el('div', { cls:'scroll' }, [el('table', { cls:'tbl stack' }, [el('thead', null, [el('tr', null, ['','날짜','할 일','상태'].map(function (h) { return el('th', { text:h }); }))]), tb])]));
+}
+
+function renderList(id, list, cols, note) {
+  var v = clear(document.getElementById(id));
+  if (note) v.appendChild(el('p', { cls:'meta', text:note }));
+  var tb = el('tbody');
+  list.forEach(function (row, i) {
+    tb.appendChild(el('tr', null, cols.map(function (c) { return el('td', { 'data-l':c.h }, [c.cell(row, i)]); })));
+  });
+  v.appendChild(el('div', { cls:'scroll' }, [el('table', { cls:'tbl stack' }, [el('thead', null, [el('tr', null, cols.map(function (c) { return el('th', { text:c.h }); }))]), tb])]));
+}
+function textCell(row, key) {
+  var inp = el('input', { type:'text', value:row[key], style:'width:100%', onchange:function () { row[key] = inp.value; save(); renderAll(); } });
+  return inp;
+}
+function renderDec() {
+  renderList('v-dec', S.decisions, [
+    { h:'질문', cell:function (r) { return el('b', { text:r.q }); } },
+    { h:'답 / 현재안', cell:function (r) { return textCell(r, 'a'); } },
+    { h:'상태', cell:function (r) { return statusSel(r.s, function (s) { r.s = s; save(); renderAll(); }); } }
+  ], '선행조사로 확정된 것과 아직 정해야 할 것. "진행"은 조사 권장안이 있고 채택만 남은 것.');
+}
+function renderRisk() {
+  var LV = { high:['late','높음'], mid:['soon','중간'], low:['todo','낮음'] };
+  renderList('v-risk', S.risks, [
+    { h:'리스크', cell:function (r) { return el('span', { text:r.r }); } },
+    { h:'영향', cell:function (r) { return chip(LV[r.lv][0], LV[r.lv][1]); } },
+    { h:'대응', cell:function (r) { return textCell(r, 'm'); } },
+    { h:'상태', cell:function (r) { return statusSel(r.s, function (s) { r.s = s; save(); renderAll(); }); } }
+  ], '기획안 리스크 표 + 선행조사에서 나온 것.');
+}
+
+function renderAll() { renderHome(); renderMs(); renderRes(); renderSched(); renderDec(); renderRisk(); }
+
+document.getElementById('today').textContent = '오늘 ' + today();
+document.getElementById('tabs').addEventListener('click', function (e) {
+  var b = e.target.closest('.tab'); if (!b) return;
+  [].forEach.call(document.querySelectorAll('.tab'), function (t) { t.classList.toggle('on', t === b); });
+  [].forEach.call(document.querySelectorAll('.view'), function (s) { s.classList.toggle('on', s.id === 'v-' + b.dataset.v); });
+});
+document.getElementById('exp').addEventListener('click', function () {
+  var a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type:'application/json' })), download:'deskmoss-' + today() + '.json' });
+  document.body.appendChild(a); a.click(); a.remove();
+});
+document.getElementById('imp').addEventListener('click', function () { document.getElementById('file').click(); });
+document.getElementById('file').addEventListener('change', function (e) {
+  var f = e.target.files[0]; if (!f) return;
+  f.text().then(function (txt) {
+    try { var d = JSON.parse(txt); if (!d.milestones) throw 0; S = d; save(); renderAll(); }
+    catch (err) { document.getElementById('today').textContent = '불러오기 실패: Desk Moss 대시보드 파일이 아님'; }
+  });
+  e.target.value = '';
+});
+renderAll();
+</script>
+</body>
+</html>
