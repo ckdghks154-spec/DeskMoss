@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T00:14:04+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "빌드·자동화": 1,
+   "문서": 1
+  },
+  "titles": [
+   "fix: sync-prs 가 충돌 계산 중(UNKNOWN)인 PR 을 놓치던 문제, 쌓은 PR 합치는 순서 안내 (#17)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/c93989b3c551...48d9d6e1c501",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 2개 (빌드·자동화 1 · 문서 1). fix: sync-prs 가 충돌 계산 중(UNKNOWN)인 PR 을 놓치던 문제, 쌓은 PR 합치는 순서 안내 (#17)"
+ },
+ {
   "at": "2026-12-22T00:12:13+09:00",
   "who": "marvelousjerry",
   "branch": "fix/sync-prs-unknown",
