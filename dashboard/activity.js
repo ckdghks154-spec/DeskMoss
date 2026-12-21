@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-21T23:59:17+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "문서": 1,
+   "대시보드": 1
+  },
+  "titles": [
+   "docs: 대시보드 M4 진행 반영 (우클릭 메뉴·시작 프로그램 완료, 상점은 팀원 진행 중) (#11)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/983f9e290321...535794583cc8",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 2개 (문서 1 · 대시보드 1). docs: 대시보드 M4 진행 반영 (우클릭 메뉴·시작 프로그램 완료, 상점은 팀원 진행 중) (#11)"
+ },
+ {
   "at": "2026-12-21T23:57:33+09:00",
   "who": "marvelousjerry",
   "branch": "docs/m4-progress",
