@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-21T23:46:20+09:00",
+  "who": "sik8h",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "문서": 1
+  },
+  "titles": [
+   "Revert \"docs: CLAUDE.md에 역할 분담 항목 추가\""
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/8ab7f0220391...0b1fadd844e2",
+  "summary": "sik8h 님이 main 에 커밋 1개 — 파일 1개 (문서 1). Revert \"docs: CLAUDE.md에 역할 분담 항목 추가\""
+ },
+ {
   "at": "2026-12-21T23:46:11+09:00",
   "who": "sik8h",
   "branch": "main",
