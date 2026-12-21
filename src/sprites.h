@@ -13,7 +13,15 @@ inline const char* const MUSH[] = {"..RRR..", ".RSRRR.", "RRRRSRR", "rrrrrrr", "
 inline const char* const MUSH2[] = {".RR.", "RSRR", "rrrr", ".tT."};
 inline const char* const STONE[] = {"..ss..", ".sssS.", "ssssSS", "SSSSSS"};
 inline const char* const HEART[] = {"HW.HH", "HHHHH", ".HHH.", "..H.."};
-inline const char* const ZZ[] = {"zzz", ".z.", "zzz"};
+inline const char* const ZZ[] = {"zzz", "..z", ".z.", "zzz"};
+// 바닥 소품 — 높이 3단계를 섞는다 (품질 기준 Q4)
+inline const char* const TUFT_A[] = {"h..h", ".lhl", ".ll.", "lmml"};   // 풀포기, 바람 프레임 2개
+inline const char* const TUFT_B[] = {".h.h", "hll.", ".ll.", "lmml"};
+inline const char* const CLOVER[] = {"c.c.", "ccc.", ".cc.", "..m."};
+inline const char* const PEBBLE[] = {".ss.", "ssSS"};
+// 나비 — 날갯짓 2프레임 (Q8)
+inline const char* const BFLY_A[] = {"yy.yy", "yYbYy", ".y.y."}; // 날개 펼침
+inline const char* const BFLY_B[] = {".....", ".YbY.", ".y.y."}; // 날개 접음
 
 // 숫자 3×5 (M3 이슬 개수 표시용)
 inline const char* const DIGITS[10] = {

@@ -113,9 +113,9 @@ void world_draw(const World& w, int tick) {
         art::MossLook look = mossling_look(m, tick, &lift);
         art::draw_mossling(look, m.x, lift, m.dir < 0);
         if (m.st == MState::Sleep)
-            for (int k = 0; k < 3; ++k) {
-                int q = (m.zzPhase + k * 5) % 15;
-                if (q < 12) art::draw(art::ZZ, m.x + 14 + (q >> 2), art::surface_y(m.x + 10) - 18 - q);
+            for (int k = 0; k < 2; ++k) { // Zz 2개를 8px 띄워 겹치지 않게 (Q9)
+                int q = (m.zzPhase + k * 8) % 16;
+                if (q < 14) art::draw(art::ZZ, m.x + 13 + ((q / 4) % 2), art::surface_y(m.x + 10) - 20 - q);
             }
     }
     for (const Heart& h : w.hearts) art::draw(art::HEART, h.x, h.y - h.age);

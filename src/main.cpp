@@ -2,6 +2,8 @@
 //
 // 개발용 인자: --garden=N (정원 폭 64~320) --night / --day (낮밤 고정) --sleep (잠든 모습) --mosslings=N
 //             --demo (2초마다 이슬 1방울 — 화면 확인용)
+//             --snapshot=파일.png [--seed=N --ticks=N] (숨김 창으로 장면을 PNG 로 — 화면에 안 뜸)
+//             --hidden (실제 루프를 숨김 창으로 — CPU 측정용, 화면에 안 뜸)
 //             --count-test=초 (화면 없이 입력 횟수만 세서 %TEMP%\deskmoss-count.txt 에 기록)
 #include <cstdint>
 #include <cstdlib>
@@ -12,6 +14,7 @@
 #include "econ.h"
 #include "input_counter.h"
 #include "raylib.h"
+#include "scene.h"
 #include "window_win32.h"
 #include "world.h"
 
@@ -38,6 +41,10 @@ struct Args {
     int mosslings = 1;
     int countTest = 0;
     bool demo = false;
+    const char* snapshot = nullptr;
+    uint32_t seed = 1;
+    int ticks = 60;
+    bool hidden = false;
 };
 
 Args ParseArgs(int argc, char** argv) {
@@ -49,6 +56,10 @@ Args ParseArgs(int argc, char** argv) {
         else if (!std::strcmp(argv[i], "--sleep")) a.sleep = true;
         else if (!std::strncmp(argv[i], "--mosslings=", 12)) a.mosslings = std::atoi(argv[i] + 12);
         else if (!std::strcmp(argv[i], "--demo")) a.demo = true;
+        else if (!std::strcmp(argv[i], "--hidden")) a.hidden = true;
+        else if (!std::strncmp(argv[i], "--snapshot=", 11)) a.snapshot = argv[i] + 11;
+        else if (!std::strncmp(argv[i], "--seed=", 7)) a.seed = static_cast<uint32_t>(std::atoi(argv[i] + 7));
+        else if (!std::strncmp(argv[i], "--ticks=", 8)) a.ticks = std::atoi(argv[i] + 8);
         else if (!std::strncmp(argv[i], "--count-test=", 13)) a.countTest = std::atoi(argv[i] + 13);
     }
     if (a.garden < 64) a.garden = 64;
@@ -80,14 +91,29 @@ int DayKey() {
 int main(int argc, char** argv) {
     Args args = ParseArgs(argc, argv);
     if (args.countTest > 0) return dm_input_selftest(args.countTest);
+    if (args.snapshot) {
+        SnapshotArgs sa;
+        sa.path = args.snapshot;
+        sa.garden = args.garden;
+        sa.mosslings = args.mosslings;
+        sa.night = args.force > 0;
+        sa.sleep = args.sleep;
+        sa.ticks = args.ticks;
+        sa.seed = args.seed;
+        return snapshot_run(sa);
+    }
 
     SetTraceLogLevel(LOG_WARNING);
-    SetConfigFlags(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_TRANSPARENT | FLAG_WINDOW_TOPMOST |
-                   FLAG_WINDOW_UNFOCUSED | FLAG_WINDOW_MOUSE_PASSTHROUGH);
+    unsigned flags = FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_TRANSPARENT | FLAG_WINDOW_TOPMOST |
+                     FLAG_WINDOW_UNFOCUSED | FLAG_WINDOW_MOUSE_PASSTHROUGH;
+    if (args.hidden) flags |= FLAG_WINDOW_HIDDEN;
+    SetConfigFlags(flags);
     InitWindow(art::W * kScale, art::H * kScale, "Desk Moss");
     void* hwnd = GetWindowHandle();
-    dm_make_tool_window(hwnd);
-    dm_move_window(hwnd, dm_strip_rect(art::W * kScale, art::H * kScale));
+    if (!args.hidden) {
+        dm_make_tool_window(hwnd);
+        dm_move_window(hwnd, dm_strip_rect(art::W * kScale, art::H * kScale));
+    }
     dm_input_start(hwnd); // 실패해도 게임은 돈다 (기본 흐름 이슬만 생김)
 
     RenderTexture2D canvas = LoadRenderTexture(art::W, art::H);
@@ -151,13 +177,7 @@ int main(int argc, char** argv) {
         // 3) 그리기 (320×48 → 정수배 확대)
         BeginTextureMode(canvas);
         ClearBackground(BLANK);
-        art::begin_scene(gMask);
-        int x0 = art::garden_x0();
-        art::draw_on_ground(art::DAISY, x0 + 38);
-        if (args.garden >= 120) art::draw_on_ground(art::FLOWER, x0 + 96);
-        world_draw(world, tick);
-        art::draw_fireflies(tick);
-        art::draw_dew_counter(eco.dew);
+        scene_draw(world, eco.dew, tick, gMask);
         EndTextureMode();
 
         BeginDrawing();

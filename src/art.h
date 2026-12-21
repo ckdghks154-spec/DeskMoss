@@ -18,7 +18,11 @@ struct MossLook {
     int look = 1;  // 눈동자 -1/0/1
 };
 
-enum Sprite { DEW, DEW_T, FERN, FLOWER, DAISY, MUSH, MUSH2, STONE, HEART, ZZ, SPRITE_COUNT };
+enum Sprite {
+    DEW, DEW_T, FERN, FLOWER, DAISY, MUSH, MUSH2, STONE, HEART, ZZ,
+    TUFT_A, TUFT_B, CLOVER, PEBBLE, BFLY_A, BFLY_B,
+    SPRITE_COUNT
+};
 
 void init(int gardenWidth, bool night);
 void shutdown();
@@ -33,7 +37,8 @@ void begin_scene(uint8_t* mask);
 void draw(Sprite s, int x, int y, bool flip = false);
 void draw_on_ground(Sprite s, int x, int lift = 0, bool flip = false);
 void draw_mossling(const MossLook& look, int x, int lift, bool flip);
-void draw_fireflies(int tick);
+void draw_props(int tick);                   // 바닥 소품 (정원 폭에 맞춰 자동 배치, 풀은 바람에 흔들림)
+void draw_ambient(int tick);                 // 낮: 나비 / 밤: 반딧불이
 void draw_number(long long n, int x, int y); // 3×5 숫자 + 외곽선, 글자 간격 4px
 void draw_dew_counter(long long dew);        // 정원 왼쪽 위: 이슬 아이콘 + 개수
 int mossling_size();                  // 모스링 칸 크기 (20)

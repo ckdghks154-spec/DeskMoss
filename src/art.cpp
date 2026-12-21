@@ -1,82 +1,25 @@
-// 시안 A (docs/art/art-board.html) 를 C++ 로 옮긴 것.
+// 시안 A (docs/art/art-board.html) 를 C++ 로 옮긴 것 + 품질 기준(docs/art/quality-bar.md) 개선.
+// 이 파일: 상태·굽기·모스링·숫자·UI. 이끼 바닥·소품·나비는 art_env.cpp.
 #include "art.h"
 
 #include <cmath>
-#include <cstring>
 #include <unordered_map>
 #include <utility>
-#include <vector>
 
+#include "art_internal.h"
 #include "palette.h"
-#include "raylib.h"
 #include "sprites.h"
 
 namespace art {
+using namespace detail;
 namespace {
-
-struct Pix {
-    int w = 0, h = 0;
-    std::vector<Color> px; // a == 0 이면 투명
-};
-
-struct Spr {
-    Pix pix;
-    Texture2D tex{};
-};
-
-constexpr Color kClear{0, 0, 0, 0};
-
 bool gNight = false;
 int gGardenW = 64;
 int gSurf[W];
-Spr gBed;
 Spr gStatic[SPRITE_COUNT];
 Spr gDigits[10];
 std::unordered_map<int, Spr> gMoss;
 uint8_t* gMask = nullptr;
-
-// 빈 칸 중 4방향 이웃이 칠해진 곳에 외곽선. olFor(이웃 색들, 개수) 가 색을 고른다
-template <class F> void outline(Pix& p, F olFor) {
-    std::vector<Color> out = p.px;
-    for (int y = 0; y < p.h; ++y)
-        for (int x = 0; x < p.w; ++x) {
-            int i = y * p.w + x;
-            if (p.px[i].a) continue;
-            Color nb[4];
-            int n = 0;
-            if (x > 0 && p.px[i - 1].a) nb[n++] = p.px[i - 1];
-            if (x < p.w - 1 && p.px[i + 1].a) nb[n++] = p.px[i + 1];
-            if (y > 0 && p.px[i - p.w].a) nb[n++] = p.px[i - p.w];
-            if (y < p.h - 1 && p.px[i + p.w].a) nb[n++] = p.px[i + p.w];
-            if (n) out[i] = olFor(nb, n);
-        }
-    p.px.swap(out);
-}
-
-using Key = std::pair<char, Color>;
-
-template <size_t N, size_t M> Pix bake(const char* const (&rows)[N], const Key (&keys)[M], Color ol) {
-    Pix p;
-    p.w = static_cast<int>(std::strlen(rows[0])) + 2;
-    p.h = static_cast<int>(N) + 2;
-    p.px.assign(p.w * p.h, kClear);
-    for (size_t y = 0; y < N; ++y)
-        for (int x = 0; rows[y][x]; ++x)
-            for (const Key& k : keys)
-                if (k.first == rows[y][x]) p.px[(y + 1) * p.w + x + 1] = k.second;
-    outline(p, [ol](const Color*, int) { return ol; });
-    return p;
-}
-
-Texture2D upload(const Pix& p) {
-    std::vector<Color> px = p.px;
-    if (gNight)
-        for (Color& c : px) c = pal::night(c);
-    Image img{px.data(), p.w, p.h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
-    Texture2D t = LoadTextureFromImage(img); // 픽셀은 GPU 로 복사된다
-    SetTextureFilter(t, TEXTURE_FILTER_POINT);
-    return t;
-}
 
 // ── 모스링: 타원 몸 + 술 장식 이끼 두건 + 새싹 + 얼굴 ──
 constexpr int S = 20;
@@ -156,34 +99,15 @@ int mossKey(const MossLook& o) {
     return (o.v & 3) | ((o.sq + 1) << 2) | (o.eyes << 4) | (o.foot << 6) | (o.sway << 8) | ((o.look + 1) << 9);
 }
 
-// ── 이끼 바닥 ──
-Pix makeBed() {
+Pix bakeDigit(const char* bits) {
     Pix p;
-    p.w = W;
-    p.h = H;
-    p.px.assign(W * H, kClear);
-    int x0 = garden_x0();
-    for (int x = 0; x < W; ++x) gSurf[x] = H;
-    for (int x = x0; x < W; ++x) {
-        int s = 37 + static_cast<int>(std::lround(1.1 * std::sin(x * 0.33) + 0.9 * std::sin(x * 0.12 + 2)));
-        if (x - x0 < 7) s += 7 - (x - x0);
-        gSurf[x] = s;
-        for (int y = s; y < H; ++y) {
-            int k = y - s;
-            Color c;
-            if (k == 0) c = (x % 4 == 0 || (x * 7) % 11 == 0) ? pal::mHi : pal::mLi;
-            else if (k <= 2) c = (x + y) % 2 ? pal::mLi : pal::mMid;
-            else if (k <= 5) c = (x * 7 + y * 3) % 9 == 0 ? pal::mDk : pal::mMid;
-            else if (k <= 7) c = (x * 3 + y) % 5 == 0 ? pal::mMid : pal::mDk;
-            else c = (x * 5 + y) % 6 == 0 ? pal::soil : pal::mDeep;
-            p.px[y * W + x] = c;
-        }
-    }
-    outline(p, [](const Color*, int) { return pal::mOl; });
+    p.w = 3;
+    p.h = 5;
+    p.px.assign(p.w * p.h, kClear);
+    for (int i = 0; i < 15; ++i)
+        if (bits[i] == '1') p.px[i] = pal::ui; // 판 위에 그리므로 외곽선 없음 (Q7)
     return p;
 }
-
-Pix bakeDigit(const char* bits);
 
 void buildStatic() {
     using namespace pal;
@@ -200,35 +124,59 @@ void buildStatic() {
     gStatic[STONE].pix = bake(spr::STONE, {Key{'s', stone}, Key{'S', stoneSh}}, stOl);
     gStatic[HEART].pix = bake(spr::HEART, {Key{'H', heart}, Key{'W', eyeHi}}, hOl);
     gStatic[ZZ].pix = bake(spr::ZZ, {Key{'z', zz}}, zOl);
+    gStatic[TUFT_A].pix = bake(spr::TUFT_A, {Key{'h', mHi}, Key{'l', mLi}, Key{'m', mMid}}, mOl);
+    gStatic[TUFT_B].pix = bake(spr::TUFT_B, {Key{'h', mHi}, Key{'l', mLi}, Key{'m', mMid}}, mOl);
+    gStatic[CLOVER].pix = bake(spr::CLOVER, {Key{'c', clover}, Key{'m', mMid}}, mOl);
+    gStatic[PEBBLE].pix = bake(spr::PEBBLE, {Key{'s', stone}, Key{'S', stoneSh}}, stOl);
+    gStatic[BFLY_A].pix = bake(spr::BFLY_A, {Key{'y', bfly}, Key{'Y', bflyB}, Key{'b', bflyOl}}, bflyOl);
+    gStatic[BFLY_B].pix = bake(spr::BFLY_B, {Key{'y', bfly}, Key{'Y', bflyB}, Key{'b', bflyOl}}, bflyOl);
     for (int d = 0; d < 10; ++d) gDigits[d].pix = bakeDigit(spr::DIGITS[d]);
 }
 
-Pix bakeDigit(const char* bits) {
-    Pix p;
-    p.w = 5;
-    p.h = 7;
-    p.px.assign(p.w * p.h, kClear);
-    for (int j = 0; j < 5; ++j)
-        for (int i = 0; i < 3; ++i)
-            if (bits[j * 3 + i] == '1') p.px[(j + 1) * p.w + i + 1] = pal::ui;
-    outline(p, [](const Color*, int) { return pal::uiOl; });
-    return p;
-}
-
 void unloadAll() {
-    for (Spr& s : gStatic)
-        if (s.tex.id) UnloadTexture(s.tex), s.tex = {};
-    for (Spr& s : gDigits)
-        if (s.tex.id) UnloadTexture(s.tex), s.tex = {};
-    if (gBed.tex.id) UnloadTexture(gBed.tex), gBed.tex = {};
-    for (auto& kv : gMoss) UnloadTexture(kv.second.tex);
+    for (Spr& s : gStatic) unload(s);
+    for (Spr& s : gDigits) unload(s);
+    for (auto& kv : gMoss) unload(kv.second);
     gMoss.clear();
+    env_unload();
 }
 
 void uploadAll() {
     for (Spr& s : gStatic) s.tex = upload(s.pix);
     for (Spr& s : gDigits) s.tex = upload(s.pix);
-    gBed.tex = upload(gBed.pix);
+    env_upload();
+}
+} // namespace
+
+namespace detail {
+Pix bake(const char* const* rows, int n, const Key* keys, int nk, Color ol) {
+    Pix p;
+    p.w = static_cast<int>(std::strlen(rows[0])) + 2;
+    p.h = n + 2;
+    p.px.assign(p.w * p.h, kClear);
+    for (int y = 0; y < n; ++y)
+        for (int x = 0; rows[y][x]; ++x)
+            for (int k = 0; k < nk; ++k)
+                if (keys[k].ch == rows[y][x]) p.px[(y + 1) * p.w + x + 1] = keys[k].c;
+    outline(p, [ol](const Color*, int) { return ol; });
+    return p;
+}
+
+bool night() { return gNight; }
+
+Texture2D upload(const Pix& p, bool softNight) {
+    std::vector<Color> px = p.px;
+    if (gNight)
+        for (Color& c : px) c = softNight ? pal::nightSoft(c) : pal::night(c);
+    Image img{px.data(), p.w, p.h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+    Texture2D t = LoadTextureFromImage(img); // 픽셀은 GPU 로 복사된다
+    SetTextureFilter(t, TEXTURE_FILTER_POINT);
+    return t;
+}
+
+void unload(Spr& s) {
+    if (s.tex.id) UnloadTexture(s.tex);
+    s.tex = {};
 }
 
 void blit(const Spr& s, int x, int y, bool flip) {
@@ -243,25 +191,36 @@ void blit(const Spr& s, int x, int y, bool flip) {
         }
 }
 
-void blitOnGround(const Spr& s, int x, int lift, bool flip) {
-    int cx = x + s.pix.w / 2;
-    blit(s, x, surface_y(cx) - s.pix.h + 1 - lift, flip);
-}
-} // namespace
+static float smooth(float t) { return t * t * (3 - 2 * t); }
 
-void init(int gardenWidth, bool night) {
+float noise1(float x) {
+    int i = static_cast<int>(std::floor(x));
+    float f = smooth(x - static_cast<float>(i));
+    return hash01(i) * (1 - f) + hash01(i + 1) * f;
+}
+
+float noise2(float x, float y) {
+    int i = static_cast<int>(std::floor(x)), j = static_cast<int>(std::floor(y));
+    float fx = smooth(x - static_cast<float>(i)), fy = smooth(y - static_cast<float>(j));
+    float a = hash01(i, j) * (1 - fx) + hash01(i + 1, j) * fx;
+    float b = hash01(i, j + 1) * (1 - fx) + hash01(i + 1, j + 1) * fx;
+    return a * (1 - fy) + b * fy;
+}
+} // namespace detail
+
+void init(int gardenWidth, bool isNight) {
     gGardenW = gardenWidth;
-    gNight = night;
+    gNight = isNight;
     buildStatic();
-    gBed.pix = makeBed();
+    env_build(garden_x0(), gSurf);
     uploadAll();
 }
 
 void shutdown() { unloadAll(); }
 
-void set_night(bool night) {
-    if (night == gNight) return;
-    gNight = night;
+void set_night(bool isNight) {
+    if (isNight == gNight) return;
+    gNight = isNight;
     unloadAll();
     uploadAll();
 }
@@ -269,9 +228,9 @@ void set_night(bool night) {
 void set_garden_width(int gardenWidth) {
     if (gardenWidth == gGardenW) return;
     gGardenW = gardenWidth;
-    if (gBed.tex.id) UnloadTexture(gBed.tex);
-    gBed.pix = makeBed();
-    gBed.tex = upload(gBed.pix);
+    env_unload();
+    env_build(garden_x0(), gSurf);
+    env_upload();
 }
 
 int garden_x0() { return W - gGardenW; }
@@ -288,11 +247,15 @@ int mossling_size() { return S; }
 void begin_scene(uint8_t* mask) {
     gMask = mask;
     if (gMask) std::memset(gMask, 0, W * H);
-    blit(gBed, 0, 0, false);
+    env_draw_bed();
 }
 
 void draw(Sprite s, int x, int y, bool flip) { blit(gStatic[s], x, y, flip); }
-void draw_on_ground(Sprite s, int x, int lift, bool flip) { blitOnGround(gStatic[s], x, lift, flip); }
+
+void draw_on_ground(Sprite s, int x, int lift, bool flip) {
+    const Spr& sp = gStatic[s];
+    blit(sp, x, surface_y(x + sp.pix.w / 2) - sp.pix.h + 1 - lift, flip);
+}
 
 void draw_mossling(const MossLook& look, int x, int lift, bool flip) {
     int key = mossKey(look);
@@ -300,33 +263,39 @@ void draw_mossling(const MossLook& look, int x, int lift, bool flip) {
     if (it == gMoss.end()) {
         Spr s;
         s.pix = makeMossling(look);
-        s.tex = upload(s.pix);
+        s.tex = upload(s.pix, true); // 밤에도 모스링 색은 살린다 (Q9)
         it = gMoss.emplace(key, std::move(s)).first;
     }
-    blitOnGround(it->second, x, lift, flip);
+    // 접지 그림자 (Q5): 발밑 이끼 윗면 2줄을 어둡게. 점프하면 작아진다
+    int cx = x + S / 2, sy = surface_y(cx);
+    int half = lift >= 3 ? 3 : 5;
+    Color sh = gNight ? pal::night(pal::mDk) : pal::mDk, sh2 = gNight ? pal::night(pal::mMid) : pal::mMid;
+    DrawRectangle(cx - half, sy, half * 2, 1, sh);
+    DrawRectangle(cx - half + 1, sy + 1, half * 2 - 2, 1, sh2);
+    const Spr& sp = it->second;
+    blit(sp, x, sy - sp.pix.h + 1 - lift, flip);
 }
 
-void draw_fireflies(int tick) {
-    if (!gNight) return;
-    int x0 = garden_x0();
-    for (int f = 0; f < 6; ++f) {
-        if ((tick + f * 3) % 10 >= 7) continue;
-        int X = static_cast<int>(std::lround(x0 + 22 + f * (W - x0 - 30) / 6.0 + 5 * std::sin(tick * 0.3 + f)));
-        int Y = static_cast<int>(std::lround(16 + 7 * std::sin(tick * 0.2 + f * 2)));
-        if (X >= x0 && X < W && Y >= 0 && Y < H) DrawPixel(X, Y, pal::fly);
-    }
-}
 void draw_number(long long n, int x, int y) {
     if (n < 0) n = 0;
     char buf[24];
     int len = 0;
     do { buf[len++] = static_cast<char>('0' + n % 10); n /= 10; } while (n && len < 20);
-    for (int i = 0; i < len; ++i) blit(gDigits[buf[len - 1 - i] - '0'], x - 1 + i * 4, y - 1, false);
+    for (int i = 0; i < len; ++i) blit(gDigits[buf[len - 1 - i] - '0'], x + i * 4, y, false);
 }
 
 void draw_dew_counter(long long dew) {
-    int x0 = garden_x0();
-    blit(gStatic[DEW], x0 + 2, 1, false);
-    draw_number(dew, x0 + 10, 3);
+    // 받침 판 (Q7): 모서리를 깎은 어두운 판 위에 아이콘 + 숫자
+    int digits = 1;
+    for (long long v = dew; v >= 10; v /= 10) ++digits;
+    int x = garden_x0() + 2, y = 1, w = 10 + digits * 4 + 1, h = 9;
+    DrawRectangle(x + 1, y, w - 2, h, pal::panelEdge);
+    DrawRectangle(x, y + 1, w, h - 2, pal::panelEdge);
+    DrawRectangle(x + 1, y + 1, w - 2, h - 2, pal::panel);
+    if (gMask)
+        for (int j = 0; j < h; ++j)
+            for (int i = 0; i < w; ++i) gMask[(y + j) * W + x + i] = 1;
+    blit(gStatic[DEW], x + 1, y + 1, false);
+    draw_number(dew, x + 8, y + 2);
 }
 } // namespace art

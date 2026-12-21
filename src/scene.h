@@ -1,0 +1,22 @@
+#pragma once
+// 한 프레임 그리기 — 실제 실행(main.cpp)과 오프스크린 스냅샷(snapshot.cpp)이 같은 코드를 쓴다.
+#include <cstdint>
+
+#include "world.h"
+
+// 320×48 RenderTexture 안에서 호출. mask 는 클릭 판정용 (nullptr 가능)
+void scene_draw(const World& world, long long dew, int tick, uint8_t* mask);
+
+struct SnapshotArgs {
+    const char* path = nullptr; // 쓸 PNG 경로
+    int garden = 64;
+    int mosslings = 1;
+    bool night = false;
+    bool sleep = false;
+    int ticks = 60;             // 이만큼 시뮬레이션한 뒤의 장면
+    uint32_t seed = 1;
+    int scale = 3;
+};
+
+// 숨김 창으로 장면을 렌더해 PNG 로 쓴다. 화면에는 아무것도 뜨지 않는다. 성공하면 0
+int snapshot_run(const SnapshotArgs& a);

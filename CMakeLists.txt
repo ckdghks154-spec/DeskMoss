@@ -24,10 +24,12 @@ add_executable(DeskMoss WIN32
   src/main.cpp
   src/window_win32.cpp
   src/art.cpp
+  src/art_env.cpp
   src/mossling.cpp
   src/world.cpp
   src/econ.cpp
   src/input_counter.cpp
+  src/scene.cpp
 )
 target_link_libraries(DeskMoss PRIVATE raylib comctl32 shell32 dwmapi)
 if(MSVC)
