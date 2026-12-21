@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T01:28:48+09:00",
+  "who": "sik8h",
+  "branch": "docs/github-collab-research",
+  "n": 1,
+  "areas": {
+   "기타": 1
+  },
+  "titles": [
+   "docs: 3인 팀 깃허브 협업 점검과 권장안 조사"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/d5bd84921fb2",
+  "summary": "sik8h 님이 docs/github-collab-research 에 커밋 1개 — 파일 1개 (기타 1). docs: 3인 팀 깃허브 협업 점검과 권장안 조사"
+ },
+ {
   "at": "2026-12-22T01:27:37+09:00",
   "who": "sik8h",
   "branch": "feat/m5-save",
