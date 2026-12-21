@@ -1,0 +1,17 @@
+#!/bin/sh
+# Desk Moss 규칙: main 으로 직접 푸시 금지 (PR 로만 합친다).
+# 브랜치를 푸시할 때 main 보다 뒤처져 있으면 알려 준다 — 충돌은 일찍 풀수록 작다.
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "[desk-moss] main 으로 직접 푸시할 수 없습니다. 브랜치를 푸시하고 PR 을 여세요." >&2
+    echo "[desk-moss]   git switch -c feat/하는일 && git push -u origin HEAD" >&2
+    exit 1
+  fi
+done
+git fetch -q origin main 2>/dev/null || exit 0
+behind=$(git rev-list --count HEAD..origin/main 2>/dev/null || echo 0)
+if [ "$behind" -gt 0 ]; then
+  echo "[desk-moss] 이 브랜치는 main 보다 커밋 $behind 개 뒤처져 있습니다. PR 이 열려 있으면 main 이 바뀔 때 자동으로 반영됩니다." >&2
+  echo "[desk-moss] 지금 직접 반영하려면: git merge origin/main" >&2
+fi
+exit 0

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Desk Moss 규칙: main 에 바로 커밋하지 않는다.
+# main 에서 커밋하면 자동으로 work/<이름>-<월일-시분> 브랜치를 따서 그쪽에 커밋한다 (main 은 그대로).
+b=$(git symbolic-ref --short -q HEAD)
+if [ "$b" = main ]; then
+  u=$(git config user.name | tr -cs 'A-Za-z0-9' '-' | tr 'A-Z' 'a-z' | sed 's/^-*//;s/-*$//')
+  nb="work/${u:-me}-$(date +%m%d-%H%M)"
+  git checkout -q -b "$nb" || exit 1
+  echo "[desk-moss] main 에는 바로 커밋하지 않습니다 → 새 브랜치 $nb 에 커밋합니다." >&2
+  echo "[desk-moss] 이름을 바꾸려면: git branch -m feat/하는일" >&2
+fi
+exit 0

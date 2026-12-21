@@ -1,0 +1,46 @@
+# main 이 바뀔 때마다 열린 PR 브랜치에 main 을 자동으로 반영한다.
+# 반영이 안 되면(충돌) PR 에 "충돌" 라벨과 안내 댓글을 단다 → 작업자가 일찍 알아챈다.
+# GITHUB_TOKEN 으로 만든 커밋은 빌드를 다시 돌리지 않으므로, 반영한 브랜치는 build 를 직접 다시 돌린다.
+name: sync-prs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency: sync-prs
+
+jobs:
+  sync:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: 열린 PR 에 main 반영
+        run: |
+          gh label create "충돌" --color d93f0b --description "main 과 충돌 — 직접 반영 필요" --force >/dev/null
+          gh pr list --state open --json number,headRefName,baseRefName,labels \
+            --jq '.[] | "\(.number) \(.headRefName) \(.baseRefName) \([.labels[].name] | index("충돌") != null)"' |
+          while read n head base flagged; do
+            if gh pr update-branch "$n" >/dev/null 2>&1; then
+              echo "#$n ($head) ← $base 반영"
+              [ "$flagged" = true ] && gh pr edit "$n" --remove-label "충돌" >/dev/null
+              gh workflow run build.yml --ref "$head" >/dev/null || true
+            else
+              state=$(gh pr view "$n" --json mergeable --jq .mergeable)
+              if [ "$state" = CONFLICTING ] && [ "$flagged" != true ]; then
+                echo "#$n ($head) 충돌"
+                gh pr edit "$n" --add-label "충돌" >/dev/null
+                gh pr comment "$n" --body "main 이 바뀌어 이 브랜치와 충돌합니다. 로컬에서 \`git fetch && git merge origin/$base\` 로 풀고 푸시해 주세요. (자동 안내)"
+              else
+                echo "#$n ($head) 이미 최신 또는 반영 불필요"
+              fi
+            fi
+          done

@@ -4,6 +4,15 @@ project(DeskMoss LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# 팀 규칙 훅(.githooks: main 직접 커밋 → 자동 브랜치, main 직접 푸시 금지)을 빌드할 때 자동으로 켠다. CI 에서는 건너뜀
+if(EXISTS "${CMAKE_SOURCE_DIR}/.git" AND NOT DEFINED ENV{CI})
+  find_package(Git QUIET)
+  if(GIT_FOUND)
+    execute_process(COMMAND "${GIT_EXECUTABLE}" config core.hooksPath .githooks
+                    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" OUTPUT_QUIET ERROR_QUIET)
+  endif()
+endif()
+
 include(FetchContent)
 set(FETCHCONTENT_QUIET OFF)
 
