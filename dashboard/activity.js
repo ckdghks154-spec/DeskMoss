@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-21T23:39:10+09:00",
+  "who": "marvelousjerry",
+  "branch": "chore/activity-by-worker",
+  "n": 1,
+  "areas": {
+   "문서": 1,
+   "대시보드": 1
+  },
+  "titles": [
+   "feat: 대시보드 작업 내역을 작업자별로 — 작업자 탭·카드(푸시·커밋·브랜치·영역)·PR 검토 링크"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/d58e513b4675",
+  "summary": "marvelousjerry 님이 chore/activity-by-worker 에 커밋 1개 — 파일 2개 (문서 1 · 대시보드 1). feat: 대시보드 작업 내역을 작업자별로 — 작업자 탭·카드(푸시·커밋·브랜치·영역)·PR 검토 링크"
+ },
+ {
   "at": "2026-12-21T23:30:55+09:00",
   "who": "marvelousjerry",
   "branch": "main",
