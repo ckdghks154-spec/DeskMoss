@@ -348,7 +348,9 @@ function personCard(p) {
     el('div', { style:'margin:6px 0' }, areas),
     br.length ? el('div', { cls:'meta', text:'작업 브랜치: ' + br.join(', ') }) : null,
     el('div', { style:'margin-top:8px;display:flex;gap:6px;flex-wrap:wrap' }, [
-      el('a', { cls:'btn', href:'https://github.com/marvelousjerry/desk-moss/pulls?q=is%3Apr+author%3A' + enc, target:'_blank', rel:'noopener', text:'이 사람 PR 검토' }),
+      el('a', { cls:'btn', href:'https://github.com/marvelousjerry/desk-moss/releases/tag/ver-' + enc, target:'_blank', rel:'noopener', text:'개인 버전 exe' }),
+      el('a', { cls:'btn', href:'https://github.com/marvelousjerry/desk-moss/compare/main...ver/' + enc, target:'_blank', rel:'noopener', text:'main과 비교' }),
+      el('a', { cls:'btn', href:'https://github.com/marvelousjerry/desk-moss/pulls?q=is%3Apr+author%3A' + enc, target:'_blank', rel:'noopener', text:'PR 검토' }),
       el('a', { cls:'btn', href:'https://github.com/marvelousjerry/desk-moss/commits?author=' + enc, target:'_blank', rel:'noopener', text:'커밋 보기' }),
       el('button', { cls:'btn', text:'내역만 보기', onclick:function () { actWho = p.who; renderAct(); } })
     ])

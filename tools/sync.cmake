@@ -1,6 +1,7 @@
 # 팀원 PC 자동 최신화 — build.bat 이 빌드 전에 부른다 (cmake -P tools/sync.cmake).
 #   main 에 있으면: 최신 main 으로 빨리감기
-#   작업 브랜치에 있으면: 최신 main 을 합쳐 넣는다 (충돌 나면 되돌리고 알려 줌 — 코드는 절대 안 망가뜨림)
+#   개인 버전(ver/*)에 있으면: main 을 자동으로 합치지 않는다 (같은 개인 브랜치의 원격 커밋만 빨리감기)
+#   일반 작업 브랜치에 있으면: 최신 main 을 합쳐 넣는다 (충돌 나면 되돌리고 알려 줌 — 코드는 절대 안 망가뜨림)
 #   고치던 파일(커밋 안 한 변경)이 있으면: 건드리지 않고 알려만 준다
 # 실패해도 빌드는 계속한다.
 cmake_minimum_required(VERSION 3.24)
@@ -24,6 +25,30 @@ if(R_RC)
 endif()
 
 g(BRANCH symbolic-ref --short -q HEAD)
+
+if(BRANCH MATCHES "^ver/")
+  g(UP rev-list --count "HEAD..origin/${BRANCH}")
+  if(NOT UP_RC AND NOT UP STREQUAL "" AND UP GREATER 0)
+    g(DIRTY status --porcelain --untracked-files=no)
+    if(DIRTY STREQUAL "")
+      g(R merge -q --ff-only "origin/${BRANCH}")
+      if(NOT R_RC)
+        message("[desk-moss] ${BRANCH} 원격 최신 커밋을 받았습니다 (+${UP} 커밋)")
+      endif()
+    else()
+      message("[desk-moss] ${BRANCH} 에 원격 커밋 ${UP}개가 있지만, 고치던 파일이 있어 건너뜁니다.")
+    endif()
+  endif()
+  g(BEHIND rev-list --count HEAD..origin/main)
+  if(NOT BEHIND_RC AND NOT BEHIND STREQUAL "" AND BEHIND GREATER 0)
+    message("[desk-moss] 개인 버전(${BRANCH})은 main 을 자동으로 합치지 않습니다 (main 에 새 커밋 ${BEHIND}개).")
+    message("[desk-moss]   필요할 때만 가져오기: git merge origin/main 또는 git cherry-pick <커밋>")
+  else()
+    message("[desk-moss] 개인 버전(${BRANCH}) — main 자동 반영 꺼짐")
+  endif()
+  return()
+endif()
+
 g(BEHIND rev-list --count HEAD..origin/main)
 if(BEHIND STREQUAL "" OR BEHIND EQUAL 0)
   message("[desk-moss] 최신 main 반영됨 (${BRANCH})")

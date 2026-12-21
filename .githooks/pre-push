@@ -1,6 +1,7 @@
 #!/bin/sh
 # Desk Moss 규칙: main 으로 직접 푸시 금지 (PR 로만 합친다).
-# 브랜치를 푸시할 때 main 보다 뒤처져 있으면 알려 준다 — 충돌은 일찍 풀수록 작다.
+# 작업 브랜치를 푸시할 때 main 보다 뒤처져 있으면 알려 준다 — 충돌은 일찍 풀수록 작다.
+# 개인 버전(ver/*)은 main 을 자동으로 따라가지 않으므로 뒤처짐 안내를 생략한다.
 while read local_ref local_sha remote_ref remote_sha; do
   if [ "$remote_ref" = "refs/heads/main" ]; then
     echo "[desk-moss] main 으로 직접 푸시할 수 없습니다. 브랜치를 푸시하고 PR 을 여세요." >&2
@@ -8,6 +9,10 @@ while read local_ref local_sha remote_ref remote_sha; do
     exit 1
   fi
 done
+b=$(git symbolic-ref --short -q HEAD)
+case "$b" in
+  ver/*) exit 0 ;;
+esac
 git fetch -q origin main 2>/dev/null || exit 0
 behind=$(git rev-list --count HEAD..origin/main 2>/dev/null || echo 0)
 if [ "$behind" -gt 0 ]; then

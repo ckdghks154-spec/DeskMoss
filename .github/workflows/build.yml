@@ -1,5 +1,6 @@
-# 모든 브랜치·PR 에서 빌드와 테스트를 돌린다. main 일 때만 exe 를 "latest" 릴리스에 올린다.
-# 팀원은 아무것도 설치하지 않고 저장소의 Releases 에서 exe 만 받으면 된다.
+# 모든 브랜치·PR 에서 빌드와 테스트를 돌린다.
+# main 은 "latest" 릴리스에, 개인 버전(ver/<아이디>)은 "ver-<아이디>" 릴리스에 exe 를 올린다.
+# 팀원은 아무것도 설치하지 않고 저장소의 Releases 에서 각 버전 exe 를 받아 비교할 수 있다.
 name: build
 
 on:
@@ -22,17 +23,27 @@ jobs:
           cmake --build build --config Release
       - name: 테스트
         run: ctest --test-dir build -C Release --output-on-failure
-      - name: latest 릴리스에 올리기 (main 만)
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+      - name: 릴리스에 올리기 (main → latest, 개인 버전 ver/<아이디> → ver-<아이디>)
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/ver/'))
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          cp build/Release/DeskMoss.exe DeskMoss.exe
-          NOTE="자동 빌드: ${GITHUB_SHA::7} ($(date -u +%Y-%m-%dT%H:%MZ)). DeskMoss.exe 를 받아 실행. 끄기: 이끼·모스링 우클릭 → 종료."
-          if gh release view latest >/dev/null 2>&1; then
-            gh release upload latest DeskMoss.exe --clobber
-            gh release edit latest --notes "$NOTE"
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            TAG=latest
+            TITLE="최신 빌드 (main)"
+            ASSET=DeskMoss.exe
           else
-            gh release create latest DeskMoss.exe --title "최신 빌드" --notes "$NOTE" --prerelease
+            WHO="${GITHUB_REF_NAME#ver/}"
+            TAG="ver-$WHO"
+            TITLE="$WHO 개인 버전"
+            ASSET="DeskMoss-$WHO.exe"
+          fi
+          cp build/Release/DeskMoss.exe "$ASSET"
+          NOTE="자동 빌드: ${GITHUB_REF_NAME} ${GITHUB_SHA::7} ($(date -u +%Y-%m-%dT%H:%MZ)). ${ASSET} 를 받아 실행. 끄기: 이끼·모스링 우클릭 → 종료."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET" --clobber
+            gh release edit "$TAG" --notes "$NOTE"
+          else
+            gh release create "$TAG" "$ASSET" --target "$GITHUB_SHA" --title "$TITLE" --notes "$NOTE" --prerelease
           fi

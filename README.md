@@ -22,6 +22,7 @@ C++17 + raylib 5.5 + Win32. 타이핑·클릭으로 이슬을 모아 정원을 �
 
 main 에 푸시될 때마다 GitHub 이 자동으로 빌드한다. **Releases → latest → `DeskMoss.exe`** 를 받아 실행하면 끝.
 (https://github.com/marvelousjerry/desk-moss/releases/tag/latest)
+개인 버전(`ver/<GitHub아이디>`)에 푸시하면 **Releases → `ver-<아이디>` → `DeskMoss-<아이디>.exe`** 로 따로 빌드된다.
 
 - 끄기·설정: 이끼나 모스링을 **우클릭** → 메뉴에서 종료 · 배율(2·3·4배) · 항상 위 · 소리 · Windows 시작 시 실행 (M4)
 - 게임 중에는 꺼 두기 — 전체화면 감지(M6) 전이라 게임 화면 위에 겹친다
@@ -73,6 +74,7 @@ Next Fest(6월)를 기다리지 않고 바로 출시한다.
   바깥 클릭으로 닫히는지, 배율 변경 뒤 클릭 판정이 맞는지, 시작 프로그램 등록·해제가 레지스트리에 반영되는지.
 - **상점 (2026-12-22):** 팀원 PR #12 를 구조(#13, 병합됨 — garden 로직·테스트 117건)와 상호작용(#16, 검토 대기 — 버튼·패널·툴팁·배치)으로 나눠 최신 main 위에 다시 올림. #12 는 `충돌` 라벨 상태로 원 작성자가 닫을 것.
   **#16 병합 전 사람 확인:** 상점 버튼·패널 모양, 한글 툴팁, 구매 후 이슬 차감·입양·확장, 장식 배치 칸.
-- **팀 규칙 자동화 (#15, #17):** build.bat 을 돌리면 git 훅이 켜진다 — main 에서 커밋하면 자동으로 work/<이름>-<시각> 브랜치, main 직접 푸시 차단, **build.bat 실행 때마다 최신 main 자동 반영**(tools/sync.cmake, 충돌 시 되돌림). main 이 바뀌면 sync-prs 가 열린 PR 에 main 을 반영하고 빌드를 다시 돌리며, 충돌이면 `충돌` 라벨. 깨지면 .githooks/ 와 .github/workflows/sync-prs.yml 부터 볼 것.
+- **팀 규칙 자동화 (#15, #17, #19):** build.bat 을 돌리면 git 훅이 켜진다 — main 에서 커밋하면 자동으로 work/<이름>-<시각> 브랜치, main 직접 푸시 차단, **build.bat 실행 때마다 최신 main 자동 반영**(tools/sync.cmake, 충돌 시 되돌림). main 이 바뀌면 sync-prs 가 열린 PR 에 main 을 반영하고 빌드를 다시 돌리며, 충돌이면 `충돌` 라벨. 깨지면 .githooks/ 와 .github/workflows/sync-prs.yml 부터 볼 것.
+- **개인 버전 (`ver/<아이디>`):** 팀원 각자(`ver/marvelousjerry`, `ver/sik8h`, `ver/ckdghks154-spec`) 끝까지 따로 완성하는 장기 브랜치. `tools/sync.cmake` 와 `sync-prs` 가 main 을 자동으로 합치지 않으며, 푸시할 때마다 Releases 의 `ver-<아이디>` 에 `DeskMoss-<아이디>.exe` 를 따로 빌드한다.
 - **다음:** #16 병합 → M5 (저장·백업). 결정 대기 2건(메모리 목표, 가격)은 대시보드 결정 탭.
   디자인 다듬기는 "어디가 아쉬운지" 구체화 대기.

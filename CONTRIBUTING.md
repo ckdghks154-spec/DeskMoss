@@ -13,6 +13,16 @@
 - **`build.bat` 을 돌릴 때마다 최신화** (`tools/sync.cmake`): 최신 main 을 받아서
   main 이면 빨리감기, 작업 브랜치면 main 을 합쳐 넣는다. 충돌이 나면 **되돌리고** 알려 준다(코드는 그대로).
   커밋 안 한 변경이 있거나 오프라인이면 건드리지 않고 그냥 빌드한다. 끄려면 `set DM_NO_SYNC=1`.
+  **단, 개인 버전(`ver/*`)은 main 을 자동으로 합치지 않는다.**
+
+## 개인 버전 (`ver/<GitHub아이디>`)
+
+각자 끝까지 따로 완성하고 비교하기 위한 오래 사는 브랜치다 (`ver/marvelousjerry`, `ver/sik8h`, `ver/ckdghks154-spec`).
+
+- **시작:** `git fetch origin && git switch ver/<내아이디>` → 이후 이 브랜치에서 계속 커밋·푸시한다.
+- **main 과 분리:** `main` 에 합치지 않아도 되고, `build.bat` 이나 `sync-prs` 가 `main` 을 자동으로 덮어쓰지 않는다.
+- **필요한 것만 가져오기:** 다른 버전이나 `main` 에서 마음에 드는 변경만 골라 오려면 `git cherry-pick <커밋>` (전부 가져오려면 `git merge origin/main`).
+- **버전별 exe 비교:** `ver/<아이디>` 에 푸시하면 GitHub 이 자동으로 빌드해 Releases 의 `ver-<아이디>` 에 `DeskMoss-<아이디>.exe` 로 올린다. 파일명이 달라 같은 폴더에 받아 나란히 실행해 볼 수 있다. 대시보드 "작업 내역" → 작업자 카드에서도 바로 받거나 `main` 과 비교할 수 있다.
 
 **같은 일을 두 사람이 하지 않게:** 시작할 때 바로 브랜치를 푸시하고 **Draft PR** 을 연다 (`gh pr create --draft`).
 열린 PR 목록 = 지금 누가 뭘 하는지. 시작 전에 `gh pr list` 로 확인한다.
@@ -47,7 +57,7 @@
 - **빌드·테스트:** 모든 브랜치와 PR 에서 돌아간다.
 - **열린 PR 에 main 자동 반영:** main 이 바뀔 때마다 `sync-prs` 워크플로가 열린 PR 브랜치에 main 을 합쳐 넣고 빌드를 다시 돌린다.
   충돌이 나서 못 합치면 PR 에 **`충돌` 라벨과 안내 댓글**을 단다 → 직접 `git merge origin/main` 으로 풀고 푸시. 풀리면 라벨은 다음 반영 때 자동으로 떨어진다.
-- **최신 exe:** main 에 합쳐지면 Releases → latest 의 `DeskMoss.exe` 가 바뀐다.
+- **최신 exe:** main 에 합쳐지면 Releases → latest 의 `DeskMoss.exe` 가, 개인 버전(`ver/<아이디>`)에 푸시하면 Releases → `ver-<아이디>` 의 `DeskMoss-<아이디>.exe` 가 바뀐다.
 
 ## 진행 상황 (대시보드)
 

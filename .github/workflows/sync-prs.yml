@@ -29,6 +29,12 @@ jobs:
           gh pr list --state open --json number,headRefName,baseRefName,labels \
             --jq '.[] | "\(.number) \(.headRefName) \(.baseRefName) \([.labels[].name] | index("충돌") != null)"' |
           while read n head base flagged; do
+            case "$head" in
+              ver/*)
+                echo "#$n ($head) 개인 버전 — 자동 반영 건너뜀"
+                continue
+                ;;
+            esac
             if gh pr update-branch "$n" >/dev/null 2>&1; then
               echo "#$n ($head) ← $base 반영"
               [ "$flagged" = true ] && gh pr edit "$n" --remove-label "충돌" >/dev/null
