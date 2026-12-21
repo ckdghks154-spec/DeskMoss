@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T00:53:49+09:00",
+  "who": "ckdghks154-spec",
+  "branch": "ver/ckdghks154-spec",
+  "n": 1,
+  "areas": {
+   "코드": 1
+  },
+  "titles": [
+   "fix: 상점 글자 아이콘을 shop 순서로 바로잡음"
+  ],
+  "url": "https://github.com/ckdghks154-spec/DeskMoss/compare/39f66260984a...3f6fa55a8009",
+  "summary": "ckdghks154-spec 님이 ver/ckdghks154-spec 에 커밋 1개 — 파일 1개 (코드 1). fix: 상점 글자 아이콘을 shop 순서로 바로잡음"
+ },
+ {
   "at": "2026-12-22T00:45:29+09:00",
   "who": "ckdghks154-spec",
   "branch": "ver/ckdghks154-spec",
