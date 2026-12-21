@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T00:16:07+09:00",
+  "who": "marvelousjerry",
+  "branch": "docs/handover-shop-split",
+  "n": 1,
+  "areas": {
+   "문서": 1
+  },
+  "titles": [
+   "docs: 인수인계 — 상점 구조/상호작용 분리, 팀 규칙 자동화"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/184b812ce244",
+  "summary": "marvelousjerry 님이 docs/handover-shop-split 에 커밋 1개 — 파일 1개 (문서 1). docs: 인수인계 — 상점 구조/상호작용 분리, 팀 규칙 자동화"
+ },
+ {
   "at": "2026-12-22T00:14:04+09:00",
   "who": "marvelousjerry",
   "branch": "main",
