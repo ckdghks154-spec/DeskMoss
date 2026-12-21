@@ -1,6 +1,24 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-21T23:47:22+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/snapshot",
+  "n": 3,
+  "areas": {
+   "코드": 11,
+   "아트": 3,
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "feat: 오프스크린 스냅샷 (--snapshot=파일.png) — 숨김 창으로 장면을 PNG 로, 화면에 안 뜸",
+   "docs: $3.99 시각 품질 기준 12항목과 개선 전 채점(2/12), 스냅샷 판 생성 스크립트",
+   "art: $3.99 품질 기준 12/12 — 뒤층 풀·노이즈 언덕·둥근 끝·소품 자동 배치·접지 그림자·색조 이동·숫자 판·나비·밤 가독성"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/8b4afbd23094^...d1da5028b32f",
+  "summary": "marvelousjerry 님이 feat/snapshot 에 커밋 3개 — 파일 15개 (코드 11 · 아트 3 · 빌드·자동화 1). feat: 오프스크린 스냅샷 (--snapshot=파일.png) — 숨김 창으로 장면을 PNG 로, 화면에 안 뜸 / docs: $3.99 시각 품질 기준 12항목과 개선 전 채점(2/12), 스냅샷 판 생성 스크립트 / art: $3.99 품질 기준 12/12 — 뒤층 풀·노이즈 언덕·둥근 끝·소품 자동 배치·접지 그림자·색조 이동·숫자 판·나비·밤 가독성"
+ },
+ {
   "at": "2026-12-21T23:46:20+09:00",
   "who": "sik8h",
   "branch": "main",
