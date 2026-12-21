@@ -46,7 +46,8 @@ window.DESKMOSS_DATA = {
     "팔레트 (낮·밤)",
     "모스링 실루엣 시안 3종 → 1종 선택",
     "상점 캡슐 이미지 방향 (헤더 920×430 등)",
-    "팀 의견 \"디자인이 좀 아쉽다\" → 어디가 아쉬운지 구체화 후 다듬기"
+    "팀 의견 \"디자인이 좀 아쉽다\" → 어디가 아쉬운지 구체화 후 다듬기",
+    "$3.99 품질 기준 12/12 통과 (quality-bar.md)"
    ]
   },
   {
@@ -63,7 +64,7 @@ window.DESKMOSS_DATA = {
     "\"관리자 창 입력은 수집하지 않음\" 문구",
     "태그: Desktop Companion, Idle, Casual, Relaxing",
     "Desktop Companion Fest opt-in (Coming Soon 트랙)",
-    "가격 확정 (기본안 $3.99) · 지역별 가격은 Steam 권장가 사용"
+    "가격 $3.99 입력 + 출시 할인 25% 설정 (출시 전에만 가능) · 원화는 권장가"
    ]
   },
   {
@@ -295,8 +296,8 @@ window.DESKMOSS_DATA = {
   },
   {
    "q": "가격",
-   "a": "소액 유료로 결정 (2026-12-22). 기본안 $3.99 — 최종가는 12-31 상점 페이지 제출 전 확정",
-   "s": "doing"
+   "a": "확정: 정가 $3.99 + 출시 할인 25% (첫 구매가 $2.99) — docs/business/pricing.md",
+   "s": "done"
   },
   {
    "q": "\"온라인 게임 집중 모드\" 트레이 메뉴",
@@ -399,15 +400,16 @@ window.DESKMOSS_DATA = {
   "M3:3": true,
   "M3:4": true,
   "M3:5": true,
-  "M3:6": true
+  "M3:6": true,
+  "A:6": true
  },
  "feedback": [
   {
    "d": "2026-12-21",
    "who": "팀",
    "t": "디자인이 좀 아쉽다",
-   "next": "어디가(얼굴·비율·색·움직임·배경) 아쉬운지 구체화 → 다듬기",
-   "s": "todo"
+   "next": "$3.99 품질 기준 12항목 개선 전 2/12 → 12/12 (docs/art/quality-bar.md, 전후 스냅샷). 추가 제안 11개는 docs/art/graphics-proposals.md — 팀이 보고 의견 주기",
+   "s": "doing"
   },
   {
    "d": "2026-12-21",
@@ -438,5 +440,5 @@ window.DESKMOSS_DATA = {
    "s": "doing"
   }
  ],
- "updated": "2026-12-22T01:00"
+ "updated": "2026-12-22T02:00"
 };
