@@ -17,16 +17,22 @@ C++17 + raylib 5.5 + Win32. 타이핑·클릭으로 이슬을 모아 정원을 �
 | `docs/share/desk-moss-intro.html` | 공유용 소개 + 디자인 시안 |
 | `NOTES.md` | 명세와 다르게 한 결정과 이유 |
 
-## 빌드·실행
+## 받아서 실행 (설치 필요 없음)
 
-1. Visual Studio 2022 (Build Tools 로 충분, "C++ 데스크톱 개발" 포함) 설치
-2. `build.bat` 더블클릭 또는 명령창에서 실행. 처음엔 raylib 5.5 소스를 자동으로 받는다 (1~2분)
-3. `buildDeskMoss.exe` 실행 → 작업표시줄 위 오른쪽에 이끼 띠가 뜬다
-4. 끄기: 이끼나 모스링을 **우클릭** (임시. 우클릭 메뉴는 M4)
+main 에 푸시될 때마다 GitHub 이 자동으로 빌드한다. **Releases → latest → `DeskMoss.exe`** 를 받아 실행하면 끝.
+(https://github.com/marvelousjerry/desk-moss/releases/tag/latest)
 
-개발용 인자: `DeskMoss.exe --garden=320 --mosslings=4 --day` (넓은 정원·4마리·낮 고정), `--night`, `--sleep`.
+- 끄기: 이끼나 모스링을 **우클릭** (임시. 우클릭 메뉴는 M4)
+- 게임 중에는 꺼 두기 — 전체화면 감지(M6) 전이라 게임 화면 위에 겹친다
+- 개발용 인자: `DeskMoss.exe --garden=320 --mosslings=4 --day` (넓은 정원·4마리·낮 고정), `--night`, `--sleep`
 
-게임 중에는 꺼 두기 — 전체화면 감지(M6) 전이라 게임 화면 위에 겹친다.
+## 코드를 고치는 사람만
+
+게임 엔진은 쓰지 않는다(기획안 3장). 다만 C++ 를 exe 로 만드는 **컴파일러**는 필요하다.
+
+- 방법 1 — 설치 없이: 코드를 고쳐 푸시하면 GitHub 이 빌드해서 latest 에 올린다 (3~4분).
+- 방법 2 — 내 PC 에서 바로 확인: Visual Studio 2022 Build Tools("C++ 데스크톱 개발") 설치 후 `build.bat`.
+  처음엔 raylib 5.5 소스를 자동으로 받는다. 결과는 `buildDeskMoss.exe`.
 
 ## 일정 (가장 빠른 출시 경로)
 
