@@ -12,7 +12,36 @@ DmRect dm_strip_rect(int width, int height);
 void dm_make_tool_window(void* hwnd);
 
 // 창을 화면 좌표(물리 픽셀)로 옮긴다. 포커스는 건드리지 않는다.
-void dm_move_window(void* hwnd, DmRect r);
+void dm_move_window(void* hwnd, DmRect r, bool topmost = true);
+
+// 항상 위 켜기·끄기 (우클릭 메뉴, 기획안 4장)
+void dm_set_topmost(void* hwnd, bool on);
+
+// 우클릭 메뉴. 48px 띠 창 안에 그리면 항목이 잘리므로 Win32 네이티브 메뉴를 쓴다 (선행조사 함정 4)
+enum DmMenuCmd : int {
+    DM_MENU_NONE = 0,
+    DM_MENU_SCALE_2 = 1001,
+    DM_MENU_SCALE_3 = 1002,
+    DM_MENU_SCALE_4 = 1003,
+    DM_MENU_TOPMOST = 1010,
+    DM_MENU_SOUND = 1011,
+    DM_MENU_STARTUP = 1012,
+    DM_MENU_QUIT = 1020,
+};
+
+struct DmMenuState {
+    int scale = 3;       // 2·3·4
+    bool topmost = true;
+    bool sound = false;
+    bool startup = false;
+};
+
+// 커서 자리에 메뉴를 띄우고 고른 명령을 돌려준다. 취소하면 DM_MENU_NONE
+DmMenuCmd dm_show_context_menu(void* hwnd, const DmMenuState& state);
+
+// Windows 시작 시 실행 — HKCU\Software\Microsoft\Windows\CurrentVersion\Run (기획안 4장)
+bool dm_is_run_at_startup();
+bool dm_set_run_at_startup(bool on);
 
 // 커서 위치를 창 안 좌표로. 창 밖이면 false. 클릭 통과 중에도 동작한다.
 bool dm_cursor_in_window(void* hwnd, int* x, int* y);

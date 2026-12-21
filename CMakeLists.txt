@@ -30,8 +30,9 @@ add_executable(DeskMoss WIN32
   src/econ.cpp
   src/input_counter.cpp
   src/scene.cpp
+  src/sound.cpp
 )
-target_link_libraries(DeskMoss PRIVATE raylib comctl32 shell32 dwmapi)
+target_link_libraries(DeskMoss PRIVATE raylib comctl32 shell32 dwmapi advapi32)
 if(MSVC)
   # 콘솔 창 없이 main() 으로 시작
   target_link_options(DeskMoss PRIVATE /ENTRY:mainCRTStartup)

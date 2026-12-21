@@ -65,7 +65,8 @@ void world_add_drops(World& w, int n) {
     }
 }
 
-void world_tick(World& w, bool sleepy) {
+int world_tick(World& w, bool sleepy) {
+    int picked = 0;
     for (Mossling& m : w.moss) mossling_tick(m, minX(), maxX(), sleepy, w.rng);
 
     // 주운 이슬 처리
@@ -75,6 +76,7 @@ void world_tick(World& w, bool sleepy) {
             if (w.dews[i].owner == static_cast<int>(k)) {
                 addHeart(w, w.moss[k].x + 7);
                 w.dews.erase(w.dews.begin() + static_cast<long>(i));
+                ++picked;
                 break;
             }
     }
@@ -101,6 +103,7 @@ void world_tick(World& w, bool sleepy) {
         if (++w.hearts[i].age > 10) w.hearts.erase(w.hearts.begin() + static_cast<long>(i));
         else ++i;
     }
+    return picked;
 }
 
 void world_draw(const World& w, int tick) {

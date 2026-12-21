@@ -3,8 +3,16 @@
 #include <windows.h>
 #include <shellapi.h>
 #include <commctrl.h>
+#include <winreg.h>
+
+#include <cwchar>
 
 #include "window_win32.h"
+
+namespace {
+constexpr wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+constexpr wchar_t kRunValue[] = L"DeskMoss";
+} // namespace
 
 DmRect dm_strip_rect(int width, int height) {
     APPBARDATA abd = {};
@@ -49,8 +57,87 @@ void dm_make_tool_window(void* h) {
     SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED);
 }
 
-void dm_move_window(void* h, DmRect r) {
-    SetWindowPos(static_cast<HWND>(h), HWND_TOPMOST, r.x, r.y, r.w, r.h, SWP_NOACTIVATE);
+void dm_move_window(void* h, DmRect r, bool topmost) {
+    SetWindowPos(static_cast<HWND>(h), topmost ? HWND_TOPMOST : HWND_NOTOPMOST, r.x, r.y, r.w, r.h, SWP_NOACTIVATE);
+}
+
+void dm_set_topmost(void* h, bool on) {
+    SetWindowPos(static_cast<HWND>(h), on ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0,
+                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+}
+
+DmMenuCmd dm_show_context_menu(void* h, const DmMenuState& st) {
+    HWND hwnd = static_cast<HWND>(h);
+    HMENU menu = CreatePopupMenu();
+    if (!menu) return DM_MENU_NONE;
+
+    AppendMenuW(menu, MF_STRING, DM_MENU_SCALE_2, L"배율 2배");
+    AppendMenuW(menu, MF_STRING, DM_MENU_SCALE_3, L"배율 3배");
+    AppendMenuW(menu, MF_STRING, DM_MENU_SCALE_4, L"배율 4배");
+    const int scaleId = st.scale <= 2 ? DM_MENU_SCALE_2 : (st.scale == 3 ? DM_MENU_SCALE_3 : DM_MENU_SCALE_4);
+    CheckMenuRadioItem(menu, DM_MENU_SCALE_2, DM_MENU_SCALE_4, scaleId, MF_BYCOMMAND);
+
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(menu, MF_STRING, DM_MENU_TOPMOST, L"항상 위");
+    CheckMenuItem(menu, DM_MENU_TOPMOST, MF_BYCOMMAND | (st.topmost ? MF_CHECKED : MF_UNCHECKED));
+    AppendMenuW(menu, MF_STRING, DM_MENU_SOUND, L"소리");
+    CheckMenuItem(menu, DM_MENU_SOUND, MF_BYCOMMAND | (st.sound ? MF_CHECKED : MF_UNCHECKED));
+    AppendMenuW(menu, MF_STRING, DM_MENU_STARTUP, L"Windows 시작 시 실행");
+    CheckMenuItem(menu, DM_MENU_STARTUP, MF_BYCOMMAND | (st.startup ? MF_CHECKED : MF_UNCHECKED));
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(menu, MF_STRING, DM_MENU_QUIT, L"종료");
+
+    POINT p;
+    GetCursorPos(&p);
+    // NOACTIVATE 창은 SetForegroundWindow 가 실패하면 바깥 클릭으로 메뉴가 안 닫힌다.
+    // 메뉴를 여는 동안만 NOACTIVATE 를 빼고, 닫으면 원래대로 돌린다
+    const HWND prev = GetForegroundWindow();
+    const LONG_PTR ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+    SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex & ~static_cast<LONG_PTR>(WS_EX_NOACTIVATE));
+    SetForegroundWindow(hwnd);
+    const int cmd = TrackPopupMenuEx(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, p.x, p.y, hwnd, nullptr);
+    PostMessageW(hwnd, WM_NULL, 0, 0);
+    SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex);
+    if (prev && prev != hwnd && IsWindow(prev)) SetForegroundWindow(prev); // 쓰던 창 포커스 복구
+    DestroyMenu(menu);
+    return static_cast<DmMenuCmd>(cmd);
+}
+
+bool dm_is_run_at_startup() {
+    HKEY key = nullptr;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, kRunKey, 0, KEY_QUERY_VALUE, &key) != ERROR_SUCCESS) return false;
+    wchar_t buf[1024];
+    DWORD size = sizeof(buf), type = 0;
+    const LONG r = RegQueryValueExW(key, kRunValue, nullptr, &type, reinterpret_cast<LPBYTE>(buf), &size);
+    RegCloseKey(key);
+    return r == ERROR_SUCCESS && type == REG_SZ;
+}
+
+bool dm_set_run_at_startup(bool on) {
+    HKEY key = nullptr;
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, kRunKey, 0, nullptr, 0, KEY_SET_VALUE, nullptr, &key, nullptr) !=
+        ERROR_SUCCESS)
+        return false;
+    bool ok = false;
+    if (on) {
+        wchar_t path[MAX_PATH];
+        const DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH);
+        if (n > 0 && n < MAX_PATH) {
+            wchar_t quoted[MAX_PATH + 4];
+            quoted[0] = L'"';
+            lstrcpynW(quoted + 1, path, MAX_PATH);
+            const size_t len = std::wcslen(quoted);
+            quoted[len] = L'"';
+            quoted[len + 1] = L'\0';
+            ok = RegSetValueExW(key, kRunValue, 0, REG_SZ, reinterpret_cast<const BYTE*>(quoted),
+                                static_cast<DWORD>((len + 2) * sizeof(wchar_t))) == ERROR_SUCCESS;
+        }
+    } else {
+        const LONG r = RegDeleteValueW(key, kRunValue);
+        ok = (r == ERROR_SUCCESS || r == ERROR_FILE_NOT_FOUND);
+    }
+    RegCloseKey(key);
+    return ok;
 }
 
 bool dm_cursor_in_window(void* h, int* x, int* y) {
