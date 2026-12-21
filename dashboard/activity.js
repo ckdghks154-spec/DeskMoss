@@ -1,6 +1,18 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-21T23:18:31+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {},
+  "titles": [
+   "docs: 기획안 R4 — 루프 점검 9건 반영 (입력 상한·마우스 정의·손잡이 위치·전체화면 판정·이슬 표시 상한·2FPS·테스트 의존 제거, 결정 대기 2건) (#2)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/e728f9b6b396...d42603c01bd1",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 0개 (). docs: 기획안 R4 — 루프 점검 9건 반영 (입력 상한·마우스 정의·손잡이 위치·전체화면 판정·이슬 표시 상한·2FPS·테스트 의존 제거, 결정 대기 2건) (#2)"
+ },
+ {
   "at": "2026-12-21T23:16:53+09:00",
   "who": "marvelousjerry",
   "branch": "feat/m3-input",
