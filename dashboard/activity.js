@@ -1,6 +1,18 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-21T23:20:09+09:00",
+  "who": "marvelousjerry",
+  "branch": "fix/activity-files",
+  "n": 1,
+  "areas": {},
+  "titles": [
+   "fix: 작업 요약이 바뀐 파일을 0개로 세던 문제 — git diff 로 직접 구함"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/eec1b682d80d",
+  "summary": "marvelousjerry 님이 fix/activity-files 에 커밋 1개 — 파일 0개 (). fix: 작업 요약이 바뀐 파일을 0개로 세던 문제 — git diff 로 직접 구함"
+ },
+ {
   "at": "2026-12-21T23:18:36+09:00",
   "who": "marvelousjerry",
   "branch": "main",
