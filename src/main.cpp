@@ -12,11 +12,12 @@
 #include "econ.h"
 #include "input_counter.h"
 #include "raylib.h"
+#include "sound.h"
 #include "window_win32.h"
 #include "world.h"
 
 namespace {
-constexpr int kScale = 3;          // 기본 배율 (우클릭 메뉴로 바꾸는 건 M4)
+int gScale = 3;                    // 기본 배율 — 우클릭 메뉴로 2·3·4배를 고른다 (M4)
 constexpr int kIdleFps = 8;        // 평상시
 constexpr int kHoverFps = 30;      // 마우스가 띠 위에 있을 때
 constexpr int kAsleepFps = 2;      // [R4] 모두 잠들고 마우스가 없을 때
@@ -26,7 +27,7 @@ constexpr double kSleepAfter = 300; // 5분 무입력이면 잠
 uint8_t gMask[art::W * art::H]; // 클릭 판정용 CPU 마스크
 
 bool OpaqueAt(int wx, int wy) {
-    int x = wx / kScale, y = wy / kScale;
+    int x = wx / gScale, y = wy / gScale;
     if (x < 0 || y < 0 || x >= art::W || y >= art::H) return false;
     return gMask[y * art::W + x] != 0;
 }
@@ -84,10 +85,10 @@ int main(int argc, char** argv) {
     SetTraceLogLevel(LOG_WARNING);
     SetConfigFlags(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_TRANSPARENT | FLAG_WINDOW_TOPMOST |
                    FLAG_WINDOW_UNFOCUSED | FLAG_WINDOW_MOUSE_PASSTHROUGH);
-    InitWindow(art::W * kScale, art::H * kScale, "Desk Moss");
+    InitWindow(art::W * gScale, art::H * gScale, "Desk Moss");
     void* hwnd = GetWindowHandle();
     dm_make_tool_window(hwnd);
-    dm_move_window(hwnd, dm_strip_rect(art::W * kScale, art::H * kScale));
+    dm_move_window(hwnd, dm_strip_rect(art::W * gScale, art::H * gScale));
     dm_input_start(hwnd); // 실패해도 게임은 돈다 (기본 흐름 이슬만 생김)
 
     RenderTexture2D canvas = LoadRenderTexture(art::W, art::H);
@@ -99,6 +100,7 @@ int main(int argc, char** argv) {
     econ::State eco; // 저장·불러오기는 M5
 
     bool passthrough = true, hovering = false;
+    bool topmost = true; // 항상 위 (기획안 4장, 메뉴에서 바꾼다)
     int fps = kIdleFps;
     SetTargetFPS(fps);
     double acc = 0;
@@ -121,14 +123,37 @@ int main(int argc, char** argv) {
         if (!passthrough) {
             // 이슬 직접 클릭: +1 (쿨다운 2초)
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                int i = world_dew_at(world, cx / kScale, cy / kScale);
+                int i = world_dew_at(world, cx / gScale, cy / gScale);
                 if (i >= 0) {
                     econ::on_click_dew(eco, GetTime());
                     world_pop_dew(world, i);
+                    sound::play_pick();
                 }
             }
-            // 임시 종료: 우클릭 (우클릭 메뉴는 M4)
-            if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) break;
+            // 우클릭 메뉴 (M4): 배율 · 항상 위 · 소리 · 시작 프로그램 · 종료
+            if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+                DmMenuState ms;
+                ms.scale = gScale;
+                ms.topmost = topmost;
+                ms.sound = sound::enabled();
+                ms.startup = dm_is_run_at_startup();
+                const DmMenuCmd cmd = dm_show_context_menu(hwnd, ms);
+                if (cmd == DM_MENU_QUIT) break;
+                if (cmd == DM_MENU_SCALE_2 || cmd == DM_MENU_SCALE_3 || cmd == DM_MENU_SCALE_4) {
+                    const int ns = cmd == DM_MENU_SCALE_2 ? 2 : (cmd == DM_MENU_SCALE_3 ? 3 : 4);
+                    if (ns != gScale) {
+                        gScale = ns;
+                        dm_move_window(hwnd, dm_strip_rect(art::W * gScale, art::H * gScale), topmost);
+                    }
+                } else if (cmd == DM_MENU_TOPMOST) {
+                    topmost = !topmost;
+                    dm_set_topmost(hwnd, topmost);
+                } else if (cmd == DM_MENU_SOUND) {
+                    sound::set_enabled(!sound::enabled());
+                } else if (cmd == DM_MENU_STARTUP) {
+                    dm_set_run_at_startup(!dm_is_run_at_startup());
+                }
+            }
         }
 
         // 2) 8Hz 로직: 입력 → 이슬 → 모스링
@@ -144,7 +169,7 @@ int main(int argc, char** argv) {
             drops += econ::on_time(eco, kTick, now, n);
             if (args.demo && tick % 16 == 0) { ++drops; ++eco.dew; }
             world_add_drops(world, drops);
-            world_tick(world, sleepy);
+            if (world_tick(world, sleepy) > 0) sound::play_pick();
             if (tick % 80 == 0) art::set_night(IsNightNow(args)); // 10초마다 시계 확인
         }
 
@@ -163,10 +188,11 @@ int main(int argc, char** argv) {
         BeginDrawing();
         ClearBackground(BLANK);
         DrawTexturePro(canvas.texture, Rectangle{0, 0, art::W, -art::H}, // RenderTexture 는 위아래가 뒤집혀 있음
-                       Rectangle{0, 0, art::W * kScale, art::H * kScale}, Vector2{0, 0}, 0, WHITE);
+                       Rectangle{0, 0, art::W * gScale, art::H * gScale}, Vector2{0, 0}, 0, WHITE);
         EndDrawing();
     }
     art::shutdown();
+    sound::shutdown();
     UnloadRenderTexture(canvas);
     CloseWindow();
     return 0;

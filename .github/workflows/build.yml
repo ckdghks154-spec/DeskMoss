@@ -29,7 +29,7 @@ jobs:
         shell: bash
         run: |
           cp build/Release/DeskMoss.exe DeskMoss.exe
-          NOTE="자동 빌드: ${GITHUB_SHA::7} ($(date -u +%Y-%m-%dT%H:%MZ)). DeskMoss.exe 를 받아 실행. 끄기: 이끼·모스링 우클릭."
+          NOTE="자동 빌드: ${GITHUB_SHA::7} ($(date -u +%Y-%m-%dT%H:%MZ)). DeskMoss.exe 를 받아 실행. 끄기: 이끼·모스링 우클릭 → 종료."
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest DeskMoss.exe --clobber
             gh release edit latest --notes "$NOTE"
