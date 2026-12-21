@@ -1,6 +1,19 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-21T23:16:53+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/m3-input",
+  "n": 2,
+  "areas": {},
+  "titles": [
+   "feat: M3 — Raw Input 횟수 집계, 이슬 생성·낙하·줍기, 경제 상수, 이슬 개수 표시",
+   "docs: M3 실측 결과·결정 갱신 (대시보드 data.js, README 인수인계, NOTES)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/9548692f8186^...8d98cb1a6170",
+  "summary": "marvelousjerry 님이 feat/m3-input 에 커밋 2개 — 파일 0개 (). feat: M3 — Raw Input 횟수 집계, 이슬 생성·낙하·줍기, 경제 상수, 이슬 개수 표시 / docs: M3 실측 결과·결정 갱신 (대시보드 data.js, README 인수인계, NOTES)"
+ },
+ {
   "at": "2026-12-21T23:16:22+09:00",
   "who": "marvelousjerry",
   "branch": "docs/plan-r4",
