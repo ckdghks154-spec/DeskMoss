@@ -1,6 +1,25 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T01:14:09+09:00",
+  "who": "sik8h",
+  "branch": "main",
+  "n": 5,
+  "areas": {
+   "문서": 1,
+   "기타": 1
+  },
+  "titles": [
+   "docs: 바탕화면 게임 성공작 출시 홍보·장기 유지 조사",
+   "docs: 조사 문서 보강 — 미확인 표시·배급사·번역 범위, README 인수인계",
+   "Merge remote-tracking branch 'origin/main' into docs/companion-marketing-research",
+   "Merge remote-tracking branch 'origin/main' into docs/companion-marketing-research",
+   "Merge pull request #21 from marvelousjerry/docs/companion-marketing-research"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/2abd3df51b82...7d9654dd6891",
+  "summary": "sik8h 님이 main 에 커밋 5개 — 파일 2개 (문서 1 · 기타 1). docs: 바탕화면 게임 성공작 출시 홍보·장기 유지 조사 / docs: 조사 문서 보강 — 미확인 표시·배급사·번역 범위, README 인수인계 / Merge remote-tracking branch 'origin/main' into docs/companion-marketing-research / Merge remote-tracking branch 'origin/main' into docs/companion-marketing-research / Merge pull request #21 from marvelousjerry/docs/companion-marketing-research"
+ },
+ {
   "at": "2026-12-22T01:11:16+09:00",
   "who": "sik8h",
   "branch": "docs/companion-marketing-research",
