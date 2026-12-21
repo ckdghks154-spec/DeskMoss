@@ -1,0 +1,38 @@
+#pragma once
+// 그림 생성·캐시·그리기. 모든 텍스처는 처음 쓸 때 한 번 만들고 재사용한다 (기획안 2장 "매 프레임 할당 금지").
+// 그리면서 CPU 클릭 마스크(320×48)에 불투명 픽셀을 찍는다 (선행조사 3-10).
+#include <cstdint>
+
+namespace art {
+constexpr int W = 320;
+constexpr int H = 48;
+
+enum Eyes { EYES_OPEN, EYES_BLINK, EYES_HAPPY, EYES_SLEEP };
+
+struct MossLook {
+    int v = 0;     // 이끼 색 0~3
+    int sq = 0;    // -1 늘어남, 0 보통, 1 눌림
+    int eyes = EYES_OPEN;
+    int foot = 0;  // 0 두 발, 1 왼발 듦, 2 오른발 듦
+    int sway = 0;  // 새싹 흔들림 0/1
+    int look = 1;  // 눈동자 -1/0/1
+};
+
+enum Sprite { DEW, DEW_T, FERN, FLOWER, DAISY, MUSH, MUSH2, STONE, HEART, ZZ, SPRITE_COUNT };
+
+void init(int gardenWidth, bool night);
+void shutdown();
+void set_night(bool night);           // 바뀔 때만 다시 굽는다
+void set_garden_width(int gardenWidth);
+
+int garden_x0();                      // 정원 왼쪽 끝 (오른쪽에 붙어서 왼쪽으로 넓어진다)
+int surface_y(int x);                 // 이끼 윗면 높이
+
+// 그리기 — BeginTextureMode(320×48) 안에서 호출. mask 는 W*H 바이트
+void begin_scene(uint8_t* mask);
+void draw(Sprite s, int x, int y, bool flip = false);
+void draw_on_ground(Sprite s, int x, int lift = 0, bool flip = false);
+void draw_mossling(const MossLook& look, int x, int lift, bool flip);
+void draw_fireflies(int tick);
+int mossling_size();                  // 모스링 칸 크기 (20)
+} // namespace art

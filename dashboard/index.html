@@ -94,6 +94,7 @@ footer{color:var(--ink-2);font-size:var(--fs-meta);text-align:center;padding:20p
     <button class="tab" data-v="res">자원 목표</button>
     <button class="tab" data-v="sched">출시 일정</button>
     <button class="tab" data-v="dec">결정</button>
+    <button class="tab" data-v="fb">피드백·이슈</button>
     <button class="tab" data-v="risk">리스크</button>
   </nav>
 </header>
@@ -103,106 +104,23 @@ footer{color:var(--ink-2);font-size:var(--fs-meta);text-align:center;padding:20p
   <section class="view" id="v-res"></section>
   <section class="view" id="v-sched"></section>
   <section class="view" id="v-dec"></section>
+  <section class="view" id="v-fb"></section>
   <section class="view" id="v-risk"></section>
 </main>
-<footer>이 브라우저에만 저장됩니다(localStorage). 다른 PC로 옮길 때는 내보내기 → 불러오기. · 근거: 기획안 R2, 선행조사 2026-12-21</footer>
+<footer>기준 데이터: 저장소의 dashboard/data.js (팀 공유). 브라우저에서 고친 내용은 그 브라우저에만 남고, 저장소가 갱신되면 저장소 기준으로 돌아간다. · 근거: 기획안 R3, 선행조사 2026-12-21</footer>
 
+<script src="data.js"></script>
 <script>
-var KEY = 'deskmoss-dashboard-v2';
+var KEY = 'deskmoss-dashboard-v3';
 var ST = { todo:'대기', doing:'진행', done:'완료', block:'막힘', hold:'보류' };
 
-function seed() {
-  return {
-    milestones: [
-      { id:'M0', title:'M1 착수 전 실기 시험', due:'2026-12-22', status:'todo',
-        goal:'아카이브 zip의 m1_spike_blueprint/platform_win32.* 로 1~2시간 확인',
-        done:'5개 항목 결과를 NOTES.md 에 기록',
-        tasks:['메모리: 960×144 투명 창, 직후·30분 후 Private Working Set (내장 GPU / NVIDIA)','포커스·한글 IME: "모스ㄹ" 조합 중 클릭·드래그·우클릭해도 유지','히트마스크: 투명 영역 클릭 통과, 고속 드래그에도 안 놓침','Raw Input·UIPI: 키 뗄 때만 1회, 관리자 PowerShell 앞에서 차단','전체화면·GPU: 바탕화면, 자동 숨김 작업표시줄, 유튜브 전체화면(주/보조), Optimus·RDP, 마젠타 폴백'] },
-      { id:'M1', title:'뼈대와 투명 띠 창', due:'2026-12-24', status:'todo',
-        goal:'CMake 뼈대, raylib 투명 띠 창, 작업표시줄 위 배치, 작업표시줄·Alt+Tab에서 숨김',
-        done:'실행하면 작업표시줄 위에 반투명 테스트 사각형이 뜨고, 빈 곳 클릭은 바탕화면으로 간다',
-        tasks:['CMake + raylib 5.5 빌드','투명 320×48 창, 작업표시줄 위 배치','WS_EX_TOOLWINDOW | NOACTIVATE | TOPMOST, APPWINDOW 제거','SetWindowSubclass 로 WM_MOUSEACTIVATE → MA_NOACTIVATE','Win32 파일에 raylib.h 미포함, NOUSER 미정의 (WIN32_LEAN_AND_MEAN만)','검은 배경 시 마젠타 LWA_COLORKEY 폴백'] },
-      { id:'A', title:'아트 방향 확정', due:'2026-12-26', status:'doing',
-        goal:'아트풍 레퍼런스 조사 → 팔레트·픽셀 크기·모스링 실루엣 확정. M2 스프라이트와 상점 캡슐 이미지가 여기에 걸려 있다',
-        done:'docs/art/ 에 방향 1개 확정 + 팔레트 + 모스링 시안 3종',
-        tasks:['레퍼런스 조사 (경쟁작 · 픽셀아트 · 이끼/테라리움 무드)','48px 높이에서 읽히는 픽셀 크기 결정','팔레트 (낮·밤)','모스링 실루엣 시안 3종 → 1종 선택','상점 캡슐 이미지 방향 (헤더 920×430 등)'] },
-      { id:'S', title:'상점 페이지', due:'2026-12-31', status:'todo',
-        goal:'Coming Soon 상점 페이지를 1월 Fest 전에 공개',
-        done:'상점 페이지 심사 제출 완료 (늦어도 01-04)',
-        tasks:['캡슐 이미지 세트','스크린샷 5장 이상 (M2 화면)','짧은·긴 설명 (한/영)','"관리자 창 입력은 수집하지 않음" 문구','태그: Desktop Companion, Idle, Casual, Relaxing','Desktop Companion Fest opt-in (Coming Soon 트랙)'] },
-      { id:'M2', title:'스프라이트와 모스링', due:'2026-12-29', status:'todo',
-        goal:'스프라이트 시스템, 이끼 타일, 모스링 걷기·쉬기·잠, 낮밤 팔레트',
-        done:'모스링 1마리가 띠 위를 걸어 다니고, 8 FPS에서 CPU 0.5% 이하',
-        tasks:['코드 내장 문자열 스프라이트 (외부 에셋 0개)','이끼 타일','모스링 걷기·쉬기·잠','낮밤 팔레트','동적 CPU 히트마스크 매 프레임 갱신','유휴 8 FPS, 저전력 슬립 대기'] },
-      { id:'M3', title:'입력 집계와 경제', due:'2027-01-02', status:'todo',
-        goal:'Raw Input 집계, 이슬 생성·줍기, 경제 상수, 화면 숫자 표시',
-        done:'타이핑하면 이슬이 떨어지고 수가 오른다. 분당 상한이 지켜진다',
-        tasks:['RIDEV_INPUTSINK, 키는 RI_KEY_BREAK 만 집계','50입력당 1개 + 활성 90초당 1개 (econ.h 상수)','분당 인정 입력 300회 상한','일 800개 초과 소프트캡 (결정 대기)','경제 단위 테스트 (평균 유저 708개/일)'] },
-      { id:'M4', title:'상점과 메뉴', due:'2027-01-07', status:'todo',
-        goal:'상점 UI, 구매, 장식 배치, 우클릭 메뉴, 시작 프로그램 등록',
-        done:'모든 품목을 살 수 있고 가격 공식대로 오른다',
-        tasks:['상점 UI·구매','장식 배치','우클릭 메뉴는 TrackPopupMenuEx (96px 창 클리핑 방지)','시작 프로그램 등록','한글 고유 코드포인트만 LoadFontEx'] },
-      { id:'M5', title:'저장과 Steam', due:'2027-01-12', status:'todo',
-        goal:'저장·불러오기·백업·손상 복구, 업적 로직, Steam 어댑터',
-        done:'강제 종료 뒤 다시 켜도 진행이 남아 있다. 세이브를 깨뜨려도 .bak 으로 복구된다',
-        tasks:['save.json / settings.local.json 분리','손상 시 .bak 복구','업적 (누적 이슬 1만, 쓰다듬기 100회 등)','Steam 어댑터, Auto-Cloud 패턴은 save.json 단일','DisableOverlay: Yes'] },
-      { id:'M6', title:'최적화·검수·README', due:'2027-01-18', status:'todo',
-        goal:'자원 최적화 점검, 전체화면 감지, 2장 표 측정, README',
-        done:'2장 표의 모든 목표를 실측값과 함께 README에 기록',
-        tasks:['전체화면 감지 (Progman/WorkerW/TrayWnd 제외, 같은 모니터, DWM 프레임, 캡션 없음)','자동 숨김 작업표시줄 4px 이격','잠금·RDP 시 0 FPS (WTSRegisterSessionNotification)','자원 목표 실측 → 자원 목표 탭 기록','README에 "관리자 창 입력은 수집하지 않음" 명시'] }
-    ],
-    resources: [
-      { k:'CPU (평상시)', goal:'≤ 0.5%', max:0.5, unit:'%', how:'작업 관리자 5분 평균', v:'' },
-      { k:'CPU (마우스 올림)', goal:'≤ 2%', max:2, unit:'%', how:'작업 관리자 5분 평균', v:'' },
-      { k:'메모리', goal:'≤ 60MB (보류)', max:60, unit:'MB', how:'Private Working Set · Commit 분리', v:'' },
-      { k:'GPU', goal:'≈ 1%', max:1.5, unit:'%', how:'작업 관리자 GPU 열', v:'' },
-      { k:'설치 용량', goal:'≤ 15MB', max:15, unit:'MB', how:'빌드 폴더 크기', v:'' },
-      { k:'전체화면 중 CPU', goal:'≤ 0.1%, 렌더링 0', max:0.1, unit:'%', how:'전체화면 게임 켜고 확인', v:'' }
-    ],
-    schedule: [
-      { d:'2026-12-21', t:'선행조사 11개 항목 판정 완료', kind:'done' },
-      { d:'2026-12-22', t:'[직접] Steamworks 가입 · 신원·은행·세무(W-8BEN) 제출 · $100 결제 — 모든 일정의 출발점', kind:'key' },
-      { d:'2026-12-26', t:'아트 방향 확정 (캡슐 이미지·M2 스프라이트가 여기에 걸림)', kind:'step' },
-      { d:'2026-12-31', t:'상점 페이지 심사 제출 목표 (늦어도 01-04, 연말 Valve 휴무 감안)', kind:'key' },
-      { d:'2027-01-12', t:'결제 후 21일 대기 끝 (12-22 결제 기준)', kind:'step' },
-      { d:'2027-01-13', t:'Coming Soon 공개 + Desktop Companion Fest opt-in (01-14 10:00 PST 전)', kind:'key' },
-      { d:'2027-01-14', t:'Desktop Companion Fest (~01-18) — Coming Soon 트랙으로 위시리스트 모으기', kind:'key' },
-      { d:'2027-01-19', t:'출시 빌드 심사 제출 (통상 3~5영업일, 최대 12영업일)', kind:'key' },
-      { d:'2027-01-21', t:'세무 검증 최대 30일 끝', kind:'step' },
-      { d:'2027-01-28', t:'정식 출시 목표 (Coming Soon 14일 충족 다음 날)', kind:'key' },
-      { d:'2027-02-09', t:'지연 시 마지노선 (빌드 심사 12영업일 최악 02-04 + 여유)', kind:'step' }
-    ],
-    decisions: [
-      { q:'Q1 출시 시점', a:'Next Fest 폐기 → 1월 Fest에 Coming Soon 참가 → 2027-01-28 출시 (MVP, 코드 내장 스프라이트)', s:'done' },
-      { q:'아트 방향', a:'레퍼런스 조사 중 — 12-26 확정', s:'doing' },
-      { q:'Q2 경제 수식', a:'50입력당 1개 + 90초당 1개, ×1.08', s:'done' },
-      { q:'Q2 분당 상한', a:'분당 30개 → 6개(300입력)로 조임', s:'doing' },
-      { q:'Q2 일일 상한', a:'800개 초과분 100입력당 1개 소프트캡 (조사 권장)', s:'doing' },
-      { q:'Q3 히트마스크', a:'동적 CPU 히트마스크', s:'done' },
-      { q:'Q4 우선순위', a:'P0 포커스·저전력·Raw Input / P1 전체화면·작업표시줄·멀티모니터·DPI·트레이', s:'done' },
-      { q:'메모리 60MB 목표', a:'M0 실측 후 확정', s:'hold' },
-      { q:'가격', a:'미정 — 시장 중앙값 $3.99, 유료 중앙값 $4.99', s:'todo' },
-      { q:'"온라인 게임 집중 모드" 트레이 메뉴', a:'미정 — 안티치트 불안 대응용 (조사 권장)', s:'todo' },
-      { q:'코드 서명', a:'미정 — 출시 시 적용 권장 (Azure Artifact Signing)', s:'todo' }
-    ],
-    risks: [
-      { r:'투명 창이 일부 GPU에서 검게 보임 (Optimus)', lv:'high', m:'마젠타 LWA_COLORKEY 폴백, 툴팁은 불투명 박스', s:'todo' },
-      { r:'메모리 60MB 초과 (OpenGL ICD 60~120MB)', lv:'high', m:'M0 실측, 오디오 지연 초기화, 창 크기 고정', s:'todo' },
-      { r:'클릭 시 포커스 탈취 → 한글 조합 깨짐', lv:'high', m:'MA_NOACTIVATE 서브클래스', s:'todo' },
-      { r:'Steamworks 계정·결제가 늦어지면 전 일정이 그만큼 밀림', lv:'high', m:'12-22 직접 처리. 하루 늦을 때마다 출시일도 하루 밀림', s:'todo' },
-      { r:'연말 Valve 휴무로 상점 페이지 심사 지연 → Fest 놓침', lv:'high', m:'12-31 제출 목표, 놓치면 Fest 없이 출시일만 유지', s:'todo' },
-      { r:'Steam 빌드 심사 최대 12영업일 지연', lv:'mid', m:'01-19 제출, 최악 02-04 승인 → 02-09 마지노선', s:'todo' },
-      { r:'개발 기간 4주 — 범위 초과', lv:'high', m:'기획안 범위 고정, 새 기능은 출시 후 업데이트로', s:'todo' },
-      { r:'백신·SmartScreen 오탐', lv:'mid', m:'asInvoker, UPX 금지, 코드 서명', s:'todo' },
-      { r:'관리자 창 앞에서 입력 미집계 (UIPI)', lv:'low', m:'우회 금지, 스토어·README에 명시', s:'todo' },
-      { r:'경쟁 심화 (2026 출시작 중앙값 약 1k 판매)', lv:'mid', m:'1월 Fest Coming Soon 위시리스트 + 출시 할인', s:'todo' }
-    ],
-    checks: {}
-  };
-}
+function seed() { return JSON.parse(JSON.stringify(window.DESKMOSS_DATA)); }
 
 var S;
-try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { S = seed(); }
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+// 저장소 데이터가 더 새로우면 저장소 기준으로 (팀 공유)
+if (!S || S.updated !== window.DESKMOSS_DATA.updated) S = seed();
+if (!S.feedback) S.feedback = [];
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
 
 function el(tag, attrs, kids) {
@@ -241,13 +159,13 @@ function renderHome() {
   var done = S.milestones.filter(function (m) { return m.status === 'done'; }).length;
   var cur = S.milestones.filter(function (m) { return m.status !== 'done'; })[0];
   var reg = days(t, '2027-01-13'), fest = days(t, '2027-01-28');
-  var open = S.decisions.filter(function (d) { return d.s !== 'done'; }).length;
+  var open = S.decisions.filter(function (d) { return d.s !== 'done'; }).length + S.feedback.filter(function (d) { return d.s !== 'done'; }).length;
   v.appendChild(el('div', { cls:'grid' }, [
     el('div', { cls:'card kpi' }, [el('div', { cls:'n', text: done + ' / ' + S.milestones.length }), el('div', { cls:'l', text:'마일스톤 완료 (M0 실기 시험 포함)' })]),
     el('div', { cls:'card kpi' }, [el('div', { cls:'n', text: cur ? cur.id : '—' }), el('div', { cls:'l', text: cur ? '지금 단계 · ' + cur.title + ' · ' + pct(cur) + '%' : '모두 완료' })]),
     el('div', { cls:'card kpi' }, [el('div', { cls:'n', text:'D-' + reg }), el('div', { cls:'l', text:'Coming Soon 공개 + Fest 참가 2027-01-13' })]),
     el('div', { cls:'card kpi' }, [el('div', { cls:'n', text:'D-' + fest }), el('div', { cls:'l', text:'정식 출시 목표 2027-01-28' })]),
-    el('div', { cls:'card kpi' }, [el('div', { cls:'n', text: String(open) }), el('div', { cls:'l', text:'남은 결정' })])
+    el('div', { cls:'card kpi' }, [el('div', { cls:'n', text: String(open) }), el('div', { cls:'l', text:'남은 결정·피드백' })])
   ]));
   v.appendChild(el('h2', { text:'마일스톤 진행' }));
   var tb = el('tbody');
@@ -379,7 +297,20 @@ function renderRisk() {
   ], '기획안 리스크 표 + 선행조사에서 나온 것.');
 }
 
-function renderAll() { renderHome(); renderMs(); renderRes(); renderSched(); renderDec(); renderRisk(); }
+function renderFb() {
+  renderList('v-fb', S.feedback, [
+    { h:'날짜', cell:function (r) { return el('span', { cls:'c', text:r.d }); } },
+    { h:'누가', cell:function (r) { return el('span', { text:r.who }); } },
+    { h:'내용', cell:function (r) { return el('b', { text:r.t }); } },
+    { h:'다음 행동', cell:function (r) { return textCell(r, 'next'); } },
+    { h:'상태', cell:function (r) { return statusSel(r.s, function (s) { r.s = s; save(); renderAll(); }); } }
+  ], '팀 의견과 실행하다 발견한 문제. 새 항목은 저장소의 dashboard/data.js 에 추가하면 모두에게 보인다.');
+  var v = document.getElementById('v-fb'), inp = el('input', { type:'text', placeholder:'새 의견·이슈 (이 브라우저에만 저장)' });
+  function add() { if (!inp.value.trim()) return; S.feedback.push({ d: today(), who:'나', t: inp.value.trim(), next:'', s:'todo' }); save(); renderAll(); }
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') add(); });
+  v.appendChild(el('div', { cls:'addrow' }, [inp, el('button', { cls:'btn', text:'추가', onclick:add })]));
+}
+function renderAll() { renderHome(); renderMs(); renderRes(); renderSched(); renderDec(); renderFb(); renderRisk(); }
 
 document.getElementById('today').textContent = '오늘 ' + today();
 document.getElementById('tabs').addEventListener('click', function (e) {
