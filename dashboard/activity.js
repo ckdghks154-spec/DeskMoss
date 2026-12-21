@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-21T23:27:49+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "대시보드": 1,
+   "기타": 1
+  },
+  "titles": [
+   "docs: BM 결정 — 소액 유료(기본안 $3.99), 게임 안 결제·DLC 없음 (#5)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/0f006895dd8c...d6f3c113e57a",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 2개 (대시보드 1 · 기타 1). docs: BM 결정 — 소액 유료(기본안 $3.99), 게임 안 결제·DLC 없음 (#5)"
+ },
+ {
   "at": "2026-12-21T23:26:05+09:00",
   "who": "marvelousjerry",
   "branch": "docs/price-paid",
