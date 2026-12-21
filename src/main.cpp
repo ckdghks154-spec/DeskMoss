@@ -188,7 +188,8 @@ int main(int argc, char** argv) {
         BeginDrawing();
         ClearBackground(BLANK);
         DrawTexturePro(canvas.texture, Rectangle{0, 0, art::W, -art::H}, // RenderTexture 는 위아래가 뒤집혀 있음
-                       Rectangle{0, 0, art::W * gScale, art::H * gScale}, Vector2{0, 0}, 0, WHITE);
+                       Rectangle{0, 0, static_cast<float>(art::W * gScale), static_cast<float>(art::H * gScale)},
+                       Vector2{0, 0}, 0, WHITE);
         EndDrawing();
     }
     art::shutdown();
