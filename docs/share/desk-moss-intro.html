@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk Moss — 작업표시줄 위 작은 이끼 정원</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--paper:#f4f5f7;--surface:#fff;--ink:#1a1d23;--ink-2:#5b6270;--rule:#e2e5ea;--accent:#2b59c3;--accent-bg:#e8eefb;--moss:#3f8a46;--radius:8px}
+@media (prefers-color-scheme:dark){:root{--paper:#121418;--surface:#1a1d22;--ink:#e6e8ec;--ink-2:#9aa1ad;--rule:#2a2e35;--accent:#7c9cf0;--accent-bg:#1f2840;--moss:#8cc85a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 Pretendard,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1000px;margin:0 auto;padding:28px 20px 40px}
+.hero h1{font-size:34px;line-height:1.2;margin:0 0 6px;letter-spacing:-.5px}
+.hero .sub{font-size:18px;color:var(--ink-2);margin:0 0 14px}
+.hero .tags{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--accent-bg);color:var(--accent)}
+h2{font-size:20px;margin:40px 0 12px;letter-spacing:-.3px}
+.loop{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:14px 16px}
+.card > b{display:block;font-size:15px;margin-bottom:2px}
+.card .n{font-size:12px;font-weight:700;color:var(--moss)}
+.card p{margin:4px 0 0;color:var(--ink-2);font-size:14px}
+.tonebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;font-weight:600;border:0;background:var(--surface);color:var(--ink-2);padding:6px 14px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.tone{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.tone h3{margin:0;font-size:18px}
+.tone .desc{margin:2px 0 12px;color:var(--ink-2);font-size:14px}
+.bg{border-radius:6px;overflow:hidden;margin-bottom:8px;border:1px solid var(--rule)}
+.scene{padding-top:36px}
+canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;max-width:100%;height:auto}
+.tb{height:20px}
+.light .scene{background:linear-gradient(#bcd3ea,#e7eef6)}
+.dark .scene{background:radial-gradient(circle at 80% 20%,#2b3550,transparent 50%),linear-gradient(#0d1018,#232a3a)}
+.light .tb{background:#f3f3f3;border-top:1px solid #d6d6d6}
+.dark .tb{background:#1f1f1f}
+.lineup{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+.lineup figure{margin:0;text-align:center}
+.lineup figcaption{font-size:11px;color:var(--ink-2)}
+.sw{display:flex;gap:3px;flex-wrap:wrap;margin-top:10px}
+.sw span{width:18px;height:18px;border-radius:3px;border:1px solid var(--rule)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:12px;color:var(--ink-2);background:var(--paper)}
+tr:last-child td{border-bottom:0}
+.ask{margin-top:16px;padding:14px 16px;border-radius:var(--radius);background:var(--accent-bg);color:var(--accent);font-weight:600}
+footer{color:var(--ink-2);font-size:12px;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<main>
+
+<section class="hero">
+  <h1>Desk Moss</h1>
+  <p class="sub">작업표시줄 바로 위, 얇은 이끼 정원.<br>평소처럼 일하면 작은 생물 <b>모스링</b>들이 이슬을 모아 정원을 키운다.</p>
+  <div class="tags"><span class="chip">Windows 10/11</span><span class="chip">Steam</span><span class="chip">데스크톱 방치형</span><span class="chip">2027년 1월 출시 목표</span></div>
+</section>
+
+<h2>어떻게 노나</h2>
+<div class="loop">
+  <div class="card"><span class="n">1</span><b>평소처럼 일한다</b><p>타이핑하고 클릭하는 만큼 이슬이 떨어진다. 켜 두기만 해도 90초마다 한 방울.</p></div>
+  <div class="card"><span class="n">2</span><b>모스링이 줍는다</b><p>이슬을 보면 통통 뛰어가서 줍고 기뻐한다. 직접 클릭하면 보너스.</p></div>
+  <div class="card"><span class="n">3</span><b>정원을 키운다</b><p>이슬로 정원 넓히기(64→320px), 모스링 입양(최대 12마리), 장식 8종.</p></div>
+  <div class="card"><span class="n">4</span><b>밤이 오면</b><p>PC 시계를 따라 밤이 된다. 반딧불이가 날고, 쉬는 모스링은 잠든다.</p></div>
+</div>
+
+<h2>약속</h2>
+<div class="loop">
+  <div class="card"><b>일을 방해하지 않는다</b><p>클릭해도 쓰던 창의 포커스를 뺏지 않는다(한글 입력도 안 깨짐). 전체화면 게임·영상 중엔 숨는다.</p></div>
+  <div class="card"><b>거의 안 먹는다</b><p>평상시 CPU 0.5% 이하, 설치 15MB 이하 목표. 무거운 엔진 없이 C++로 만든다.</p></div>
+  <div class="card"><b>무엇을 눌렀는지 모른다</b><p>입력은 <b>횟수만</b> 센다. 어떤 키인지는 저장하지 않고, 서버로 보내지도 않는다.</p></div>
+  <div class="card"><b>일할 때 같이 큰다</b><p>꺼져 있던 시간에는 자라지 않는다. 하루 8시간이면 이슬 약 900개.</p></div>
+</div>
+
+<h2>디자인 시안 — 톤 두 가지</h2>
+<div class="tonebar">
+  <span style="color:var(--ink-2);font-size:13px">실제 크기(3배) · 실제 게임과 같은 8 FPS</span>
+  <span style="flex:1"></span>
+  <div class="seg" id="tod"><button class="on" data-t="day">낮</button><button data-t="night">밤</button></div>
+</div>
+<div id="tones"></div>
+
+<table>
+  <thead><tr><th></th><th>A. 맑은 아침</th><th>B. 포근한 숲</th></tr></thead>
+  <tbody>
+    <tr><td>느낌</td><td>선명하고 경쾌한 봄 이끼</td><td>차분하고 따뜻한 오후 숲</td></tr>
+    <tr><td>색</td><td>밝은 초록 · 하늘색 이슬 · 빨간 버섯</td><td>올리브 · 호박색 · 민트 이슬 · 주황 금잔화</td></tr>
+    <tr><td>모스링 4종</td><td>초록 · 가을 · 서리 · 벚꽃</td><td>올리브 · 호박 · 세이지 · 자두</td></tr>
+    <tr><td>밤</td><td>푸른 밤, 연두빛 반딧불이</td><td>보랏빛 밤, 호박색 반딧불이</td></tr>
+    <tr><td>잘 맞는 화면</td><td>밝은 배경화면, 라이트 모드</td><td>어두운 배경화면, 다크 모드</td></tr>
+  </tbody>
+</table>
+<div class="ask">어느 톤이 더 좋은지, 섞고 싶은 부분이 있는지 알려주세요.</div>
+
+</main>
+<footer>Desk Moss · 기획안 R3 기준 시안 · 화면은 브라우저에서 코드로 그린 실제 픽셀입니다</footer>
+
+<script>
+var W = 320, H = 48, GX = 88;
+var TONES = [
+  { id:'A', name:'A. 맑은 아침', desc:'선명하고 경쾌한 봄 이끼. 밝은 초록과 하늘색 이슬.',
+    night:[0.42,10, 0.5,16, 0.62,44],
+    C:{ mHi:'#c6e77c', mLi:'#8cc85a', mMid:'#56a04b', mDk:'#33703f', mDeep:'#1f4a2f', mOl:'#14301e',
+      bHi:'#fff8e6', bBase:'#f4e2bd', bSh:'#d9be92', bDeep:'#b39871', bOl:'#3e2b22',
+      eye:'#2a2230', eyeHi:'#ffffff', blush:'#f7998e', mouth:'#8a4f40',
+      dew:'#8fdcf7', dewSh:'#4aa3d6', dewOl:'#1d3a56',
+      pet:'#f590b4', petSh:'#d0668f', cen:'#ffd25e', wpet:'#fff6f0', flOl:'#3d2233',
+      cap:'#e2583f', capSh:'#a83b2c', spot:'#fff1df', stem:'#efe0c3', stemSh:'#c9b38c', muOl:'#3a1e18',
+      stone:'#a3a395', stoneSh:'#737367', stOl:'#2c2c28', soil:'#6b4a33',
+      ui:'#fffdf2', uiOl:'#1b1d22', heart:'#ff6b86', hOl:'#5a1f2c', zz:'#d6e6ff', zOl:'#2a3550', fly:'#f4ff9c' },
+    VARS:[['#c6e77c','#8cc85a','#56a04b','#33703f'],['#ffd88a','#f2a44c','#d2723a','#9c4c2c'],['#c2f2e6','#76d3c4','#3f9e9a','#2a6b72'],['#ffd9e7','#f6a3c3','#d77496','#a24c6c']],
+    names:['초록','가을','서리','벚꽃'] },
+  { id:'B', name:'B. 포근한 숲', desc:'차분하고 따뜻한 오후 숲. 올리브 이끼와 호박색 빛.',
+    night:[0.5,22, 0.44,12, 0.58,40],
+    C:{ mHi:'#dcd98c', mLi:'#a7b663', mMid:'#748c4a', mDk:'#4d6539', mDeep:'#33432f', mOl:'#2b2820',
+      bHi:'#fff3df', bBase:'#f1d9b3', bSh:'#d6b088', bDeep:'#a9835c', bOl:'#3b261e',
+      eye:'#33241f', eyeHi:'#fff8ec', blush:'#ee8f7a', mouth:'#8a4a36',
+      dew:'#a9e0d3', dewSh:'#68a89d', dewOl:'#24403c',
+      pet:'#eca35f', petSh:'#c3723c', cen:'#fff0a8', wpet:'#fff4e0', flOl:'#3a2418',
+      cap:'#c9643c', capSh:'#8f3f26', spot:'#fbe9cf', stem:'#eadbbc', stemSh:'#c2a881', muOl:'#331a12',
+      stone:'#a99f8b', stoneSh:'#7a7262', stOl:'#2e2a24', soil:'#5e4030',
+      ui:'#fff6e6', uiOl:'#2a201a', heart:'#f07a6a', hOl:'#4e1e18', zz:'#f3e2c0', zOl:'#3a2e22', fly:'#ffd27a' },
+    VARS:[['#dcd98c','#a7b663','#748c4a','#4d6539'],['#ffd99c','#eaa95f','#c47b3f','#8c4f2a'],['#d3e4d4','#9fbfab','#6d927f','#47665a'],['#eccad7','#c997ae','#9c6a86','#6e465e']],
+    names:['올리브','호박','세이지','자두'] }
+];
+var night = false;
+
+function hx(c) { var n = parseInt(c.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }
+function rgb(a) { return '#' + a.map(function (v) { v = Math.max(0, Math.min(255, v | 0)); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+function dark(c, k) { var a = hx(c); return rgb([a[0] * k, a[1] * k, a[2] * k]); }
+function outline(d, w, h, olFor) {
+  var out = d.slice();
+  for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+    var i = y * w + x; if (d[i]) continue;
+    var nb = [x > 0 ? d[i - 1] : null, x < w - 1 ? d[i + 1] : null, y > 0 ? d[i - w] : null, y < h - 1 ? d[i + w] : null].filter(Boolean);
+    if (nb.length) out[i] = olFor(nb);
+  }
+  return out;
+}
+function bake(rows, map, ol) {
+  var w = rows[0].length + 2, h = rows.length + 2, d = new Array(w * h).fill(null);
+  rows.forEach(function (r, y) { for (var x = 0; x < r.length; x++) if (r[x] !== '.') d[(y + 1) * w + x + 1] = map[r[x]]; });
+  return { w:w, h:h, d:outline(d, w, h, function () { return ol; }) };
+}
+var DIG = ['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001001010010','111101111101111','111101111001111'];
+var FRH = [0,0,0,.2,.5,.3,.6,.4,.7,.5], FR = FRH.concat(FRH.slice().reverse());
+
+function makeTone(T) {
+  var C = T.C, VARS = T.VARS, GLOW = {}, NC = {};
+  [C.dew, C.eyeHi, C.fly, C.zz, C.ui, C.heart, C.cen].forEach(function (c) { GLOW[c] = 1; });
+  var ALLV = [].concat.apply([], VARS);
+  function nightOf(c) {
+    if (!night || GLOW[c]) return c;
+    if (NC[c]) return NC[c];
+    var a = hx(c), k = T.night; return (NC[c] = rgb([a[0] * k[0] + k[1], a[1] * k[2] + k[3], a[2] * k[4] + k[5]]));
+  }
+  var cache = {};
+  function mossling(o) {
+    var key = JSON.stringify(o); if (cache[key]) return cache[key];
+    var S = 20, d = new Array(S * S).fill(null), cat = new Array(S * S).fill(0), v = VARS[o.v || 0];
+    var sq = o.sq || 0, rx = 6 + 0.55 * sq, ry = 5.2 - 0.55 * sq, cx = 9.5, cy = 17 - ry;
+    function P(x, y, c, k) { if (x < 0 || y < 0 || x >= S || y >= S) return; d[y * S + x] = c; cat[y * S + x] = k || 3; }
+    for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) {
+      var nx = (x + .5 - cx) / rx, ny = (y + .5 - cy) / ry, r = Math.sqrt(nx * nx + ny * ny), a = Math.atan2(ny, nx);
+      if (r > 1 + (ny < 0 ? 0.09 * Math.sin(a * 7 + 1) : 0)) continue;
+      var dl = nx * 0.55 + ny * 0.75, c;
+      if (ny < -0.25 + FR[x] * 0.5 || (Math.abs(nx) > 0.78 && ny < 0.45)) {
+        c = dl < -0.6 ? v[0] : dl < -0.1 ? v[1] : dl < 0.45 ? v[2] : v[3];
+        if (c === v[2] && (x * 3 + y * 5) % 7 === 0) c = v[3];
+        if (c === v[1] && (x + y * 2) % 5 === 0) c = v[0];
+        P(x, y, c, 1);
+      } else {
+        c = dl < -0.1 ? C.bHi : dl < 0.25 ? C.bBase : dl < 0.75 ? C.bSh : C.bDeep;
+        P(x, y, c, 2);
+      }
+    }
+    var top = 0; while (top < S && !d[top * S + 9]) top++;
+    var s = o.sway || 0;
+    P(9, top - 1, v[2], 1); P(9, top - 2, v[2], 1); P(9, top - 3, v[3], 1);
+    P(8, top - 2, v[1], 1); P(8, top - 3, v[1], 1); P(7, top - 3 - s, v[0], 1);
+    P(10, top - 3 + s, v[1], 1); P(10, top - 4 + s, v[1], 1); P(11, top - 4 + s, v[0], 1);
+    var ft = 0; while (ft < S && cat[ft * S + 9] !== 2) ft++;
+    var ey = ft, eL = 7 + (o.look || 0), eR = eL + 4, e = o.eyes || 'open';
+    [eL, eR].forEach(function (ex) {
+      if (e === 'open') { P(ex, ey, C.eyeHi); P(ex + 1, ey, C.eye); P(ex, ey + 1, C.eye); P(ex + 1, ey + 1, C.eye); }
+      else if (e === 'blink') { P(ex, ey + 1, C.eye); P(ex + 1, ey + 1, C.eye); }
+      else if (e === 'sleep') { P(ex, ey + 1, C.mouth); P(ex + 1, ey + 1, C.mouth); }
+      else if (e === 'happy') { P(ex, ey + 1, C.eye); P(ex + 1, ey, C.eye); P(ex + 2, ey + 1, C.eye); }
+    });
+    P(eL - 1, ey + 2, C.blush); P(eR + 2, ey + 2, C.blush);
+    P(eL + 2, ey + 2, C.mouth); if (e === 'happy') P(eL + 3, ey + 2, C.mouth);
+    var f = o.foot || 0;
+    if (f !== 1) { P(7, 17, C.bSh); P(8, 17, C.bDeep); }
+    if (f !== 2) { P(11, 17, C.bDeep); P(12, 17, C.bSh); }
+    var cOl = dark(v[3], 0.42);
+    return (cache[key] = { w:S, h:S, d:outline(d, S, S, function (nb) {
+      for (var i = 0; i < nb.length; i++) if (ALLV.indexOf(nb[i]) < 0) return C.bOl;
+      return cOl;
+    }) });
+  }
+  var SP = {
+    dew: bake(['.A..','.AA.','AWAA','AAAa','.aa.'], { A:C.dew, a:C.dewSh, W:C.eyeHi }, C.dewOl),
+    dewT: bake(['.A..','.AA.','AAAA','AAAa','.aa.'], { A:C.dew, a:C.dewSh }, C.dewOl),
+    fern: bake(['...h...','..lhl..','.l.m.l.','ll.m.ll','.l.m.l.','ll.m.ll','...m...','...m...','...d...'], { h:C.mHi, l:C.mLi, m:C.mMid, d:C.mDk }, C.mOl),
+    flower: bake(['.p.p.','ppcpp','.qpq.','..m..','.lm..','..m..'], { p:C.pet, q:C.petSh, c:C.cen, m:C.mMid, l:C.mLi }, C.flOl),
+    daisy: bake(['.w.','wcw','.w.','.m.','lm.'], { w:C.wpet, c:C.cen, m:C.mMid, l:C.mLi }, C.mOl),
+    mush: bake(['..RRR..','.RSRRR.','RRRRSRR','rrrrrrr','..ttT..','..ttT..','..tTT..'], { R:C.cap, r:C.capSh, S:C.spot, t:C.stem, T:C.stemSh }, C.muOl),
+    mush2: bake(['.RR.','RSRR','rrrr','.tT.'], { R:C.cap, r:C.capSh, S:C.spot, t:C.stem, T:C.stemSh }, C.muOl),
+    stone: bake(['..ss..','.sssS.','ssssSS','SSSSSS'], { s:C.stone, S:C.stoneSh }, C.stOl),
+    heart: bake(['HW.HH','HHHHH','.HHH.','..H..'], { H:C.heart, W:C.eyeHi }, C.hOl),
+    z: bake(['zzz','.z.','zzz'], { z:C.zz }, C.zOl)
+  };
+  SP.d = DIG.map(function (g) { var rows = []; for (var j = 0; j < 5; j++) rows.push(g.slice(j * 3, j * 3 + 3).replace(/0/g, '.').replace(/1/g, 'u')); return bake(rows, { u:C.ui }, C.uiOl); });
+  var SURF = [], bd = new Array(W * H).fill(null);
+  for (var x = GX; x < W; x++) {
+    var s0 = 37 + Math.round(1.1 * Math.sin(x * 0.33) + 0.9 * Math.sin(x * 0.12 + 2));
+    if (x - GX < 7) s0 += 7 - (x - GX);
+    SURF[x] = s0;
+    for (var y = s0; y < H; y++) {
+      var k = y - s0, c;
+      if (k === 0) c = (x % 4 === 0 || (x * 7) % 11 === 0) ? C.mHi : C.mLi;
+      else if (k <= 2) c = (x + y) % 2 ? C.mLi : C.mMid;
+      else if (k <= 5) c = (x * 7 + y * 3) % 9 === 0 ? C.mDk : C.mMid;
+      else if (k <= 7) c = (x * 3 + y) % 5 === 0 ? C.mMid : C.mDk;
+      else c = (x * 5 + y) % 6 === 0 ? C.soil : C.mDeep;
+      bd[y * W + x] = c;
+    }
+  }
+  var BED = outline(bd, W, H, function () { return C.mOl; });
+
+  var buf;
+  function blit(sp, x, y, flip) {
+    x = Math.round(x); y = Math.round(y);
+    for (var j = 0; j < sp.h; j++) for (var i = 0; i < sp.w; i++) {
+      var c = sp.d[j * sp.w + (flip ? sp.w - 1 - i : i)]; if (!c) continue;
+      var X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+      buf[Y * W + X] = c;
+    }
+  }
+  function onGround(sp, x, flip, lift) { var cx = Math.round(x + sp.w / 2); blit(sp, x, SURF[Math.min(W - 1, Math.max(GX, cx))] - sp.h + 1 - (lift || 0), flip); }
+  function moss(x, o, flip, lift) { onGround(mossling(o), x, flip, lift); }
+  function pingpong(t, a, b) { var n = b - a, p = t % (2 * n); return p < n ? [a + p, 1] : [b - (p - n), -1]; }
+
+  function compose(t) {
+    buf = BED.slice();
+    onGround(SP.fern, 98); onGround(SP.daisy, 110); onGround(SP.stone, 146);
+    onGround(SP.flower, 196); onGround(SP.daisy, 203); onGround(SP.fern, 252);
+    onGround(SP.mush, 296); onGround(SP.mush2, 305); onGround(SP.flower, 312);
+    onGround((t % 12) < 2 ? SP.dewT : SP.dew, 140); onGround(SP.dew, 284);
+    var fp = t % 48, land = SURF[178] - 6, fy = Math.min(land, -6 + fp * 3);
+    if (fp < 44) blit(fp % 12 < 2 ? SP.dewT : SP.dew, 176, fy);
+    var w = pingpong(t, 152, 194), step = t % 2;
+    moss(w[0], { v:0, sq: step ? 0 : -1, foot: step ? 1 : 2, sway: step, eyes: t % 37 === 0 ? 'blink' : 'open', look: 1 }, w[1] < 0, step ? 0 : 1);
+    moss(120, { v:1, sq: (t % 10) < 7 ? 0 : 1, eyes: night ? 'sleep' : (t % 29 === 3 || t % 29 === 4 ? 'blink' : 'open'), look: 1, sway: (t >> 2) % 2 }, !(w[0] > 122));
+    var p = t % 40, hx3, flip3 = false, lift = 0, o3 = { v:2, look:1, sway: (t >> 1) % 2 };
+    if (p <= 14) { hx3 = 214 + p; o3.sq = p % 2 ? 0 : -1; o3.foot = p % 2 ? 1 : 2; }
+    else if (p <= 16) { hx3 = 228; o3.sq = 1; }
+    else if (p <= 20) { hx3 = 228; o3.sq = -1; lift = [2, 4, 4, 2][p - 17]; }
+    else if (p === 21) { hx3 = 228; o3.sq = 1; o3.eyes = 'happy'; }
+    else if (p <= 27) { hx3 = 228; o3.eyes = 'happy'; o3.sq = (p % 2) ? 0 : 1; }
+    else { hx3 = 228 - (p - 28); flip3 = true; o3.sq = p % 2 ? 0 : -1; o3.foot = p % 2 ? 1 : 2; }
+    if (p < 21 || p > 36) onGround(SP.dew, 236);
+    moss(hx3, o3, flip3, lift);
+    if (p >= 21 && p <= 31) blit(SP.heart, hx3 + 7, SURF[238] - 22 - (p - 21));
+    moss(262, { v:3, sq: night ? 1 : ((t % 8) < 4 ? 0 : 1), eyes: night ? 'sleep' : (t % 23 === 5 ? 'blink' : 'open'), look: 0 }, true);
+    if (night) for (var k = 0; k < 3; k++) { var q = (t + k * 5) % 15; if (q < 12) blit(SP.z, 276 + (q >> 2), SURF[272] - 18 - q); }
+    if (night) for (var f = 0; f < 6; f++) {
+      if ((t + f * 3) % 10 >= 7) continue;
+      var X = Math.round(110 + f * 36 + 5 * Math.sin(t * 0.3 + f)), Y = Math.round(16 + 7 * Math.sin(t * 0.2 + f * 2));
+      if (X >= 0 && X < W && Y >= 0 && Y < H) buf[Y * W + X] = C.fly;
+    }
+    blit(SP.dew, GX + 2, 2);
+    String(1284 + (t >> 3)).split('').forEach(function (ch, i) { blit(SP.d[+ch], GX + 9 + i * 4, 3); });
+    return buf;
+  }
+  function paint(ctx, data, w, h) {
+    var img = ctx.createImageData(w, h);
+    for (var i = 0; i < w * h; i++) { var c = data[i]; if (!c) continue; var a = hx(nightOf(c)); img.data[i * 4] = a[0]; img.data[i * 4 + 1] = a[1]; img.data[i * 4 + 2] = a[2]; img.data[i * 4 + 3] = 255; }
+    ctx.putImageData(img, 0, 0);
+  }
+  return { T:T, C:C, compose:compose, mossling:mossling, paint:paint, resetNight:function () { NC = {}; } };
+}
+
+var tones = TONES.map(makeTone), views = [];
+function build() {
+  var root = document.getElementById('tones'); root.textContent = ''; views = [];
+  tones.forEach(function (tn) {
+    var box = document.createElement('section'); box.className = 'tone';
+    var h = document.createElement('h3'); h.textContent = tn.T.name;
+    var p = document.createElement('p'); p.className = 'desc'; p.textContent = tn.T.desc;
+    box.appendChild(h); box.appendChild(p);
+    var ctxs = [];
+    [['light'], ['dark']].forEach(function (b) {
+      var wrap = document.createElement('div'); wrap.className = 'bg ' + b[0];
+      var sc = document.createElement('div'); sc.className = 'scene';
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.style.width = W * 3 + 'px';
+      sc.appendChild(cv); var tb = document.createElement('div'); tb.className = 'tb';
+      wrap.appendChild(sc); wrap.appendChild(tb); box.appendChild(wrap);
+      ctxs.push(cv.getContext('2d'));
+    });
+    var line = document.createElement('div'); line.className = 'lineup';
+    [[{ v:0 }, tn.T.names[0]], [{ v:1 }, tn.T.names[1]], [{ v:2 }, tn.T.names[2]], [{ v:3 }, tn.T.names[3]], [{ v:0, eyes:'happy' }, '기쁨'], [{ v:0, eyes:'sleep', sq:1 }, '잠']].forEach(function (it) {
+      var sp = tn.mossling(it[0]), c = document.createElement('canvas'); c.width = sp.w; c.height = sp.h; c.style.width = sp.w * 5 + 'px';
+      tn.paint(c.getContext('2d'), sp.d, sp.w, sp.h);
+      var fig = document.createElement('figure'), cap = document.createElement('figcaption'); cap.textContent = it[1];
+      fig.appendChild(c); fig.appendChild(cap); line.appendChild(fig);
+    });
+    box.appendChild(line);
+    var sw = document.createElement('div'); sw.className = 'sw';
+    ['mHi','mLi','mMid','mDk','mDeep','bHi','bBase','bSh','dew','pet','cen','cap','stone','heart','fly'].forEach(function (k) { var s = document.createElement('span'); s.style.background = tn.C[k]; sw.appendChild(s); });
+    box.appendChild(sw);
+    root.appendChild(box);
+    views.push({ tn:tn, ctxs:ctxs });
+  });
+}
+var t = 0;
+function frame() { views.forEach(function (v) { var d = v.tn.compose(t); v.ctxs.forEach(function (c) { v.tn.paint(c, d, W, H); }); }); }
+document.getElementById('tod').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return; night = b.dataset.t === 'night';
+  tones.forEach(function (tn) { tn.resetNight(); });
+  [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
+  build(); frame();
+});
+build(); frame();
+setInterval(function () { t++; frame(); }, 125);
+</script>
+</body>
+</html>
