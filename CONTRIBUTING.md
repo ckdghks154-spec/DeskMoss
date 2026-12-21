@@ -15,7 +15,8 @@
 
 1. `git switch -c feat/무엇` → 작업 → 커밋 → `git push -u origin feat/무엇`
 2. GitHub 에서 PR 생성. **build 체크(빌드 + 테스트)가 초록이어야** 합친다
-3. 합치기는 Squash merge. 합친 브랜치는 지운다
+3. **다른 팀원 한 명이 검토**한다 (PR 의 Reviewers 에 지정). 대시보드 "작업 내역" → 작업자 카드 → "이 사람 PR 검토"
+4. 합치기는 Squash merge. 합친 브랜치는 지운다
 
 ## 커밋 메시지
 
@@ -25,7 +26,7 @@
 ## 자동으로 되는 것
 
 - **작업 내역 요약:** 누가 어느 브랜치에 푸시하든 `activity` 워크플로가 요약해서
-  `dashboard/activity.js` 에 기록한다 → 대시보드 "작업 내역" 탭과 첫 화면.
+  `dashboard/activity.js` 에 기록한다 → 대시보드 "작업 내역" 탭과 첫 화면. 작업자별로 골라 볼 수 있다 (푸시·커밋 수, 작업 브랜치, 바꾼 영역, PR·커밋 링크).
 - **빌드·테스트:** 모든 브랜치와 PR 에서 돌아간다.
 - **최신 exe:** main 에 합쳐지면 Releases → latest 의 `DeskMoss.exe` 가 바뀐다.
 

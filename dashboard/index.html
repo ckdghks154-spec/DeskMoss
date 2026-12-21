@@ -327,11 +327,55 @@ function actRow(a) {
     ])
   ]);
 }
+var actWho = 'all';
+function actPeople(list) {
+  var by = {};
+  list.forEach(function (a) {
+    var p = by[a.who] || (by[a.who] = { who:a.who, pushes:0, commits:0, last:'', branches:{}, areas:{} });
+    p.pushes++; p.commits += a.n || 0;
+    if ((a.at || '') > p.last) p.last = a.at || '';
+    if (a.branch) p.branches[a.branch] = 1;
+    Object.keys(a.areas || {}).forEach(function (k) { p.areas[k] = (p.areas[k] || 0) + a.areas[k]; });
+  });
+  return Object.keys(by).map(function (k) { return by[k]; }).sort(function (x, y) { return x.last < y.last ? 1 : -1; });
+}
+function personCard(p) {
+  var enc = encodeURIComponent(p.who);
+  var areas = Object.keys(p.areas).map(function (k) { return el('span', { cls:'chip', text:k + ' ' + p.areas[k] }); });
+  var br = Object.keys(p.branches).filter(function (b) { return b !== 'main'; });
+  return el('div', { cls:'card' }, [
+    el('div', { cls:'ms-h' }, [el('b', { text:p.who }), el('span', { cls:'meta', text:'푸시 ' + p.pushes + ' · 커밋 ' + p.commits + ' · 마지막 ' + p.last.replace('T', ' ').slice(0, 16) })]),
+    el('div', { style:'margin:6px 0' }, areas),
+    br.length ? el('div', { cls:'meta', text:'작업 브랜치: ' + br.join(', ') }) : null,
+    el('div', { style:'margin-top:8px;display:flex;gap:6px;flex-wrap:wrap' }, [
+      el('a', { cls:'btn', href:'https://github.com/marvelousjerry/desk-moss/pulls?q=is%3Apr+author%3A' + enc, target:'_blank', rel:'noopener', text:'이 사람 PR 검토' }),
+      el('a', { cls:'btn', href:'https://github.com/marvelousjerry/desk-moss/commits?author=' + enc, target:'_blank', rel:'noopener', text:'커밋 보기' }),
+      el('button', { cls:'btn', text:'내역만 보기', onclick:function () { actWho = p.who; renderAct(); } })
+    ])
+  ]);
+}
 function renderAct() {
-  var v = clear(document.getElementById('v-act')), list = actList();
-  v.appendChild(el('p', { cls:'meta', text:'누가 어느 브랜치에 푸시하든 GitHub 가 자동으로 요약해 여기에 기록한다 (.github/workflows/activity.yml). 최신 내역은 git pull 후 새로고침.' }));
-  if (!list.length) { v.appendChild(el('div', { cls:'card', text:'아직 기록된 푸시가 없습니다.' })); return; }
-  var c = el('div', { cls:'card' }); list.forEach(function (a) { c.appendChild(actRow(a)); }); v.appendChild(c);
+  var v = clear(document.getElementById('v-act')), all = actList();
+  v.appendChild(el('p', { cls:'meta', text:'누가 어느 브랜치에 푸시하든 GitHub 가 자동으로 요약해 여기에 기록한다. 작업자별로 골라 보고, "이 사람 PR 검토"로 서로의 작업을 리뷰한다. 최신 내역은 git pull 후 새로고침.' }));
+  if (!all.length) { v.appendChild(el('div', { cls:'card', text:'아직 기록된 푸시가 없습니다.' })); return; }
+  var people = actPeople(all);
+  var bar = el('div', { cls:'tabs', style:'margin:0 0 12px' });
+  [{ who:'all', label:'전체 ' + all.length }].concat(people.map(function (p) { return { who:p.who, label:p.who + ' ' + p.pushes }; })).forEach(function (o) {
+    bar.appendChild(el('button', { cls:'tab' + (actWho === o.who ? ' on' : ''), text:o.label, onclick:function () { actWho = o.who; renderAct(); } }));
+  });
+  v.appendChild(bar);
+  if (actWho === 'all') {
+    v.appendChild(el('h2', { text:'작업자별' }));
+    var g = el('div', { cls:'grid' }); people.forEach(function (p) { g.appendChild(personCard(p)); }); v.appendChild(g);
+    v.appendChild(el('h2', { text:'전체 내역' }));
+  } else {
+    var me = people.filter(function (p) { return p.who === actWho; })[0];
+    if (me) v.appendChild(personCard(me));
+    v.appendChild(el('h2', { text:actWho + ' 님의 내역' }));
+  }
+  var c = el('div', { cls:'card' });
+  all.filter(function (a) { return actWho === 'all' || a.who === actWho; }).forEach(function (a) { c.appendChild(actRow(a)); });
+  v.appendChild(c);
 }
 function renderAll() { renderHome(); renderMs(); renderRes(); renderSched(); renderDec(); renderAct(); renderFb(); renderRisk(); }
 
