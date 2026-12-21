@@ -1,6 +1,22 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-21T23:39:42+09:00",
+  "who": "ckdghks154-spec",
+  "branch": "feat/m4-menu",
+  "n": 1,
+  "areas": {
+   "빌드·자동화": 1,
+   "코드": 8,
+   "문서": 1
+  },
+  "titles": [
+   "feat: M4 우클릭 메뉴와 시작 프로그램 등록"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/a9d3426be34f",
+  "summary": "ckdghks154-spec 님이 feat/m4-menu 에 커밋 1개 — 파일 10개 (코드 8 · 빌드·자동화 1 · 문서 1). feat: M4 우클릭 메뉴와 시작 프로그램 등록"
+ },
+ {
   "at": "2026-12-21T23:40:57+09:00",
   "who": "marvelousjerry",
   "branch": "main",
