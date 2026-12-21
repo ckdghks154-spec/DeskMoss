@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T01:26:39+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-save",
+  "n": 1,
+  "areas": {
+   "코드": 4,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(save): 저장·불러오기·.bak 복구, 설정 파일 분리 (M5)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/6f419b98e028...c679c44f8e86",
+  "summary": "sik8h 님이 feat/m5-save 에 커밋 1개 — 파일 5개 (코드 4 · 테스트 1). feat(save): 저장·불러오기·.bak 복구, 설정 파일 분리 (M5)"
+ },
+ {
   "at": "2026-12-22T01:22:18+09:00",
   "who": "sik8h",
   "branch": "feat/m5-save",
