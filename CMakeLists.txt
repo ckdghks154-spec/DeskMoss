@@ -25,6 +25,9 @@ add_executable(DeskMoss WIN32
   src/window_win32.cpp
   src/art.cpp
   src/mossling.cpp
+  src/world.cpp
+  src/econ.cpp
+  src/input_counter.cpp
 )
 target_link_libraries(DeskMoss PRIVATE raylib comctl32 shell32 dwmapi)
 if(MSVC)
@@ -32,3 +35,11 @@ if(MSVC)
   target_link_options(DeskMoss PRIVATE /ENTRY:mainCRTStartup)
   target_compile_options(DeskMoss PRIVATE /W4 /utf-8)
 endif()
+
+# 테스트 (기획안 10장, R4: 외부 라이브러리 없음)
+enable_testing()
+add_executable(test_econ tests/test_econ.cpp src/econ.cpp)
+if(MSVC)
+  target_compile_options(test_econ PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME econ COMMAND test_econ)

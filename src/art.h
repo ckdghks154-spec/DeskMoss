@@ -34,5 +34,7 @@ void draw(Sprite s, int x, int y, bool flip = false);
 void draw_on_ground(Sprite s, int x, int lift = 0, bool flip = false);
 void draw_mossling(const MossLook& look, int x, int lift, bool flip);
 void draw_fireflies(int tick);
+void draw_number(long long n, int x, int y); // 3×5 숫자 + 외곽선, 글자 간격 4px
+void draw_dew_counter(long long dew);        // 정원 왼쪽 위: 이슬 아이콘 + 개수
 int mossling_size();                  // 모스링 칸 크기 (20)
 } // namespace art

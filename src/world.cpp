@@ -1,0 +1,145 @@
+#include "world.h"
+
+#include <cstdlib>
+
+#include "art.h"
+
+namespace {
+constexpr int kDewW = 6, kDewH = 7;   // 굽고 난 이슬 스프라이트 크기 (외곽선 포함)
+constexpr int kFallFrom = 40;
+constexpr int kFallSpeed = 3;
+
+int minX() { return art::garden_x0() + 2; }
+int maxX() { return art::W - art::mossling_size() - 1; }
+
+void release(World& w, Dew& d) {
+    if (d.owner >= 0 && d.owner < static_cast<int>(w.moss.size())) {
+        Mossling& m = w.moss[d.owner];
+        if (m.st == MState::Seek) { m.st = MState::Rest; m.timer = 8; m.targetX = -1; }
+    }
+    d.owner = -1;
+}
+
+void addHeart(World& w, int x) {
+    Heart h;
+    h.x = x;
+    h.y = art::surface_y(x) - 22;
+    w.hearts.push_back(h);
+}
+
+// 착지했고 아직 주인이 없는 이슬을 가장 가까운 한가한 모스링에게
+void assign(World& w) {
+    for (size_t i = 0; i < w.dews.size(); ++i) {
+        Dew& d = w.dews[i];
+        if (d.lift > 0 || d.owner >= 0) continue;
+        int center = d.x + kDewW / 2, best = -1, bestDist = 1 << 30;
+        for (size_t k = 0; k < w.moss.size(); ++k) {
+            const Mossling& m = w.moss[k];
+            if (m.st != MState::Walk && m.st != MState::Rest) continue;
+            int dist = std::abs(m.x + kMossCenter - center);
+            if (dist < bestDist) { bestDist = dist; best = static_cast<int>(k); }
+        }
+        if (best >= 0 && mossling_seek(w.moss[best], center)) d.owner = best;
+    }
+}
+} // namespace
+
+void world_init(World& w, int count, uint32_t seed) {
+    w.rng.s = seed | 1u;
+    w.moss.assign(count, Mossling{});
+    int span = art::W - art::garden_x0() - 26;
+    for (int i = 0; i < count; ++i) {
+        Mossling& m = w.moss[i];
+        m.variant = i % 4;
+        m.x = minX() + 2 + (span > 0 ? i * span / count : 0);
+        m.timer = w.rng.range(8, 24);
+    }
+}
+
+void world_add_drops(World& w, int n) {
+    for (int i = 0; i < n && static_cast<int>(w.dews.size()) < kMaxDewsOnScreen; ++i) {
+        Dew d;
+        d.x = w.rng.range(art::garden_x0() + 4, art::W - kDewW - 2);
+        d.lift = kFallFrom + w.rng.range(0, 6);
+        w.dews.push_back(d);
+    }
+}
+
+void world_tick(World& w, bool sleepy) {
+    for (Mossling& m : w.moss) mossling_tick(m, minX(), maxX(), sleepy, w.rng);
+
+    // 주운 이슬 처리
+    for (size_t k = 0; k < w.moss.size(); ++k) {
+        if (!w.moss[k].picked) continue;
+        for (size_t i = 0; i < w.dews.size(); ++i)
+            if (w.dews[i].owner == static_cast<int>(k)) {
+                addHeart(w, w.moss[k].x + 7);
+                w.dews.erase(w.dews.begin() + static_cast<long>(i));
+                break;
+            }
+    }
+    // 떨어지기, 스며들기, 주인이 다른 일을 하게 된 이슬 풀어 주기
+    for (size_t i = 0; i < w.dews.size();) {
+        Dew& d = w.dews[i];
+        if (d.lift > 0) {
+            d.lift -= kFallSpeed;
+            if (d.lift < 0) d.lift = 0;
+        } else if (++d.age >= kDewSinkTicks) {
+            release(w, d);
+            w.dews.erase(w.dews.begin() + static_cast<long>(i));
+            continue;
+        }
+        if (d.owner >= 0) {
+            MState st = w.moss[d.owner].st;
+            if (st != MState::Seek && st != MState::Pick) d.owner = -1;
+        }
+        ++i;
+    }
+    if (!sleepy) assign(w);
+
+    for (size_t i = 0; i < w.hearts.size();) {
+        if (++w.hearts[i].age > 10) w.hearts.erase(w.hearts.begin() + static_cast<long>(i));
+        else ++i;
+    }
+}
+
+void world_draw(const World& w, int tick) {
+    for (const Dew& d : w.dews) {
+        bool twinkle = d.lift == 0 && ((tick + d.x) % 12) < 2;
+        art::draw_on_ground(twinkle ? art::DEW_T : art::DEW, d.x, d.lift);
+    }
+    for (const Mossling& m : w.moss) {
+        int lift = 0;
+        art::MossLook look = mossling_look(m, tick, &lift);
+        art::draw_mossling(look, m.x, lift, m.dir < 0);
+        if (m.st == MState::Sleep)
+            for (int k = 0; k < 3; ++k) {
+                int q = (m.zzPhase + k * 5) % 15;
+                if (q < 12) art::draw(art::ZZ, m.x + 14 + (q >> 2), art::surface_y(m.x + 10) - 18 - q);
+            }
+    }
+    for (const Heart& h : w.hearts) art::draw(art::HEART, h.x, h.y - h.age);
+}
+
+bool world_all_asleep(const World& w) {
+    for (const Mossling& m : w.moss)
+        if (m.st != MState::Sleep) return false;
+    return !w.moss.empty();
+}
+
+int world_dew_at(const World& w, int x, int y) {
+    for (size_t i = 0; i < w.dews.size(); ++i) {
+        const Dew& d = w.dews[i];
+        int top = art::surface_y(d.x + kDewW / 2) - kDewH + 1 - d.lift;
+        if (x >= d.x - 1 && x < d.x + kDewW + 1 && y >= top - 1 && y < top + kDewH + 1) return static_cast<int>(i);
+    }
+    return -1;
+}
+
+void world_pop_dew(World& w, int index) {
+    if (index < 0 || index >= static_cast<int>(w.dews.size())) return;
+    Dew& d = w.dews[index];
+    release(w, d);
+    addHeart(w, d.x);
+    w.dews.erase(w.dews.begin() + index);
+}

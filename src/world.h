@@ -1,0 +1,37 @@
+#pragma once
+// 정원 속 움직이는 것들: 모스링, 떨어지는 이슬, 하트. 로직은 8Hz.
+#include <cstdint>
+#include <vector>
+
+#include "mossling.h"
+
+struct Dew {
+    int x = 0;        // 스프라이트 왼쪽
+    int lift = 0;     // 땅에서 얼마나 위에 있나 (0 이면 착지)
+    int age = 0;      // 착지 후 틱
+    int owner = -1;   // 줍으러 가는 모스링 번호
+};
+
+struct Heart {
+    int x = 0, y = 0, age = 0;
+};
+
+struct World {
+    std::vector<Mossling> moss;
+    std::vector<Dew> dews;
+    std::vector<Heart> hearts;
+    Rng rng{1};
+};
+
+constexpr int kMaxDewsOnScreen = 8;  // [R4] 넘치는 방울은 그리지 않는다 (숫자는 이미 더함)
+constexpr int kDewSinkTicks = 480;   // [R4] 60초 안에 안 주우면 스며든다
+
+void world_init(World& w, int mosslings, uint32_t seed);
+void world_add_drops(World& w, int n);
+void world_tick(World& w, bool sleepy);
+void world_draw(const World& w, int tick);
+bool world_all_asleep(const World& w);
+
+// 클릭 판정: (x, y) 내부 좌표에 있는 이슬 번호, 없으면 -1
+int world_dew_at(const World& w, int x, int y);
+void world_pop_dew(World& w, int index); // 사라지며 하트

@@ -31,6 +31,7 @@ int gGardenW = 64;
 int gSurf[W];
 Spr gBed;
 Spr gStatic[SPRITE_COUNT];
+Spr gDigits[10];
 std::unordered_map<int, Spr> gMoss;
 uint8_t* gMask = nullptr;
 
@@ -182,6 +183,8 @@ Pix makeBed() {
     return p;
 }
 
+Pix bakeDigit(const char* bits);
+
 void buildStatic() {
     using namespace pal;
     gStatic[DEW].pix = bake(spr::DEW, {Key{'A', dew}, Key{'a', dewSh}, Key{'W', eyeHi}}, dewOl);
@@ -197,10 +200,25 @@ void buildStatic() {
     gStatic[STONE].pix = bake(spr::STONE, {Key{'s', stone}, Key{'S', stoneSh}}, stOl);
     gStatic[HEART].pix = bake(spr::HEART, {Key{'H', heart}, Key{'W', eyeHi}}, hOl);
     gStatic[ZZ].pix = bake(spr::ZZ, {Key{'z', zz}}, zOl);
+    for (int d = 0; d < 10; ++d) gDigits[d].pix = bakeDigit(spr::DIGITS[d]);
+}
+
+Pix bakeDigit(const char* bits) {
+    Pix p;
+    p.w = 5;
+    p.h = 7;
+    p.px.assign(p.w * p.h, kClear);
+    for (int j = 0; j < 5; ++j)
+        for (int i = 0; i < 3; ++i)
+            if (bits[j * 3 + i] == '1') p.px[(j + 1) * p.w + i + 1] = pal::ui;
+    outline(p, [](const Color*, int) { return pal::uiOl; });
+    return p;
 }
 
 void unloadAll() {
     for (Spr& s : gStatic)
+        if (s.tex.id) UnloadTexture(s.tex), s.tex = {};
+    for (Spr& s : gDigits)
         if (s.tex.id) UnloadTexture(s.tex), s.tex = {};
     if (gBed.tex.id) UnloadTexture(gBed.tex), gBed.tex = {};
     for (auto& kv : gMoss) UnloadTexture(kv.second.tex);
@@ -209,6 +227,7 @@ void unloadAll() {
 
 void uploadAll() {
     for (Spr& s : gStatic) s.tex = upload(s.pix);
+    for (Spr& s : gDigits) s.tex = upload(s.pix);
     gBed.tex = upload(gBed.pix);
 }
 
@@ -296,5 +315,18 @@ void draw_fireflies(int tick) {
         int Y = static_cast<int>(std::lround(16 + 7 * std::sin(tick * 0.2 + f * 2)));
         if (X >= x0 && X < W && Y >= 0 && Y < H) DrawPixel(X, Y, pal::fly);
     }
+}
+void draw_number(long long n, int x, int y) {
+    if (n < 0) n = 0;
+    char buf[24];
+    int len = 0;
+    do { buf[len++] = static_cast<char>('0' + n % 10); n /= 10; } while (n && len < 20);
+    for (int i = 0; i < len; ++i) blit(gDigits[buf[len - 1 - i] - '0'], x - 1 + i * 4, y - 1, false);
+}
+
+void draw_dew_counter(long long dew) {
+    int x0 = garden_x0();
+    blit(gStatic[DEW], x0 + 2, 1, false);
+    draw_number(dew, x0 + 10, 3);
 }
 } // namespace art

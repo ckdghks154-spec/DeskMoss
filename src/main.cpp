@@ -1,22 +1,26 @@
-// 루프와 프레임 단계 전환. raylib 만 쓴다 — Win32 는 window_win32.cpp 에서만 (기획안 3장 R3).
+// 루프와 프레임 단계 전환. raylib 만 쓴다 — Win32 는 window_win32.cpp · input_counter.cpp 에서만 (기획안 3장 R3).
 //
 // 개발용 인자: --garden=N (정원 폭 64~320) --night / --day (낮밤 고정) --sleep (잠든 모습) --mosslings=N
+//             --demo (2초마다 이슬 1방울 — 화면 확인용)
+//             --count-test=초 (화면 없이 입력 횟수만 세서 %TEMP%\deskmoss-count.txt 에 기록)
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
-#include <vector>
 
 #include "art.h"
-#include "mossling.h"
+#include "econ.h"
+#include "input_counter.h"
 #include "raylib.h"
 #include "window_win32.h"
+#include "world.h"
 
 namespace {
-constexpr int kScale = 3;      // 기본 배율 (우클릭 메뉴로 바꾸는 건 M4)
-constexpr int kIdleFps = 8;    // 평상시
-constexpr int kHoverFps = 30;  // 마우스가 띠 위에 있을 때
-constexpr double kTick = 1.0 / 8; // 애니메이션·로직은 FPS 와 상관없이 8Hz
+constexpr int kScale = 3;          // 기본 배율 (우클릭 메뉴로 바꾸는 건 M4)
+constexpr int kIdleFps = 8;        // 평상시
+constexpr int kHoverFps = 30;      // 마우스가 띠 위에 있을 때
+constexpr int kAsleepFps = 2;      // [R4] 모두 잠들고 마우스가 없을 때
+constexpr double kTick = 1.0 / 8;  // 애니메이션·로직은 FPS 와 상관없이 8Hz
 constexpr double kSleepAfter = 300; // 5분 무입력이면 잠
 
 uint8_t gMask[art::W * art::H]; // 클릭 판정용 CPU 마스크
@@ -32,6 +36,8 @@ struct Args {
     int force = 0;   // 1 밤, -1 낮
     bool sleep = false;
     int mosslings = 1;
+    int countTest = 0;
+    bool demo = false;
 };
 
 Args ParseArgs(int argc, char** argv) {
@@ -42,25 +48,39 @@ Args ParseArgs(int argc, char** argv) {
         else if (!std::strcmp(argv[i], "--day")) a.force = -1;
         else if (!std::strcmp(argv[i], "--sleep")) a.sleep = true;
         else if (!std::strncmp(argv[i], "--mosslings=", 12)) a.mosslings = std::atoi(argv[i] + 12);
+        else if (!std::strcmp(argv[i], "--demo")) a.demo = true;
+        else if (!std::strncmp(argv[i], "--count-test=", 13)) a.countTest = std::atoi(argv[i] + 13);
     }
     if (a.garden < 64) a.garden = 64;
     if (a.garden > art::W) a.garden = art::W;
     if (a.mosslings < 1) a.mosslings = 1;
-    if (a.mosslings > 12) a.mosslings = 12;
+    if (a.mosslings > econ::kMaxMosslings) a.mosslings = econ::kMaxMosslings;
     return a;
+}
+
+std::tm LocalNow() {
+    std::time_t t = std::time(nullptr);
+    std::tm lt{};
+    localtime_s(&lt, &t);
+    return lt;
 }
 
 bool IsNightNow(const Args& a) {
     if (a.force) return a.force > 0;
-    std::time_t t = std::time(nullptr);
-    std::tm lt{};
-    localtime_s(&lt, &t);
+    std::tm lt = LocalNow();
     return lt.tm_hour >= 19 || lt.tm_hour < 6; // 기획안 5.3
+}
+
+int DayKey() {
+    std::tm lt = LocalNow();
+    return (lt.tm_year + 1900) * 10000 + (lt.tm_mon + 1) * 100 + lt.tm_mday;
 }
 } // namespace
 
 int main(int argc, char** argv) {
     Args args = ParseArgs(argc, argv);
+    if (args.countTest > 0) return dm_input_selftest(args.countTest);
+
     SetTraceLogLevel(LOG_WARNING);
     SetConfigFlags(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_TRANSPARENT | FLAG_WINDOW_TOPMOST |
                    FLAG_WINDOW_UNFOCUSED | FLAG_WINDOW_MOUSE_PASSTHROUGH);
@@ -68,21 +88,19 @@ int main(int argc, char** argv) {
     void* hwnd = GetWindowHandle();
     dm_make_tool_window(hwnd);
     dm_move_window(hwnd, dm_strip_rect(art::W * kScale, art::H * kScale));
+    dm_input_start(hwnd); // 실패해도 게임은 돈다 (기본 흐름 이슬만 생김)
 
     RenderTexture2D canvas = LoadRenderTexture(art::W, art::H);
     SetTextureFilter(canvas.texture, TEXTURE_FILTER_POINT);
     art::init(args.garden, IsNightNow(args));
 
-    Rng rng{static_cast<uint32_t>(std::time(nullptr)) | 1u};
-    std::vector<Mossling> moss(args.mosslings);
-    for (size_t i = 0; i < moss.size(); ++i) {
-        moss[i].variant = static_cast<int>(i % 4);
-        moss[i].x = art::garden_x0() + 4 + static_cast<int>(i) * (args.garden - 26) / static_cast<int>(moss.size());
-        moss[i].timer = rng.range(8, 24);
-    }
+    World world;
+    world_init(world, args.mosslings, static_cast<uint32_t>(std::time(nullptr)));
+    econ::State eco; // 저장·불러오기는 M5
 
     bool passthrough = true, hovering = false;
-    SetTargetFPS(kIdleFps);
+    int fps = kIdleFps;
+    SetTargetFPS(fps);
     double acc = 0;
     int tick = 0;
 
@@ -96,22 +114,37 @@ int main(int argc, char** argv) {
             else ClearWindowState(FLAG_WINDOW_MOUSE_PASSTHROUGH);
             passthrough = wantPass;
         }
-        if (inside != hovering) {
-            hovering = inside;
-            SetTargetFPS(hovering ? kHoverFps : kIdleFps);
-        }
-        // 임시 종료: 모스링이나 이끼를 우클릭 (우클릭 메뉴는 M4)
-        if (!passthrough && IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) break;
+        hovering = inside;
+        int wantFps = hovering ? kHoverFps : (world_all_asleep(world) ? kAsleepFps : kIdleFps);
+        if (wantFps != fps) SetTargetFPS(fps = wantFps);
 
-        // 2) 8Hz 로직
+        if (!passthrough) {
+            // 이슬 직접 클릭: +1 (쿨다운 2초)
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                int i = world_dew_at(world, cx / kScale, cy / kScale);
+                if (i >= 0) {
+                    econ::on_click_dew(eco, GetTime());
+                    world_pop_dew(world, i);
+                }
+            }
+            // 임시 종료: 우클릭 (우클릭 메뉴는 M4)
+            if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) break;
+        }
+
+        // 2) 8Hz 로직: 입력 → 이슬 → 모스링
         acc += GetFrameTime();
         if (acc > 1.0) acc = kTick; // 오래 멈췄다 돌아와도 몰아서 돌리지 않음
         bool sleepy = args.sleep || dm_idle_seconds() > kSleepAfter;
         while (acc >= kTick) {
             acc -= kTick;
             ++tick;
-            int minX = art::garden_x0() + 2, maxX = art::W - art::mossling_size() - 1;
-            for (Mossling& m : moss) mossling_tick(m, minX, maxX, sleepy, rng);
+            double now = GetTime();
+            int n = (int)world.moss.size();
+            int drops = econ::on_inputs(eco, dm_input_take(), now, DayKey(), n);
+            drops += econ::on_time(eco, kTick, now, n);
+            if (args.demo && tick % 16 == 0) { ++drops; ++eco.dew; }
+            world_add_drops(world, drops);
+            world_tick(world, sleepy);
             if (tick % 80 == 0) art::set_night(IsNightNow(args)); // 10초마다 시계 확인
         }
 
@@ -122,17 +155,9 @@ int main(int argc, char** argv) {
         int x0 = art::garden_x0();
         art::draw_on_ground(art::DAISY, x0 + 38);
         if (args.garden >= 120) art::draw_on_ground(art::FLOWER, x0 + 96);
-        for (const Mossling& m : moss) {
-            int lift = 0;
-            art::MossLook look = mossling_look(m, tick, &lift);
-            art::draw_mossling(look, m.x, lift, m.dir < 0);
-            if (m.st == MState::Sleep)
-                for (int k = 0; k < 3; ++k) {
-                    int q = (m.zzPhase + k * 5) % 15;
-                    if (q < 12) art::draw(art::ZZ, m.x + 14 + (q >> 2), art::surface_y(m.x + 10) - 18 - q);
-                }
-        }
+        world_draw(world, tick);
         art::draw_fireflies(tick);
+        art::draw_dew_counter(eco.dew);
         EndTextureMode();
 
         BeginDrawing();
