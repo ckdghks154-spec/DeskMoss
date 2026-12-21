@@ -1,6 +1,22 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T00:06:48+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/m4-shop-ui",
+  "n": 1,
+  "areas": {
+   "코드": 19,
+   "문서": 2,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(shop-ui): 상점 상호작용 — 상점 버튼·패널·툴팁·장식 아이콘·배치"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/525acd6d584a",
+  "summary": "marvelousjerry 님이 feat/m4-shop-ui 에 커밋 1개 — 파일 22개 (코드 19 · 문서 2 · 테스트 1). feat(shop-ui): 상점 상호작용 — 상점 버튼·패널·툴팁·장식 아이콘·배치"
+ },
+ {
   "at": "2026-12-22T00:05:42+09:00",
   "who": "marvelousjerry",
   "branch": "feat/m4-shop-core",
