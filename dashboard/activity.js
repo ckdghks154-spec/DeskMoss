@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-21T23:56:21+09:00",
+  "who": "ckdghks154-spec",
+  "branch": "feat/m4-shop",
+  "n": 1,
+  "areas": {
+   "빌드·자동화": 1,
+   "코드": 19,
+   "문서": 2,
+   "테스트": 1
+  },
+  "titles": [
+   "feat: M4 상점 UI·구매·장식 배치"
+  ],
+  "url": "https://github.com/ckdghks154-spec/DeskMoss/commit/2a0a094d0611",
+  "summary": "ckdghks154-spec 님이 feat/m4-shop 에 커밋 1개 — 파일 23개 (코드 19 · 문서 2 · 빌드·자동화 1 · 테스트 1). feat: M4 상점 UI·구매·장식 배치"
+ },
+ {
   "at": "2026-12-21T23:43:04+09:00",
   "who": "ckdghks154-spec",
   "branch": "feat/m4-menu",
