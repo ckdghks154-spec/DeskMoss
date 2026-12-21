@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T00:38:34+09:00",
+  "who": "ckdghks154-spec",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "코드": 13,
+   "문서": 2
+  },
+  "titles": [
+   "feat(shop-ui): 상점 상호작용 — 상점 버튼·패널·툴팁·장식 아이콘·배치 (#16)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/8cf57feb4ae2...0d924844338a",
+  "summary": "ckdghks154-spec 님이 main 에 커밋 1개 — 파일 15개 (코드 13 · 문서 2). feat(shop-ui): 상점 상호작용 — 상점 버튼·패널·툴팁·장식 아이콘·배치 (#16)"
+ },
+ {
   "at": "2026-12-22T00:36:37+09:00",
   "who": "ckdghks154-spec",
   "branch": "feat/m4-shop-ui",
