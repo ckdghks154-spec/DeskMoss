@@ -1,15 +1,37 @@
 cmake_minimum_required(VERSION 3.24)
-project(DeskMoss LANGUAGES C CXX)
+file(STRINGS "${CMAKE_SOURCE_DIR}/VERSION" DM_VERSION_RAW LIMIT_COUNT 1)
+string(STRIP "${DM_VERSION_RAW}" DM_VERSION)
+string(REGEX MATCH "^[0-9]+\\.[0-9]+\\.[0-9]+" DM_CMAKE_VERSION "${DM_VERSION}")
+if(NOT DM_CMAKE_VERSION)
+  set(DM_CMAKE_VERSION "0.0.0")
+endif()
+project(DeskMoss VERSION ${DM_CMAKE_VERSION} LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# 팀 규칙 훅(.githooks: main 직접 커밋 → 자동 브랜치, main 직접 푸시 금지)을 빌드할 때 자동으로 켠다. CI 에서는 건너뜀
-if(EXISTS "${CMAKE_SOURCE_DIR}/.git" AND NOT DEFINED ENV{CI})
+set(DM_GIT_SHA "unknown")
+set(DM_GIT_BRANCH "unknown")
+if(EXISTS "${CMAKE_SOURCE_DIR}/.git")
   find_package(Git QUIET)
   if(GIT_FOUND)
-    execute_process(COMMAND "${GIT_EXECUTABLE}" config core.hooksPath .githooks
-                    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" OUTPUT_QUIET ERROR_QUIET)
+    execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --short HEAD
+                    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+                    OUTPUT_VARIABLE _sha OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(_sha)
+      set(DM_GIT_SHA "${_sha}")
+    endif()
+    execute_process(COMMAND "${GIT_EXECUTABLE}" symbolic-ref --short -q HEAD
+                    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+                    OUTPUT_VARIABLE _br OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(_br)
+      set(DM_GIT_BRANCH "${_br}")
+    endif()
+    # 팀 규칙 훅(.githooks: 비밀키 차단·커밋 형식·테스트 게이트·main 보호)을 빌드할 때 자동으로 켠다. CI 에서는 건너뜀
+    if(NOT DEFINED ENV{CI})
+      execute_process(COMMAND "${GIT_EXECUTABLE}" config core.hooksPath .githooks
+                      WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" OUTPUT_QUIET ERROR_QUIET)
+    endif()
   endif()
 endif()
 
@@ -44,6 +66,11 @@ add_executable(DeskMoss WIN32
   src/sound.cpp
 )
 target_link_libraries(DeskMoss PRIVATE raylib comctl32 shell32 dwmapi advapi32)
+target_compile_definitions(DeskMoss PRIVATE
+  DM_VERSION="${DM_VERSION}"
+  DM_GIT_SHA="${DM_GIT_SHA}"
+  DM_GIT_BRANCH="${DM_GIT_BRANCH}"
+)
 if(MSVC)
   # 콘솔 창 없이 main() 으로 시작
   target_link_options(DeskMoss PRIVATE /ENTRY:mainCRTStartup)

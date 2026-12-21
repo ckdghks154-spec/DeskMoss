@@ -1,18 +1,62 @@
 #!/bin/sh
-# Desk Moss 규칙: main 으로 직접 푸시 금지 (PR 로만 합친다).
-# 작업 브랜치를 푸시할 때 main 보다 뒤처져 있으면 알려 준다 — 충돌은 일찍 풀수록 작다.
-# 개인 버전(ver/*)은 main 을 자동으로 따라가지 않으므로 뒤처짐 안내를 생략한다.
+# Desk Moss pre-push 게이트:
+#   1) main 직접 푸시 금지 (PR 로만 합친다)
+#   2) 코드 변경 시 로컬 단위 테스트 통과 확인 (실패하면 푸시 차단)
+#   3) 일반 작업 브랜치가 main 보다 뒤처져 있으면 안내 (ver/*, release/* 제외)
+has_code_ref=0
 while read local_ref local_sha remote_ref remote_sha; do
   if [ "$remote_ref" = "refs/heads/main" ]; then
     echo "[desk-moss] main 으로 직접 푸시할 수 없습니다. 브랜치를 푸시하고 PR 을 여세요." >&2
     echo "[desk-moss]   git switch -c feat/하는일 && git push -u origin HEAD" >&2
     exit 1
   fi
+  case "$remote_ref" in
+    refs/heads/*)
+      if [ "$local_sha" != "0000000000000000000000000000000000000000" ]; then
+        has_code_ref=1
+      fi
+      ;;
+  esac
 done
+
+[ "$has_code_ref" -eq 0 ] && exit 0
+
+# 코드(src/, tests/, CMakeLists.txt)가 바뀌었으면 빌드된 단위 테스트 실행
+base_ref="origin/main"
+git rev-parse --verify -q "$base_ref" >/dev/null 2>&1 || base_ref="HEAD~1"
+changed_code=$(git diff --name-only "$base_ref"...HEAD 2>/dev/null | grep -E '^(src/|tests/|CMakeLists\.txt)' || true)
+
+if [ -n "$changed_code" ]; then
+  ran_test=0
+  for exe in build/test_econ.exe build/Release/test_econ.exe build/test_garden.exe build/Release/test_garden.exe; do
+    if [ -x "$exe" ]; then
+      ran_test=1
+      if ! "./$exe" >/dev/null 2>&1; then
+        echo "[desk-moss] 차단: 단위 테스트 실패 ($exe). 테스트를 고친 뒤 푸시해 주세요." >&2
+        "./$exe" >&2 || true
+        exit 1
+      fi
+    fi
+  done
+  if [ "$ran_test" -eq 1 ]; then
+    echo "[desk-moss] 로컬 단위 테스트 통과 확인" >&2
+  else
+    strict=$(git config --bool deskmoss.strictpush 2>/dev/null || echo false)
+    if [ "$strict" = "true" ]; then
+      echo "[desk-moss] 차단: 코드 변경이 있지만 빌드된 테스트가 없습니다. 먼저 build.bat 을 실행하세요." >&2
+      exit 1
+    else
+      echo "[desk-moss] 참고: 로컬 build/ 테스트가 없어 GitHub CI 에서 빌드·테스트를 검증합니다." >&2
+    fi
+  fi
+fi
+
+# 개인 버전(ver/*)과 릴리스 브랜치(release/*)는 main 뒤처짐 안내 생략
 b=$(git symbolic-ref --short -q HEAD)
 case "$b" in
-  ver/*) exit 0 ;;
+  ver/*|release/*|"") exit 0 ;;
 esac
+
 git fetch -q origin main 2>/dev/null || exit 0
 behind=$(git rev-list --count HEAD..origin/main 2>/dev/null || echo 0)
 if [ "$behind" -gt 0 ]; then

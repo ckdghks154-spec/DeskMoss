@@ -1,0 +1,18 @@
+#!/bin/sh
+# 선택형 안전 자동 푸시 (기본값: 꺼짐 — 사람이 확인 후 직접 git push)
+# 켜려면:  git config deskmoss.autopush true
+# 끄려면:  git config deskmoss.autopush false
+# 켜져 있어도 main 에서는 동작하지 않으며, git push 시 pre-push 검사(테스트·보안)를 거친다.
+auto=$(git config --bool deskmoss.autopush 2>/dev/null || echo false)
+[ "$auto" = "true" ] || exit 0
+
+b=$(git symbolic-ref --short -q HEAD)
+case "$b" in
+  ""|main) exit 0 ;;
+esac
+
+echo "[desk-moss] 자동 푸시 켜짐(deskmoss.autopush=true) → origin/$b 으로 검사 후 푸시합니다..." >&2
+if ! git push -u origin "$b"; then
+  echo "[desk-moss] 자동 푸시가 중단됐습니다(검사 실패 또는 네트워크 오류). 로컬 커밋은 유지됩니다." >&2
+fi
+exit 0
