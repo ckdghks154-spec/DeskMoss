@@ -104,14 +104,14 @@ window.DESKMOSS_DATA = {
    "id": "M4",
    "title": "상점과 메뉴",
    "due": "2027-01-07",
-   "status": "todo",
+   "status": "doing",
    "goal": "상점 UI, 구매, 장식 배치, 우클릭 메뉴, 시작 프로그램 등록",
    "done": "모든 품목을 살 수 있고 가격 공식대로 오른다",
    "tasks": [
-    "상점 UI·구매",
+    "상점 UI·구매 — 진행 중 feat/m4-shop (ckdghks154-spec)",
     "장식 배치",
-    "우클릭 메뉴는 TrackPopupMenuEx (96px 창 클리핑 방지)",
-    "시작 프로그램 등록",
+    "✅ 우클릭 메뉴 (PR #8, ckdghks154-spec) — 배율·항상 위·소리·종료",
+    "✅ 시작 프로그램 등록 (HKCU Run)",
     "한글 고유 코드포인트만 LoadFontEx"
    ]
   },
@@ -440,5 +440,5 @@ window.DESKMOSS_DATA = {
    "s": "doing"
   }
  ],
- "updated": "2026-12-22T02:00"
+ "updated": "2026-12-22T00:10"
 };
