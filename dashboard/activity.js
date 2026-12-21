@@ -1,6 +1,26 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T00:36:37+09:00",
+  "who": "ckdghks154-spec",
+  "branch": "feat/m4-shop-ui",
+  "n": 4,
+  "areas": {
+   "기타": 1,
+   "빌드·자동화": 4,
+   "문서": 2,
+   "대시보드": 2
+  },
+  "titles": [
+   "docs: 인수인계 — 상점 구조/상호작용 분리, 팀 규칙 자동화 (#18)",
+   "chore: 팀원 PC 자동 최신화 — build.bat 이 빌드 전에 최신 main 을 받아 반영 (#19)",
+   "chore: 각자 개인 버전(ver/<아이디>) 분리 — 자동 합치기 제외 및 버전별 exe 빌드 (#20)",
+   "Merge remote-tracking branch 'upstream/main' into shop-ui-sync"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/40699740de87...29befab42e7c",
+  "summary": "ckdghks154-spec 님이 feat/m4-shop-ui 에 커밋 4개 — 파일 9개 (빌드·자동화 4 · 문서 2 · 대시보드 2 · 기타 1). docs: 인수인계 — 상점 구조/상호작용 분리, 팀 규칙 자동화 (#18) / chore: 팀원 PC 자동 최신화 — build.bat 이 빌드 전에 최신 main 을 받아 반영 (#19) / chore: 각자 개인 버전(ver/<아이디>) 분리 — 자동 합치기 제외 및 버전별 exe 빌드 (#20) / Merge remote-tracking branch 'upstream/main' into shop-ui-sync"
+ },
+ {
   "at": "2026-12-22T00:32:50+09:00",
   "who": "marvelousjerry",
   "branch": "main",
