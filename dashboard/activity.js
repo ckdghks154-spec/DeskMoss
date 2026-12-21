@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T01:22:18+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-save",
+  "n": 1,
+  "areas": {
+   "대시보드": 1
+  },
+  "titles": [
+   "docs(dashboard): M4 상점 완료 표시, M5 저장 작업 담당 표시 (sik8h)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/6f419b98e028",
+  "summary": "sik8h 님이 feat/m5-save 에 커밋 1개 — 파일 1개 (대시보드 1). docs(dashboard): M4 상점 완료 표시, M5 저장 작업 담당 표시 (sik8h)"
+ },
+ {
   "at": "2026-12-22T01:14:09+09:00",
   "who": "sik8h",
   "branch": "main",
