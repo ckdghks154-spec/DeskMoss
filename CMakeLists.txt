@@ -27,6 +27,8 @@ add_executable(DeskMoss WIN32
   src/mossling.cpp
   src/world.cpp
   src/econ.cpp
+  src/garden.cpp
+  src/shop.cpp
   src/input_counter.cpp
   src/sound.cpp
 )
@@ -44,3 +46,8 @@ if(MSVC)
   target_compile_options(test_econ PRIVATE /W4 /utf-8)
 endif()
 add_test(NAME econ COMMAND test_econ)
+add_executable(test_garden tests/test_garden.cpp src/garden.cpp src/econ.cpp)
+if(MSVC)
+  target_compile_options(test_garden PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME garden COMMAND test_garden)

@@ -27,6 +27,7 @@ constexpr int kMaxDewsOnScreen = 8;  // [R4] 넘치는 방울은 그리지 않�
 constexpr int kDewSinkTicks = 480;   // [R4] 60초 안에 안 주우면 스며든다
 
 void world_init(World& w, int mosslings, uint32_t seed);
+void world_add_mossling(World& w); // 입양: 정원에 1마리 추가 (최대 12마리). 이끼 색은 입양 순서
 void world_add_drops(World& w, int n);
 int world_tick(World& w, bool sleepy); // 반환: 이번 틱에 모스링이 주운 이슬 수
 void world_draw(const World& w, int tick);

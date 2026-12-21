@@ -3,6 +3,7 @@
 #include <cstdlib>
 
 #include "art.h"
+#include "econ.h"
 
 namespace {
 constexpr int kDewW = 6, kDewH = 7;   // 굽고 난 이슬 스프라이트 크기 (외곽선 포함)
@@ -54,6 +55,18 @@ void world_init(World& w, int count, uint32_t seed) {
         m.x = minX() + 2 + (span > 0 ? i * span / count : 0);
         m.timer = w.rng.range(8, 24);
     }
+}
+
+void world_add_mossling(World& w) {
+    if (w.moss.size() >= static_cast<size_t>(econ::kMaxMosslings)) return;
+    Mossling m;
+    m.variant = static_cast<int>(w.moss.size()) % 4;
+    int lo = minX() + 2, hi = art::W - art::mossling_size() - 3;
+    if (hi < lo) hi = lo;
+    m.x = w.rng.range(lo, hi);
+    m.dir = w.rng.range(0, 1) ? 1 : -1;
+    m.timer = w.rng.range(8, 24);
+    w.moss.push_back(m);
 }
 
 void world_add_drops(World& w, int n) {

@@ -18,6 +18,14 @@ constexpr double kClickBonusCooldown = 2;  // 이슬 직접 클릭 +1, 2초 쿨�
 int64_t price_expand(int bought);  // floor(25 × 1.35^n), 최대 16번
 int64_t price_adopt(int bought);   // floor(60 × 1.55^n)
 constexpr int kMaxExpand = 16;
+constexpr int kMaxAdopt = kMaxMosslings - 1; // 처음 1마리 + 입양 11마리 = 12마리
+constexpr int kGardenStartW = 64;            // 처음 이끼 폭
+constexpr int kGardenStep = 16;              // 넓히기 1회 = +16px
+constexpr int kGardenMaxW = kGardenStartW + kMaxExpand * kGardenStep; // 320
+
+// 장식 8종 — 고정 가격 (기획안 5.3): 버섯·조약돌·등불·웅덩이·고사리·의자·풍차·온실
+constexpr int kDecorCount = 8;
+int64_t price_decor(int kind);     // kind 0~7, 범위 밖이면 -1
 
 struct State {
     int64_t dew = 0;          // 보유 이슬

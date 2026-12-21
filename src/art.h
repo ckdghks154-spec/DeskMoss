@@ -37,4 +37,16 @@ void draw_fireflies(int tick);
 void draw_number(long long n, int x, int y); // 3×5 숫자 + 외곽선, 글자 간격 4px
 void draw_dew_counter(long long dew);        // 정원 왼쪽 위: 이슬 아이콘 + 개수
 int mossling_size();                  // 모스링 칸 크기 (20)
+
+// 상점·장식 (M4). 아이콘 순서 = 상점 품목 순서(넓히기·입양·장식 8종) + 버튼·체크·닫기
+enum Icon {
+    ICON_EXPAND, ICON_ADOPT, ICON_MUSH, ICON_PEBBLE, ICON_LANTERN, ICON_PUDDLE,
+    ICON_FERN, ICON_BENCH, ICON_WINDMILL, ICON_GREENHOUSE,
+    ICON_SHOP, ICON_CHECK, ICON_CLOSE, ICON_COUNT
+};
+void draw_icon(Icon ic, int cx, int cy);            // 가운데 정렬, 클릭 마스크 포함
+void draw_decor(int kind, int cellX, int tick);     // 장식 0~7을 칸 가운데 땅 위에. 등불은 밤에 빛난다
+void draw_panel(int x, int y, int w, int h);        // 상점 패널 배경 (클릭 마스크 포함)
+void draw_highlight(int x, int y, int w, int h, bool ok); // 상점 칸 강조: ok=초록, 아니면 빨강
+void draw_placement_cursor(int cellX, int tick, bool ok); // 장식 놓을 칸 표시 (ok=놓을 수 있음)
 } // namespace art

@@ -10,8 +10,10 @@
 
 #include "art.h"
 #include "econ.h"
+#include "garden.h"
 #include "input_counter.h"
 #include "raylib.h"
+#include "shop.h"
 #include "sound.h"
 #include "window_win32.h"
 #include "world.h"
@@ -98,6 +100,11 @@ int main(int argc, char** argv) {
     World world;
     world_init(world, args.mosslings, static_cast<uint32_t>(std::time(nullptr)));
     econ::State eco; // 저장·불러오기는 M5
+    Garden garden;   // 구매·장식 배치도 M5 에서 저장한다
+    garden_init(garden);
+    ShopState shop;
+    shop_init(shop, dm_os_is_korean());
+    const int baseMoss = args.mosslings; // 입양할 때마다 +1
 
     bool passthrough = true, hovering = false;
     bool topmost = true; // 항상 위 (기획안 4장, 메뉴에서 바꾼다)
@@ -110,7 +117,11 @@ int main(int argc, char** argv) {
         // 1) 클릭 통과: 커서 아래가 불투명할 때만 끈다. 상태가 바뀔 때만 호출
         int cx = 0, cy = 0;
         bool inside = dm_cursor_in_window(hwnd, &cx, &cy);
-        bool wantPass = !(inside && OpaqueAt(cx, cy));
+        const int ix = inside ? cx / gScale : -1, iy = inside ? cy / gScale : -1;
+        shop_update_hover(shop, garden, ix, iy);
+        const bool showShopButton = inside && !shop.open && shop.armedDecor < 0; // 띠 위에 마우스를 올리면 보인다
+        bool wantPass = !(inside && (OpaqueAt(cx, cy) || (showShopButton && shop_layout::button_at(ix, iy)) ||
+                                     (shop.armedDecor >= 0 && shop.hoverCell >= 0)));
         if (wantPass != passthrough) {
             if (wantPass) SetWindowState(FLAG_WINDOW_MOUSE_PASSTHROUGH);
             else ClearWindowState(FLAG_WINDOW_MOUSE_PASSTHROUGH);
@@ -121,17 +132,36 @@ int main(int argc, char** argv) {
         if (wantFps != fps) SetTargetFPS(fps = wantFps);
 
         if (!passthrough) {
-            // 이슬 직접 클릭: +1 (쿨다운 2초)
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                int i = world_dew_at(world, cx / gScale, cy / gScale);
-                if (i >= 0) {
-                    econ::on_click_dew(eco, GetTime());
-                    world_pop_dew(world, i);
-                    sound::play_pick();
+                if (shop.armedDecor >= 0) {
+                    // 장식 배치: 가리키는 칸에 놓는다. 놓을 수 없는 칸이면 그대로 대기
+                    if (shop.hoverCell >= 0 && garden_place(garden, shop.armedDecor, shop.hoverCell)) {
+                        shop.armedDecor = -1;
+                        sound::play_pick();
+                    }
+                } else if (shop.open) {
+                    shop_click(shop, eco, garden, ix, iy);
+                    art::set_garden_width(garden.width()); // 넓히기를 샀으면 이끼 바닥을 다시 굽는다
+                    while (static_cast<int>(world.moss.size()) < baseMoss + garden.boughtAdopt &&
+                           static_cast<int>(world.moss.size()) < econ::kMaxMosslings)
+                        world_add_mossling(world); // 입양했으면 1마리 추가
+                } else if (showShopButton && shop_layout::button_at(ix, iy)) {
+                    shop.open = true; // 상점 버튼 → 패널
+                } else {
+                    // 이슬 직접 클릭: +1 (쿨다운 2초)
+                    int i = world_dew_at(world, ix, iy);
+                    if (i >= 0) {
+                        econ::on_click_dew(eco, GetTime());
+                        world_pop_dew(world, i);
+                        sound::play_pick();
+                    }
                 }
             }
-            // 우클릭 메뉴 (M4): 배율 · 항상 위 · 소리 · 시작 프로그램 · 종료
-            if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+            // 우클릭: 상점·배치 중이면 닫기/취소, 아니면 메뉴 (M4): 배율 · 항상 위 · 소리 · 시작 프로그램 · 종료
+            if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && (shop.open || shop.armedDecor >= 0)) {
+                shop.open = false;
+                shop.armedDecor = -1;
+            } else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
                 DmMenuState ms;
                 ms.scale = gScale;
                 ms.topmost = topmost;
@@ -179,10 +209,17 @@ int main(int argc, char** argv) {
         art::begin_scene(gMask);
         int x0 = art::garden_x0();
         art::draw_on_ground(art::DAISY, x0 + 38);
-        if (args.garden >= 120) art::draw_on_ground(art::FLOWER, x0 + 96);
+        if (garden.width() >= 120) art::draw_on_ground(art::FLOWER, x0 + 96);
+        for (int c = 0; c < garden.cells(); ++c) {
+            int d = garden_decor_at(garden, c);
+            if (d >= 0) art::draw_decor(d, x0 + c * kCellW, tick);
+        }
         world_draw(world, tick);
         art::draw_fireflies(tick);
         art::draw_dew_counter(eco.dew);
+        if (shop.open) shop_draw(shop, eco, garden);
+        else if (shop.armedDecor >= 0) shop_draw_placement(shop, garden, tick);
+        else if (showShopButton) shop_draw_button();
         EndTextureMode();
 
         BeginDrawing();
@@ -190,8 +227,10 @@ int main(int argc, char** argv) {
         DrawTexturePro(canvas.texture, Rectangle{0, 0, art::W, -art::H}, // RenderTexture 는 위아래가 뒤집혀 있음
                        Rectangle{0, 0, static_cast<float>(art::W * gScale), static_cast<float>(art::H * gScale)},
                        Vector2{0, 0}, 0, WHITE);
+        if (shop.open) shop_draw_tooltip(shop, gScale, art::W * gScale, art::H * gScale);
         EndDrawing();
     }
+    shop_shutdown();
     art::shutdown();
     sound::shutdown();
     UnloadRenderTexture(canvas);

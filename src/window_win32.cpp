@@ -103,6 +103,11 @@ DmMenuCmd dm_show_context_menu(void* h, const DmMenuState& st) {
     return static_cast<DmMenuCmd>(cmd);
 }
 
+bool dm_os_is_korean() {
+    const LANGID lang = GetUserDefaultUILanguage();
+    return PRIMARYLANGID(lang) == LANG_KOREAN;
+}
+
 bool dm_is_run_at_startup() {
     HKEY key = nullptr;
     if (RegOpenKeyExW(HKEY_CURRENT_USER, kRunKey, 0, KEY_QUERY_VALUE, &key) != ERROR_SUCCESS) return false;
