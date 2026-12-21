@@ -1,6 +1,30 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-21T23:55:15+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/m4-menu",
+  "n": 6,
+  "areas": {
+   "코드": 11,
+   "문서": 3,
+   "대시보드": 3,
+   "아트": 4,
+   "기타": 1,
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "feat: 대시보드 작업 내역을 작업자별로 — 작업자 탭·카드(푸시·커밋·브랜치·영역)·PR 검토 링크 (#7)",
+   "docs: CLAUDE.md에 역할 분담 항목 추가",
+   "Revert \"docs: CLAUDE.md에 역할 분담 항목 추가\"",
+   "art: $3.99 품질 기준 12/12 + 오프스크린 스냅샷 (#9)",
+   "docs: 가격 A안 확정(정가 $3.99 + 출시 할인 25%), 그래픽 추가 개선 제안 11개, 대시보드 갱신 (#10)",
+   "merge: main 반영(오프스크린 스냅샷·아트 개선)해 PR #8 충돌 해결 + 메뉴 포커스 처리 NOTES 기록"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/a75cb7c6a790...a0cb5c4f1122",
+  "summary": "marvelousjerry 님이 feat/m4-menu 에 커밋 6개 — 파일 23개 (코드 11 · 아트 4 · 문서 3 · 대시보드 3 · 기타 1 · 빌드·자동화 1). feat: 대시보드 작업 내역을 작업자별로 — 작업자 탭·카드(푸시·커밋·브랜치·영역)·PR 검토 링크 (#7) / docs: CLAUDE.md에 역할 분담 항목 추가 / Revert \"docs: CLAUDE.md에 역할 분담 항목 추가\" / art: $3.99 품질 기준 12/12 + 오프스크린 스냅샷 (#9) / docs: 가격 A안 확정(정가 $3.99 + 출시 할인 25%), 그래픽 추가 개선 제안 11개, 대시보드 갱신 (#10) 외 1개"
+ },
+ {
   "at": "2026-12-21T23:49:52+09:00",
   "who": "marvelousjerry",
   "branch": "main",
