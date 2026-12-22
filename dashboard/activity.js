@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:26:26+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/mossling-gacha",
+  "n": 1,
+  "areas": {
+   "문서": 1
+  },
+  "titles": [
+   "docs: 인수인계 — 모스링 뽑기"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/7b56281b0779...afb2f489ff70",
+  "summary": "marvelousjerry 님이 feat/mossling-gacha 에 커밋 1개 — 파일 1개 (문서 1). docs: 인수인계 — 모스링 뽑기"
+ },
+ {
   "at": "2026-12-22T13:24:39+09:00",
   "who": "marvelousjerry",
   "branch": "feat/mossling-gacha",
