@@ -1,6 +1,25 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:31:22+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-save",
+  "n": 3,
+  "areas": {
+   "코드": 11,
+   "문서": 1,
+   "대시보드": 2,
+   "테스트": 2
+  },
+  "titles": [
+   "feat(window): 띠 가로 위치 드래그 손잡이 — 정원 왼쪽 끝 4px (M4) (#31)",
+   "feat(shop-ui): 다 산 품목·보유 장식은 가격 대신 MAX 표시 (#36)",
+   "Merge branch 'main' into feat/m5-save"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/3f603dec73fb...34c9a6f4c53f",
+  "summary": "sik8h 님이 feat/m5-save 에 커밋 3개 — 파일 16개 (코드 11 · 대시보드 2 · 테스트 2 · 문서 1). feat(window): 띠 가로 위치 드래그 손잡이 — 정원 왼쪽 끝 4px (M4) (#31) / feat(shop-ui): 다 산 품목·보유 장식은 가격 대신 MAX 표시 (#36) / Merge branch 'main' into feat/m5-save"
+ },
+ {
   "at": "2026-12-22T13:29:39+09:00",
   "who": "sik8h",
   "branch": "feat/art-decor-motion",
