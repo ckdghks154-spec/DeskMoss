@@ -1,6 +1,22 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T09:03:18+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "기타": 2,
+   "빌드·자동화": 2,
+   "문서": 2
+  },
+  "titles": [
+   "chore: 협업 규칙·CI 비용·토큰 절감 구조 개선 (#25)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/295b17fc119d...9a6fd20ac52c",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 6개 (기타 2 · 빌드·자동화 2 · 문서 2). chore: 협업 규칙·CI 비용·토큰 절감 구조 개선 (#25)"
+ },
+ {
   "at": "2026-12-22T09:01:34+09:00",
   "who": "marvelousjerry",
   "branch": "chore/collab-and-token-efficiency",
