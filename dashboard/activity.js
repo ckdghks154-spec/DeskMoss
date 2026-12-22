@@ -1,6 +1,22 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T09:47:58+09:00",
+  "who": "sik8h",
+  "branch": "feat/m6-fullscreen",
+  "n": 1,
+  "areas": {
+   "코드": 4,
+   "문서": 2,
+   "대시보드": 1
+  },
+  "titles": [
+   "feat(window): 전체화면 앱·화면 잠금 때 띠를 숨기고 쉬기"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/24e79b68a68c",
+  "summary": "sik8h 님이 feat/m6-fullscreen 에 커밋 1개 — 파일 7개 (코드 4 · 문서 2 · 대시보드 1). feat(window): 전체화면 앱·화면 잠금 때 띠를 숨기고 쉬기"
+ },
+ {
   "at": "2026-12-22T09:41:32+09:00",
   "who": "sik8h",
   "branch": "feat/m5-petting",
