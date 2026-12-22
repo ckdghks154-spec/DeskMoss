@@ -1,6 +1,30 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T18:48:57+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-flower-density",
+  "n": 7,
+  "areas": {
+   "빌드·자동화": 2,
+   "대시보드": 1,
+   "아트": 5,
+   "문서": 1,
+   "코드": 4
+  },
+  "titles": [
+   "feat(snapshot): 상점 스크린샷 원커맨드 + CI 에서 실제 렌더 확인 (#61)",
+   "chore(save): merge main (#61 store screenshots), snapshot args move to args.h",
+   "chore: merge parent feat/m5-save (main #61)",
+   "chore: merge parent feat/m5-achievements (main #61)",
+   "chore: merge parent feat/m5-petting (main #61)",
+   "chore: merge parent feat/m5-mossling-gaze (main #61)",
+   "chore: merge parent feat/m5-garden-grow (main #61)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/e0d27365ba64...abf819a8fdfb",
+  "summary": "sik8h 님이 feat/art-flower-density 에 커밋 7개 — 파일 13개 (아트 5 · 코드 4 · 빌드·자동화 2 · 대시보드 1 · 문서 1). feat(snapshot): 상점 스크린샷 원커맨드 + CI 에서 실제 렌더 확인 (#61) / chore(save): merge main (#61 store screenshots), snapshot args move to args.h / chore: merge parent feat/m5-save (main #61) / chore: merge parent feat/m5-achievements (main #61) / chore: merge parent feat/m5-petting (main #61) 외 2개"
+ },
+ {
   "at": "2026-12-22T18:47:01+09:00",
   "who": "sik8h",
   "branch": "feat/m5-achievements",
