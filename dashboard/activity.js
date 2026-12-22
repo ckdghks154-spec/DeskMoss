@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T16:13:09+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/commons-preview",
+  "n": 1,
+  "areas": {
+   "아트": 1,
+   "문서": 1,
+   "코드": 2,
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "art(mossling): 일반 13~20 머리 장식 다듬기 + 일반 20종 미리보기 도구"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/c05c205cf88b",
+  "summary": "marvelousjerry 님이 feat/commons-preview 에 커밋 1개 — 파일 5개 (코드 2 · 아트 1 · 문서 1 · 빌드·자동화 1). art(mossling): 일반 13~20 머리 장식 다듬기 + 일반 20종 미리보기 도구"
+ },
+ {
   "at": "2026-12-22T16:05:53+09:00",
   "who": "marvelousjerry",
   "branch": "main",
