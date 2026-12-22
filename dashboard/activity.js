@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T14:42:28+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "fix(ci): sync-prs 반영 직후 head 커밋이 바뀔 때까지 잠깐 확인 — '이미 최신' 오표시 방지 (#50)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/7058796e9d2a...94aac12ef720",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 1개 (빌드·자동화 1). fix(ci): sync-prs 반영 직후 head 커밋이 바뀔 때까지 잠깐 확인 — '이미 최신' 오표시 방지 (#50)"
+ },
+ {
   "at": "2026-12-22T14:41:05+09:00",
   "who": "marvelousjerry",
   "branch": "fix/sync-prs-head-wait",
