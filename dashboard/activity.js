@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:19:40+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/decor-kit",
+  "n": 1,
+  "areas": {
+   "코드": 3
+  },
+  "titles": [
+   "fix(kit): 액세서리를 머리 밖(목·몸통)으로 — 종류별 머리 장식과 겹침 방지"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/4ca490f23a06...708b41780649",
+  "summary": "marvelousjerry 님이 feat/decor-kit 에 커밋 1개 — 파일 3개 (코드 3). fix(kit): 액세서리를 머리 밖(목·몸통)으로 — 종류별 머리 장식과 겹침 방지"
+ },
+ {
   "at": "2026-12-22T13:17:17+09:00",
   "who": "marvelousjerry",
   "branch": "docs/mossling-gacha-plan",
