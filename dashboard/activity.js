@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T20:26:00+09:00",
+  "who": "sik8h",
+  "branch": "fix/idle-cpu",
+  "n": 1,
+  "areas": {
+   "코드": 1,
+   "문서": 1
+  },
+  "titles": [
+   "fix(perf): 프레임 사이 대기에서 CPU 를 헛돌리지 않게"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/68b974422c5a",
+  "summary": "sik8h 님이 fix/idle-cpu 에 커밋 1개 — 파일 2개 (코드 1 · 문서 1). fix(perf): 프레임 사이 대기에서 CPU 를 헛돌리지 않게"
+ },
+ {
   "at": "2026-12-22T20:22:12+09:00",
   "who": "sik8h",
   "branch": "docs/duet-save-fuzz",
