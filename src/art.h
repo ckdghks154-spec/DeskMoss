@@ -55,6 +55,9 @@ void accessories_unload();
 bool species_has_head(int species);
 void draw_species_head(int species, int mossX, int lift, int sq, bool flip, int tick);
 void species_unload();
+// 희귀·전설·히든: 몸 전체가 다른 생물 (creature_sprites.h). 걷기 프레임·감은 눈·좌우 반전
+bool creature_has(int species);
+void draw_creature(int species, int mossX, int lift, bool walkFrame, bool eyesClosed, bool flip);
 void draw_growth(int stage, int mossX, bool flip); // 함께 자라기 1 새잎 · 2 꽃, 발밑 뒤쪽 (growth.h)
 // 뽑기 연출 (world.h Reveal): age 0~5 씨앗 낙하, 6~11 등급 색으로 터짐. tier = gacha::Tier
 void draw_reveal(int mossX, int age, int tier, int tick);

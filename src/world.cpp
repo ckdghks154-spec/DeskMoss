@@ -153,9 +153,14 @@ void world_draw(const World& w, int tick, const Kit* kit, long long totalDew, co
         if (world_revealing(w, static_cast<int>(i))) continue; // 씨앗 연출이 끝나야 보인다
         int lift = 0;
         art::MossLook look = mossling_look(m, tick, &lift);
-        look.sprout = !art::species_has_head(m.species);
-        art::draw_mossling(look, m.x, lift, m.dir < 0);
-        art::draw_species_head(m.species, m.x, lift, look.sq, m.dir < 0, tick);
+        if (art::creature_has(m.species)) { // 희귀 이상: 다른 생물
+            const bool closed = look.eyes == art::EYES_SLEEP || look.eyes == art::EYES_BLINK;
+            art::draw_creature(m.species, m.x, lift, look.foot != 0, closed, m.dir < 0);
+        } else {
+            look.sprout = !art::species_has_head(m.species);
+            art::draw_mossling(look, m.x, lift, m.dir < 0);
+            art::draw_species_head(m.species, m.x, lift, look.sq, m.dir < 0, tick);
+        }
         art::draw_growth(growth_stage(m.togetherSec), m.x, m.dir < 0);
         if (kit) art::draw_accessory(kit_acc_for(*kit, static_cast<int>(i), totalDew), m.x, lift, m.dir < 0);
         if (stars) art::draw_star_aura(stars[m.species], m.x, lift, tick + static_cast<int>(i) * 7);

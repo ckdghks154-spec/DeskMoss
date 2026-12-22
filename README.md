@@ -30,7 +30,7 @@ main 에 푸시될 때마다 GitHub 이 자동으로 빌드한다. **Releases �
 - 입력은 **횟수만** 센다 (어떤 키인지 저장·전송하지 않음). 관리자 권한으로 실행한 창이 앞에 있을 때의 입력은 Windows 보안 규칙(UIPI) 때문에 세지 못한다 — 그동안은 기본 흐름 이슬만 생긴다.
 - 끄기·설정: 이끼나 모스링을 **우클릭** → 메뉴에서 종료 · 배율(2·3·4배) · 항상 위 · 소리 · Windows 시작 시 실행 (M4)
 - 게임 중에는 꺼 두기 — 전체화면 감지(M6) 전이라 게임 화면 위에 겹친다
-- 개발용 인자: `DeskMoss.exe --garden=320 --mosslings=4 --day` (넓은 정원·4마리·낮 고정), `--night`, `--sleep`, `--demo`(2초마다 이슬), `--grow=20`(함께 자라기 꽃 단계로 시작), `--gacha-demo`(4초마다 뽑기 연출), `--count-test=20`(화면 없이 입력 횟수만 세서 %TEMP%\deskmoss-count.txt)
+- 개발용 인자: `DeskMoss.exe --garden=320 --mosslings=4 --day` (넓은 정원·4마리·낮 고정), `--night`, `--sleep`, `--demo`(2초마다 이슬), `--grow=20`(함께 자라기 꽃 단계로 시작), `--gacha-demo`(4초마다 뽑기 연출), `--species=20,30,35`(그 종류로 시작 — 희귀 이상 그림 확인), `--count-test=20`(화면 없이 입력 횟수만 세서 %TEMP%\deskmoss-count.txt)
 
 ## 코드를 고치는 사람만
 

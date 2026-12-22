@@ -3,6 +3,7 @@
 // 개발용 인자: --garden=N (정원 폭 64~320) --night / --day (낮밤 고정) --sleep (잠든 모습) --mosslings=N
 //             --demo (2초마다 이슬 1방울 — 화면 확인용) --grow=시간 (함께 자라기 시작 시간, 5·20 이면 새잎·꽃)
 //             --gacha-demo (4초마다 씨앗 주머니 1번 — 뽑기 연출 확인용, 이슬 안 씀)
+//             --species=20,30,35 (그 종류를 --mosslings 위에 더해 등장 연출과 함께 — 희귀 이상 그림 확인용, 최대 12마리)
 //             --snapshot=파일.png [--seed=N --ticks=N] (숨김 창으로 장면을 PNG 로 — 화면에 안 뜸)
 //             --hidden (실제 루프를 숨김 창으로 — CPU 측정용, 화면에 안 뜸)
 //             --count-test=초 (화면 없이 입력 횟수만 세서 %TEMP%\deskmoss-count.txt 에 기록)
@@ -56,6 +57,7 @@ struct Args {
     bool hidden = false;
     double growHours = 0;
     bool gachaDemo = false;
+    const char* species = nullptr;
 };
 
 Args ParseArgs(int argc, char** argv) {
@@ -70,6 +72,7 @@ Args ParseArgs(int argc, char** argv) {
         else if (!std::strcmp(argv[i], "--hidden")) a.hidden = true;
         else if (!std::strncmp(argv[i], "--grow=", 7)) a.growHours = std::atof(argv[i] + 7);
         else if (!std::strcmp(argv[i], "--gacha-demo")) a.gachaDemo = true;
+        else if (!std::strncmp(argv[i], "--species=", 10)) a.species = argv[i] + 10;
         else if (!std::strncmp(argv[i], "--snapshot=", 11)) a.snapshot = argv[i] + 11;
         else if (!std::strncmp(argv[i], "--seed=", 7)) a.seed = static_cast<uint32_t>(std::atoi(argv[i] + 7));
         else if (!std::strncmp(argv[i], "--ticks=", 8)) a.ticks = std::atoi(argv[i] + 8);
@@ -139,6 +142,12 @@ int main(int argc, char** argv) {
     World world;
     world_init(world, args.mosslings, static_cast<uint32_t>(std::time(nullptr)));
     for (Mossling& m : world.moss) m.togetherSec = args.growHours * 3600; // 개발용 --grow
+    for (const char* p = args.species; p && *p;) { // 개발용 --species=20,30,35
+        const int sp = std::atoi(p);
+        if (sp >= 0 && sp < gacha::kSpecies) world_receive(world, sp, true, true, 1);
+        p = std::strchr(p, ',');
+        if (p) ++p;
+    }
     econ::State eco; // 저장·불러오기는 M5
     Garden garden;   // 구매·장식 배치도 M5 에서 저장한다
     garden_init(garden);
@@ -160,7 +169,7 @@ int main(int argc, char** argv) {
     };
     ShopState shop;
     shop_init(shop, dm_os_is_korean());
-    const int baseMoss = args.mosslings; // 입양할 때마다 +1
+    const int baseMoss = static_cast<int>(world.moss.size()); // 입양할 때마다 +1 (--species 로 더한 것 포함)
 
     bool passthrough = true, hovering = false, resizeCursor = false;
     bool topmost = true; // 항상 위 (기획안 4장, 메뉴에서 바꾼다)

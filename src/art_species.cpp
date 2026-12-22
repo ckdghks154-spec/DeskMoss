@@ -5,6 +5,7 @@
 
 #include "art.h"
 #include "art_internal.h"
+#include "creature_sprites.h"
 #include "gacha.h"
 #include "palette.h"
 
@@ -107,10 +108,7 @@ void draw_species_head(int species, int mossX, int lift, int sq, bool flip, int 
         blit(s, cx - s.pix.w / 2, bodyTop - s.pix.h + 2, flip);
         return;
     }
-    if ((tick / 6) % 3 == 2) return; // 표식은 깜빡인다
-    const int t = gacha::tier_of(species);
-    const Spr& m = gMark[t == gacha::Rare ? 0 : (t == gacha::Legend ? 1 : 2)];
-    blit(m, cx - m.pix.w / 2, bodyTop - m.pix.h - 3, false);
+    (void)tick; // 희귀 이상은 몸 전체가 다른 그림(draw_creature)이라 머리 표식이 없다
 }
 
 void draw_growth(int stage, int mossX, bool flip) {
@@ -187,11 +185,59 @@ void draw_star_aura(int stars, int mossX, int lift, int tick) {
     }
 }
 
+namespace {
+// 희귀·전설·히든 몸 (tools/creatures/creatures.py → creature_sprites.h): 종류마다 [서기·걷기] × [뜬 눈·감은 눈]
+Spr gCreature[creature::kCount][4];
+bool gCrBaked = false, gCrUploaded = false, gCrNight = false;
+
+Pix bake_creature(const creature::Def& d, bool walk, bool lid) {
+    Key keys[24];
+    int n = 0;
+    for (int i = 0; i < d.nkeys && n < 23; ++i) keys[n++] = Key{d.keys[i].ch, pal::rgb(d.keys[i].rgb)};
+    keys[n++] = Key{'e', pal::rgb(lid ? creature::kLid : creature::kEye)};
+    return bake(walk ? d.b : d.a, d.rows, keys, n, pal::bOl);
+}
+
+void ensure_creatures() {
+    if (!gCrBaked) {
+        for (int i = 0; i < creature::kCount; ++i)
+            for (int f = 0; f < 4; ++f) gCreature[i][f].pix = bake_creature(creature::kDefs[i], f & 1, f >= 2);
+        gCrBaked = true;
+    }
+    if (gCrUploaded && gCrNight == night()) return;
+    for (auto& set : gCreature)
+        for (Spr& s : set) {
+            if (gCrUploaded) unload(s);
+            s.tex = upload(s.pix, true); // 모스링처럼 밤에도 색을 살린다
+        }
+    gCrUploaded = true;
+    gCrNight = night();
+}
+} // namespace
+
+bool creature_has(int species) {
+    return species >= creature::kFirst && species < creature::kFirst + creature::kCount;
+}
+
+void draw_creature(int species, int mossX, int lift, bool walkFrame, bool eyesClosed, bool flip) {
+    if (!creature_has(species)) return;
+    ensure_creatures();
+    const Spr& s = gCreature[species - creature::kFirst][(walkFrame ? 1 : 0) + (eyesClosed ? 2 : 0)];
+    const int cx = mossX + 10, sy = surface_y(cx);
+    const Color sh = night() ? pal::night(pal::mDk) : pal::mDk; // 접지 그림자 (Q5)
+    DrawRectangle(cx - 5, sy, 10, 1, sh);
+    blit(s, cx - s.pix.w / 2, sy - s.pix.h + 2 - lift, flip);
+}
+
 void species_unload() {
     if (!gUploaded) return;
     for (Spr& s : gHead) unload(s);
     for (Spr& s : gMark) unload(s);
     for (Spr& s : gGrow) unload(s);
+    if (gCrUploaded)
+        for (auto& set : gCreature)
+            for (Spr& s : set) unload(s);
+    gCrUploaded = false;
     gUploaded = false;
 }
 } // namespace art
