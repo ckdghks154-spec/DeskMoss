@@ -62,6 +62,8 @@ add_executable(DeskMoss WIN32
   src/garden.cpp
   src/decor_fx.cpp
   src/art_kit.cpp
+  src/art_species.cpp
+  src/gacha.cpp
   src/shop.cpp
   src/input_counter.cpp
   src/scene.cpp
@@ -106,3 +108,8 @@ if(MSVC)
   target_compile_options(test_kit PRIVATE /W4 /utf-8)
 endif()
 add_test(NAME kit COMMAND test_kit)
+add_executable(test_gacha tests/test_gacha.cpp src/gacha.cpp)
+if(MSVC)
+  target_compile_options(test_gacha PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME gacha COMMAND test_gacha)

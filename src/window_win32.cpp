@@ -7,6 +7,7 @@
 
 #include <cwchar>
 
+#include "gacha.h"
 #include "kit.h"
 #include "window_win32.h"
 
@@ -49,6 +50,36 @@ HMENU BuildKitMenu(const DmMenuState& st) {
     AppendMenuW(kit, MF_POPUP, reinterpret_cast<UINT_PTR>(theme), L"색 테마");
     AppendMenuW(kit, MF_POPUP, reinterpret_cast<UINT_PTR>(acc), L"모스링 꾸미기");
     return kit; // 상위 메뉴를 DestroyMenu 하면 하위도 함께 지워진다
+}
+// 도감: 등급별 하위 메뉴, 보유는 '이름 ★★', 없는 것은 회색, 히든은 발견 전 '??? — 힌트'. 고르는 동작은 없다
+HMENU BuildDexMenu(const unsigned char* stars) {
+    static const wchar_t* const kTier[4] = {L"일반", L"희귀", L"전설", L"히든"};
+    static const int kFirst[5] = {0, gacha::kFirstRare, gacha::kFirstLegend, gacha::kFirstHidden, gacha::kSpecies};
+    HMENU dex = CreatePopupMenu();
+    AppendMenuW(dex, MF_STRING | MF_GRAYED, 0, L"확률: 일반 80% · 희귀 16% · 전설 4%");
+    AppendMenuW(dex, MF_STRING | MF_GRAYED, 0, L"일반이 4번 연속이면 다음은 희귀 이상 · 히든은 조건으로");
+    AppendMenuW(dex, MF_SEPARATOR, 0, nullptr);
+    for (int t = 0; t < 4; ++t) {
+        HMENU sub = CreatePopupMenu();
+        int owned = 0;
+        for (int sp = kFirst[t]; sp < kFirst[t + 1]; ++sp) {
+            wchar_t name[48] = {}, label[96];
+            MultiByteToWideChar(CP_UTF8, 0, gacha::name(sp, true), -1, name, 48);
+            const int st = stars[sp];
+            owned += st > 0;
+            if (st > 0) std::swprintf(label, 96, L"%ls  %ls", name, st >= 3 ? L"★★★" : (st == 2 ? L"★★" : L"★"));
+            else if (t == 3) {
+                wchar_t hint[64] = {};
+                MultiByteToWideChar(CP_UTF8, 0, gacha::hidden_hint(sp - gacha::kFirstHidden, true), -1, hint, 64);
+                std::swprintf(label, 96, L"??? — %ls", hint);
+            } else std::swprintf(label, 96, L"%ls", name);
+            AppendMenuW(sub, MF_STRING | (st > 0 ? 0 : MF_GRAYED), 0, label);
+        }
+        wchar_t title[32];
+        std::swprintf(title, 32, L"%ls (%d/%d)", kTier[t], owned, kFirst[t + 1] - kFirst[t]);
+        AppendMenuW(dex, MF_POPUP, reinterpret_cast<UINT_PTR>(sub), title);
+    }
+    return dex;
 }
 } // namespace
 
@@ -135,6 +166,7 @@ DmMenuCmd dm_show_context_menu(void* h, const DmMenuState& st) {
 
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(BuildKitMenu(st)), L"꾸미기");
+    if (st.stars) AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(BuildDexMenu(st.stars)), L"도감");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, DM_MENU_TOPMOST, L"항상 위");
     CheckMenuItem(menu, DM_MENU_TOPMOST, MF_BYCOMMAND | (st.topmost ? MF_CHECKED : MF_UNCHECKED));

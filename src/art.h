@@ -16,6 +16,7 @@ struct MossLook {
     int foot = 0;  // 0 두 발, 1 왼발 듦, 2 오른발 듦
     int sway = 0;  // 새싹 흔들림 0/1
     int look = 1;  // 눈동자 -1/0/1
+    bool sprout = true; // 머리 새싹 (종류별 머리 장식이 있으면 끈다)
 };
 
 enum Sprite {
@@ -48,6 +49,11 @@ int mossling_size();                  // 모스링 칸 크기 (20)
 // 꾸미기 키트 액세서리 0~5 (kit.h) — 모스링 머리 위. art_kit.cpp
 void draw_accessory(int acc, int mossX, int lift, bool flip);
 void accessories_unload();
+
+// 모스링 종류 (gacha.h) — 일반은 머리 장식, 희귀 이상은 임시 표식. art_species.cpp
+bool species_has_head(int species);
+void draw_species_head(int species, int mossX, int lift, int sq, bool flip, int tick);
+void species_unload();
 
 // 상점·장식 (M4). 아이콘 순서 = 상점 품목 순서(넓히기·입양·장식 8종) + 버튼·체크·닫기
 enum Icon {

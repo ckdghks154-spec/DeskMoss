@@ -44,6 +44,7 @@ struct DmMenuState {
     int theme = 0;           // 꾸미기 키트 (kit.h)
     int accessory = -1;      // kAccNone · 0~5 · kAccMixed
     long long totalDew = 0;  // 해금 판정
+    const unsigned char* stars = nullptr; // 도감: 종류별 별 (gacha::kSpecies 개), 없으면 도감 생략
 };
 
 // 커서 자리에 메뉴를 띄우고 고른 명령을 돌려준다. 취소하면 DM_MENU_NONE

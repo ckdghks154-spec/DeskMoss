@@ -66,9 +66,11 @@ Pix makeMossling(const MossLook& o) {
     int top = 0;
     while (top < S && !p.px[top * S + 9].a) ++top;
     int s = o.sway;
-    P(9, top - 1, v[2], 1); P(9, top - 2, v[2], 1); P(9, top - 3, v[3], 1);
-    P(8, top - 2, v[1], 1); P(8, top - 3, v[1], 1); P(7, top - 3 - s, v[0], 1);
-    P(10, top - 3 + s, v[1], 1); P(10, top - 4 + s, v[1], 1); P(11, top - 4 + s, v[0], 1);
+    if (o.sprout) {
+        P(9, top - 1, v[2], 1); P(9, top - 2, v[2], 1); P(9, top - 3, v[3], 1);
+        P(8, top - 2, v[1], 1); P(8, top - 3, v[1], 1); P(7, top - 3 - s, v[0], 1);
+        P(10, top - 3 + s, v[1], 1); P(10, top - 4 + s, v[1], 1); P(11, top - 4 + s, v[0], 1);
+    }
 
     int ey = 0;
     while (ey < S && cat[ey * S + 9] != 2) ++ey;
@@ -99,7 +101,7 @@ Pix makeMossling(const MossLook& o) {
 }
 
 int mossKey(const MossLook& o) {
-    return (o.v & 3) | ((o.sq + 1) << 2) | (o.eyes << 4) | (o.foot << 6) | (o.sway << 8) | ((o.look + 1) << 9);
+    return (o.v & 3) | ((o.sq + 1) << 2) | (o.eyes << 4) | (o.foot << 6) | (o.sway << 8) | ((o.look + 1) << 9) | (o.sprout ? 0 : 1 << 11);
 }
 
 Pix bakeDigit(const char* bits) {

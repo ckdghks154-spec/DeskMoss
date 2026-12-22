@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "art.h"
+#include "gacha.h"
 #include "raylib.h"
 #include "sound.h"
 #include "strings.h"
@@ -32,6 +33,9 @@ ItemInfo item_info(int i, const econ::State& eco, const Garden& g) {
         inf.price = static_cast<long long>(garden_price_expand(g));
         inf.badge = g.boughtExpand >= econ::kMaxExpand;
         inf.available = !inf.badge && eco.dew >= inf.price;
+    } else if (i == 1 && g.boughtAdopt >= econ::kMaxAdopt) { // 씨앗 주머니
+        inf.price = gacha::kSeedBagPrice;
+        inf.available = eco.dew >= inf.price;
     } else if (i == 1) {
         inf.price = static_cast<long long>(garden_price_adopt(g));
         inf.badge = g.boughtAdopt >= econ::kMaxAdopt;
@@ -51,8 +55,12 @@ void ensure_font() {
     gFontTried = true;
     // 품목 이름에 쓰이는 글자 코드포인트만 모아 온다 (한글 전체를 불러오면 메모리를 많이 쓴다)
     std::vector<int> cps;
-    for (int i = 0; i < str::kItemCount * 2 + 1; ++i) { // 이름 · 설명 · 구분자
-        const char* text = i < str::kItemCount ? str::item(i, gKo) : (i < str::kItemCount * 2 ? str::desc(i - str::kItemCount, gKo) : " · ");
+    std::vector<const char*> texts = {" · ", str::seed_name(gKo), str::seed_desc(gKo)};
+    for (int i = 0; i < str::kItemCount; ++i) {
+        texts.push_back(str::item(i, gKo));
+        texts.push_back(str::desc(i, gKo));
+    }
+    for (const char* text : texts) { // 툴팁에 쓰는 글자만
         const unsigned char* p = reinterpret_cast<const unsigned char*>(text);
         while (*p) {
             int cp, n;
@@ -120,8 +128,10 @@ void shop_draw_tooltip(const ShopState& s, int scale, int winW, int winH) {
     if (!s.open || s.hoverItem < 0) return;
     ensure_font();
     if (gFont.texture.id == 0) return; // 글꼴이 없으면 툴팁만 생략 (아이콘·가격은 그대로)
-    char name[160];
-    std::snprintf(name, sizeof name, "%s · %s", str::item(s.hoverItem, gKo), str::desc(s.hoverItem, gKo));
+    char name[256];
+    const bool seed = s.hoverItem == 1 && s.seedMode;
+    std::snprintf(name, sizeof name, "%s · %s", seed ? str::seed_name(gKo) : str::item(s.hoverItem, gKo),
+                  seed ? str::seed_desc(gKo) : str::desc(s.hoverItem, gKo));
     const float fs = static_cast<float>(9 * scale);
     const Vector2 tw = MeasureTextEx(gFont, name, fs, 1.0f);
     const float x = (static_cast<float>(winW) - tw.x) * 0.5f;
@@ -137,6 +147,7 @@ void shop_draw_tooltip(const ShopState& s, int scale, int winW, int winH) {
 void shop_update_hover(ShopState& s, const Garden& g, int x, int y) {
     s.hoverItem = -1;
     s.hoverCell = -1;
+    s.seedMode = g.boughtAdopt >= econ::kMaxAdopt;
     if (x < 0 || y < 0) return;
     if (s.open) {
         s.hoverItem = shop_layout::item_at(x, y);
@@ -162,6 +173,12 @@ bool shop_click(ShopState& s, econ::State& eco, Garden& g, int x, int y) {
     if (item < 0) return true; // 패널 안 빈 곳 클릭은 소비
     if (item == 0) {
         if (garden_buy_expand(eco, g) == Buy::Ok) sound::play_pick();
+    } else if (item == 1 && g.boughtAdopt >= econ::kMaxAdopt) {
+        if (eco.dew >= gacha::kSeedBagPrice) { // 씨앗 주머니 — 뽑기는 main 이 (gacha · world)
+            eco.dew -= gacha::kSeedBagPrice;
+            ++s.seedBags;
+            sound::play_pick();
+        }
     } else if (item == 1) {
         if (garden_buy_adopt(eco, g) == Buy::Ok) sound::play_pick();
     } else {

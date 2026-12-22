@@ -27,6 +27,8 @@ struct ShopState {
     int armedDecor = -1; // 배치 대기 중인 장식 번호 (-1 없음)
     int hoverItem = -1;  // 마우스가 올라간 품목 (-1 없음)
     int hoverCell = -1;  // 배치 대기 중 마우스가 가리키는 정원 칸 (-1 없음)
+    bool seedMode = false; // 입양을 다 해서 입양 칸이 씨앗 주머니
+    int seedBags = 0;      // 산 씨앗 주머니 — main 이 뽑기로 처리하고 0 으로
 };
 
 void shop_init(ShopState& s, bool korean);

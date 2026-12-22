@@ -14,6 +14,7 @@
 #include "decor_fx.h"
 #include "econ.h"
 #include "garden.h"
+#include "gacha.h"
 #include "input_counter.h"
 #include "kit.h"
 #include "raylib.h"
@@ -135,6 +136,20 @@ int main(int argc, char** argv) {
     garden_init(garden);
     DecorFx fx; // 장식 클릭 반응
     Kit kit;    // 꾸미기 키트 — 우클릭 메뉴 '꾸미기'. 저장은 M5
+    gacha::Collection dex; // 모스링 뽑기·도감 (docs/design/mossling-gacha-growth.md). 저장은 M5
+    dex.rng = static_cast<uint32_t>(std::time(nullptr)) | 1u;
+    for (const Mossling& m : world.moss) dex.stars[m.species] = 1; // 처음 모스링(새싹)
+    auto drawSeed = [&](bool adopt) { // 입양 또는 씨앗 주머니 한 번
+        gacha::Context ctx;
+        ctx.hour = LocalNow().tm_hour;
+        ctx.theme = kit.theme;
+        ctx.dewAfter = eco.dew;
+        ctx.allDecorPlaced = garden_placed_count(garden) == econ::kDecorCount;
+        const gacha::Result r = gacha::roll(dex, ctx);
+        eco.dew += r.refund; // ★3 뒤 중복은 이슬 환급
+        eco.totalDew += r.refund;
+        world_receive(world, r.species, r.isNew, adopt);
+    };
     ShopState shop;
     shop_init(shop, dm_os_is_korean());
     const int baseMoss = args.mosslings; // 입양할 때마다 +1
@@ -192,7 +207,8 @@ int main(int argc, char** argv) {
                     art::set_garden_width(garden.width()); // 넓히기를 샀으면 이끼 바닥을 다시 굽는다
                     while (static_cast<int>(world.moss.size()) < baseMoss + garden.boughtAdopt &&
                            static_cast<int>(world.moss.size()) < econ::kMaxMosslings)
-                        world_add_mossling(world); // 입양했으면 1마리 추가
+                        drawSeed(true); // 입양했으면 뽑아서 1마리 추가
+                    for (; shop.seedBags > 0; --shop.seedBags) drawSeed(false); // 씨앗 주머니
                 } else if (onHandle) {
                     int sx = 0;
                     if (dm_cursor_screen_x(&sx)) strip_drag_begin(drag, sx); // 손잡이 → 가로 위치 옮기기
@@ -225,6 +241,7 @@ int main(int argc, char** argv) {
                 ms.theme = kit.theme;
                 ms.accessory = kit.accessory;
                 ms.totalDew = eco.totalDew;
+                ms.stars = dex.stars;
                 const DmMenuCmd cmd = dm_show_context_menu(hwnd, ms);
                 if (cmd == DM_MENU_QUIT) break;
                 if (cmd == DM_MENU_SCALE_2 || cmd == DM_MENU_SCALE_3 || cmd == DM_MENU_SCALE_4) {
@@ -287,6 +304,7 @@ int main(int argc, char** argv) {
     }
     shop_shutdown();
     art::accessories_unload();
+    art::species_unload();
     art::shutdown();
     sound::shutdown();
     UnloadRenderTexture(canvas);

@@ -1,5 +1,6 @@
 #include "world.h"
 
+#include "gacha.h"
 #include "kit.h"
 
 #include <cstdlib>
@@ -53,16 +54,18 @@ void world_init(World& w, int count, uint32_t seed) {
     int span = art::W - art::garden_x0() - 26;
     for (int i = 0; i < count; ++i) {
         Mossling& m = w.moss[i];
-        m.variant = i % 4;
+        m.species = i % gacha::kCommon; // 개발용 --mosslings 는 일반을 차례로
+        m.variant = gacha::moss_variant(m.species);
         m.x = minX() + 2 + (span > 0 ? i * span / count : 0);
         m.timer = w.rng.range(8, 24);
     }
 }
 
-void world_add_mossling(World& w) {
+void world_add_mossling(World& w, int species) {
     if (w.moss.size() >= static_cast<size_t>(econ::kMaxMosslings)) return;
     Mossling m;
-    m.variant = static_cast<int>(w.moss.size()) % 4;
+    m.species = species;
+    m.variant = gacha::moss_variant(species);
     int lo = minX() + 2, hi = art::W - art::mossling_size() - 3;
     if (hi < lo) hi = lo;
     m.x = w.rng.range(lo, hi);
@@ -130,7 +133,9 @@ void world_draw(const World& w, int tick, const Kit* kit, long long totalDew) {
         const Mossling& m = w.moss[i];
         int lift = 0;
         art::MossLook look = mossling_look(m, tick, &lift);
+        look.sprout = !art::species_has_head(m.species);
         art::draw_mossling(look, m.x, lift, m.dir < 0);
+        art::draw_species_head(m.species, m.x, lift, look.sq, m.dir < 0, tick);
         if (kit) art::draw_accessory(kit_acc_for(*kit, static_cast<int>(i), totalDew), m.x, lift, m.dir < 0);
         if (m.st == MState::Sleep)
             for (int k = 0; k < 2; ++k) { // Zz 2개를 8px 띄워 겹치지 않게 (Q9)
@@ -165,3 +170,39 @@ void world_pop_dew(World& w, int index) {
 }
 
 void world_add_heart(World& w, int x) { addHeart(w, x); }
+
+void world_set_species(World& w, int index, int species) {
+    if (index < 0 || index >= static_cast<int>(w.moss.size())) return;
+    w.moss[index].species = species;
+    w.moss[index].variant = gacha::moss_variant(species);
+    addHeart(w, w.moss[index].x + 10);
+}
+
+void world_receive(World& w, int species, bool isNew, bool adopt) {
+    const int hearts = 1 + static_cast<int>(gacha::tier_of(species));
+    int at = -1;
+    if (adopt) {
+        world_add_mossling(w, species);
+        at = static_cast<int>(w.moss.size()) - 1;
+    } else {
+        int low = -1;
+        for (int i = 0; i < static_cast<int>(w.moss.size()); ++i) {
+            int dup = 0;
+            for (const Mossling& o : w.moss) dup += o.species == w.moss[i].species;
+            const int ti = gacha::tier_of(w.moss[i].species), tl = low < 0 ? 99 : gacha::tier_of(w.moss[low].species);
+            if (low < 0 || ti < tl || (ti == tl && dup > 1)) low = i;
+        }
+        const bool rarer = low >= 0 && gacha::tier_of(species) > gacha::tier_of(w.moss[low].species);
+        const bool fits = low >= 0 && gacha::tier_of(species) >= gacha::tier_of(w.moss[low].species);
+        if (rarer || (isNew && fits)) {
+            w.moss[low].species = species;
+            w.moss[low].variant = gacha::moss_variant(species);
+            at = low;
+        } else {
+            for (int i = 0; i < static_cast<int>(w.moss.size()) && at < 0; ++i)
+                if (w.moss[i].species == species) at = i; // 중복: 그 모스링 위에 하트 (별이 올랐다)
+        }
+    }
+    if (at < 0) return; // 정원에 없는 종류의 중복 — 도감에만 별
+    for (int k = 0; k < hearts; ++k) addHeart(w, w.moss[at].x + 6 + k * 4);
+}

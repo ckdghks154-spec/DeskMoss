@@ -93,5 +93,10 @@ Next Fest(6월)를 기다리지 않고 바로 출시한다.
   검증: CI 빌드 · `test_decor` · `test_kit`. 전부 사는 날 16일 → 14일(Python 재현 시뮬). 미검증: 화면 전부(이 PC 에 C++ 빌드 도구 없음).
   저장(#23)에 새 상태 추가 필요: `lanternLit`, `puddle`·`puddleAcc`·`lastMushroom`, `Kit{theme, accessory}`.
   깨지면: 테마 색 이상 → `palette.h` themed, 액세서리 위치 → `art_kit.cpp` neckY(-4), 장식 클릭 안 됨 → `decor_fx.cpp` decor_at.
+  깨지면: 테마 색 이상 → `palette.h` themed, 액세서리 위치 → `art_kit.cpp` headTop(-12), 장식 클릭 안 됨 → `decor_fx.cpp` decor_at.
+- **모스링 뽑기 (2026-12-22, PR #43, 기획 `docs/design/mossling-gacha-growth.md`):** 40종(일반 20 · 희귀 10 · 전설 5 · 히든 5).
+  입양 = 뽑기, 12마리 뒤 입양 칸 → 씨앗 주머니(400). 확률 80/16/4 + 일반 4연속이면 희귀 이상. 중복은 ★(최대 3) 뒤 이슬 100. 우클릭 → 도감.
+  외형: 일반 1~12 시안 기반·13~20 임시 머리 장식(코드), 희귀 이상은 임시 표식 — **아트 대기**. 검증: CI `test_gacha`. 미검증: 화면 전부.
+  깨지면: 머리 장식 위치 → `art_species.cpp` bodyTop(-12+sq), 교체 규칙 → `world.cpp` world_receive.
 - **다음:** M5 (저장·불러오기·백업·손상 복구, 업적 로직, Steam 어댑터). M4 에서 산 것·장식 배치·설정은 아직 저장되지 않는다(재시작하면 처음 상태).
   결정 대기 2건(메모리 목표, 가격)은 대시보드 결정 탭. 디자인 다듬기는 "어디가 아쉬운지" 구체화 대기.

@@ -12,6 +12,7 @@ struct Mossling {
     MState st = MState::Rest;
     int timer = 16;     // 현재 상태가 남은 틱
     int variant = 0;    // 이끼 색 0~3
+    int species = 0;    // 종류 (gacha.h) — 0 새싹
     int blinkIn = 30;   // 다음 깜빡임까지 틱
     bool blinking = false;
     int zzPhase = 0;

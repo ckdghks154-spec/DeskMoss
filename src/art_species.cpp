@@ -1,0 +1,116 @@
+// 모스링 종류별 외형 (docs/design/mossling-gacha-growth.md).
+// 일반 20종 = 공통 몸 + 머리 장식(여기). 1~12 는 시안(docs/art/mossling-types-concept.png)을 20×20 칸에 맞춰 줄인 것.
+// 희귀·전설·히든은 '완전히 다른 외형' 아트가 나오기 전까지 임시 표식(머리 위 반짝임)만 단다.
+#include <initializer_list>
+
+#include "art.h"
+#include "art_internal.h"
+#include "gacha.h"
+#include "palette.h"
+
+namespace art {
+using namespace detail;
+namespace {
+constexpr Color kViolet = pal::rgb(0xb9a3e8), kVioletSh = pal::rgb(0x8e74c9), kMint = pal::rgb(0xd6f2df),
+                kMintSh = pal::rgb(0x9fd4b2), kBrown = pal::rgb(0x3a2e28), kWing = pal::rgb(0xe8f6ff),
+                kPuff = pal::rgb(0xf4f4ea);
+
+// 글자 → 색. 이끼 계열은 pal::moss (색 테마에 안 바뀌는 쪽)를 쓴다
+const Key kKeys[] = {
+    {'G', pal::moss[0][0]}, {'g', pal::moss[0][1]}, {'d', pal::moss[0][2]}, {'D', pal::moss[0][3]},
+    {'O', pal::moss[1][0]}, {'o', pal::moss[1][1]}, {'q', pal::moss[1][2]}, {'Q', pal::moss[1][3]},
+    {'T', pal::moss[2][0]}, {'t', pal::moss[2][1]}, {'u', pal::moss[2][2]},
+    {'P', pal::moss[3][0]}, {'p', pal::moss[3][1]}, {'k', pal::moss[3][2]},
+    {'r', pal::cap},        {'R', pal::capSh},       {'s', pal::spot},
+    {'w', pal::wood},       {'W', pal::woodHi},      {'x', pal::woodSh},
+    {'v', kViolet},         {'V', kVioletSh},        {'m', kMint},         {'M', kMintSh},
+    {'y', pal::coin},       {'Y', pal::coinHi},      {'n', kBrown},        {'e', kWing},
+    {'b', pal::water},      {'H', pal::waterHi},     {'c', pal::cen},      {'f', kPuff},
+};
+
+// 머리 장식: 마지막 줄이 몸 윗면에 1px 겹친다
+const char* const k01[] = {"gG...Gg", ".gGdGg.", "...d...", "...d..."};          // 새싹
+const char* const k02[] = {"...O.", "..Oo.", ".Ooq.", "oqqQ.", ".qQ.."};         // 단풍
+const char* const k03[] = {".T.T.T.", "TtTtTtT", ".tutut."};                      // 서리
+const char* const k04[] = {".P.P.", "PpPpP", ".pkp.", "..k.."};                   // 벚꽃
+const char* const k05[] = {"..rrrrrr..", ".rsrrrsrr.", "rrrrsrrrrr", "RRRRRRRRRR"}; // 버섯
+const char* const k06[] = {"....x....", ".WwWwWwW.", "WwWwWwWwW", "xxxxxxxxx"};   // 도토리
+const char* const k07[] = {"v.......v", "vV.....Vv", "vVv...vVv"};                // 고양이
+const char* const k08[] = {"m.....m", "mM...Mm", "mM...Mm", "mMm.mMm"};           // 토끼
+const char* const k09[] = {"n.....n", ".n...n.", "e.yny.e", "eynynye"};           // 꿀벌
+const char* const k10[] = {"..b..", ".bbb.", "bbHbb"};                            // 물방울
+const char* const k11[] = {"..c..", ".ccc.", "ccccc", ".c.c."};                   // 밤하늘
+const char* const k12[] = {"y.y.y", "yYyYy", "yyyyy"};                            // 왕관
+const char* const k13[] = {"GG.GG", "GgGgG", ".GdG.", "..d.."};                   // 클로버
+const char* const k14[] = {".y.y.", "yyxyy", ".yxy.", "..d.."};                   // 해바라기
+const char* const k15[] = {"..x..", ".xwx.", "xwxwx", ".xwx."};                   // 솔방울
+const char* const k16[] = {"g.G.g", "gGdGg", ".gdg.", "..d.."};                   // 무청
+const char* const k17[] = {"...d.", "..d.d", ".d..d", "rR.rR"};                   // 체리
+const char* const k18[] = {".f.f.", "fsfsf", ".fsf.", "..d.."};                   // 민들레
+const char* const k19[] = {"..d..", "d.d.d", "ddddd", "..d.."};                   // 선인장
+const char* const k20[] = {".wWw.", "wxWxw", "wWxWw", ".www."};                   // 달팽이
+
+struct Head {
+    const char* const* rows;
+    int n;
+};
+const Head kHeads[gacha::kCommon] = {
+    {k01, 4}, {k02, 5}, {k03, 3}, {k04, 4}, {k05, 4}, {k06, 4}, {k07, 3}, {k08, 4}, {k09, 4}, {k10, 3},
+    {k11, 4}, {k12, 3}, {k13, 4}, {k14, 4}, {k15, 4}, {k16, 4}, {k17, 4}, {k18, 4}, {k19, 4}, {k20, 4},
+};
+
+// 임시 등급 표식 (아트 대기): 희귀 청록 마름모 · 전설 금별 · 히든 흰 반짝임
+const char* const kMarkRare[] = {".t.", "tTt", ".t."};
+const char* const kMarkLegend[] = {"..y..", ".yYy.", "yyYyy", ".y.y."};
+const char* const kMarkHidden[] = {"f.f", ".f.", "f.f"};
+
+Spr gHead[gacha::kCommon], gMark[3];
+bool gBaked = false, gUploaded = false, gUploadedNight = false;
+
+void ensure() {
+    constexpr int nk = static_cast<int>(sizeof kKeys / sizeof kKeys[0]);
+    if (!gBaked) {
+        for (int i = 0; i < gacha::kCommon; ++i) gHead[i].pix = bake(kHeads[i].rows, kHeads[i].n, kKeys, nk, pal::bOl);
+        gMark[0].pix = bake(kMarkRare, 3, kKeys, nk, pal::uiOl);
+        gMark[1].pix = bake(kMarkLegend, 4, kKeys, nk, pal::uiOl);
+        gMark[2].pix = bake(kMarkHidden, 3, kKeys, nk, pal::uiOl);
+        gBaked = true;
+    }
+    if (gUploaded && gUploadedNight == night()) return;
+    for (Spr* arr : {gHead, gMark}) {
+        const int n = arr == gHead ? gacha::kCommon : 3;
+        for (int i = 0; i < n; ++i) {
+            if (gUploaded) unload(arr[i]);
+            arr[i].tex = upload(arr[i].pix, true);
+        }
+    }
+    gUploaded = true;
+    gUploadedNight = night();
+}
+} // namespace
+
+bool species_has_head(int species) { return species >= 0 && species < gacha::kCommon; }
+
+void draw_species_head(int species, int mossX, int lift, int sq, bool flip, int tick) {
+    if (species < 0 || species >= gacha::kSpecies) return;
+    ensure();
+    // 몸 윗면 ≈ 땅에서 12px 위, 눌리면(sq=1) 1px 낮아진다 (makeMossling 의 몸 타원)
+    const int cx = mossX + 10, bodyTop = surface_y(cx) - 12 - lift + sq;
+    if (species_has_head(species)) {
+        const Spr& s = gHead[species];
+        blit(s, cx - s.pix.w / 2, bodyTop - s.pix.h + 2, flip);
+        return;
+    }
+    if ((tick / 6) % 3 == 2) return; // 표식은 깜빡인다
+    const int t = gacha::tier_of(species);
+    const Spr& m = gMark[t == gacha::Rare ? 0 : (t == gacha::Legend ? 1 : 2)];
+    blit(m, cx - m.pix.w / 2, bodyTop - m.pix.h - 3, false);
+}
+
+void species_unload() {
+    if (!gUploaded) return;
+    for (Spr& s : gHead) unload(s);
+    for (Spr& s : gMark) unload(s);
+    gUploaded = false;
+}
+} // namespace art
