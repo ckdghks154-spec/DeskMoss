@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T22:38:07+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "코드": 9,
+   "문서": 2,
+   "대시보드": 1,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(save): M5 저장·불러오기·백업 복구 (#23)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/a3a7c74c00d3...621790961180",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 13개 (코드 9 · 문서 2 · 대시보드 1 · 테스트 1). feat(save): M5 저장·불러오기·백업 복구 (#23)"
+ },
+ {
   "at": "2026-12-22T20:26:00+09:00",
   "who": "sik8h",
   "branch": "fix/idle-cpu",
