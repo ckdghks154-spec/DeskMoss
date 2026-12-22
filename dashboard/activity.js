@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T16:14:04+09:00",
+  "who": "marvelousjerry",
+  "branch": "test/gacha-balance",
+  "n": 1,
+  "areas": {
+   "테스트": 1
+  },
+  "titles": [
+   "test(gacha): 도감 모으기 뽑기 횟수 밸런스 회귀 검사"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/e6552b04ba86",
+  "summary": "marvelousjerry 님이 test/gacha-balance 에 커밋 1개 — 파일 1개 (테스트 1). test(gacha): 도감 모으기 뽑기 횟수 밸런스 회귀 검사"
+ },
+ {
   "at": "2026-12-22T16:13:09+09:00",
   "who": "marvelousjerry",
   "branch": "feat/commons-preview",
