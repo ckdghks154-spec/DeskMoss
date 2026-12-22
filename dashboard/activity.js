@@ -1,6 +1,24 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T15:09:24+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-petting",
+  "n": 4,
+  "areas": {
+   "문서": 3,
+   "대시보드": 2
+  },
+  "titles": [
+   "docs: 진행 현행화(CHANGELOG·대시보드 M4 완료)와 Steam 상점 페이지 초안 (#51)",
+   "Merge branch 'main' into feat/m5-save",
+   "docs: merge feat/m5-save; dashboard from main",
+   "docs: merge feat/m5-achievements; dashboard from main"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/e8f23bfe75b0...91b60c045af8",
+  "summary": "sik8h 님이 feat/m5-petting 에 커밋 4개 — 파일 5개 (문서 3 · 대시보드 2). docs: 진행 현행화(CHANGELOG·대시보드 M4 완료)와 Steam 상점 페이지 초안 (#51) / Merge branch 'main' into feat/m5-save / docs: merge feat/m5-save; dashboard from main / docs: merge feat/m5-achievements; dashboard from main"
+ },
+ {
   "at": "2026-12-22T15:06:49+09:00",
   "who": "sik8h",
   "branch": "feat/m5-achievements",
