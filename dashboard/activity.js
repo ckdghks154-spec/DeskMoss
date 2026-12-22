@@ -1,6 +1,28 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T16:42:26+09:00",
+  "who": "sik8h",
+  "branch": "feat/m6-fullscreen",
+  "n": 4,
+  "areas": {
+   "문서": 3,
+   "대시보드": 3,
+   "아트": 1,
+   "기타": 1,
+   "코드": 14,
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "feat(art): 희귀·전설·히든 20종 외형 초안 — 몸 전체가 다른 생물 (#54)",
+   "feat(gacha): 도감 데려오기 — 가진 종류를 고르고 정원 모스링을 눌러 바꾸기 (#55)",
+   "feat(art): 전설 5종 고유 동작과 밤의 반딧불 빛 (#56)",
+   "Merge branch 'main' into feat/m6-fullscreen"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/bfeff3c0f545...57e38f491194",
+  "summary": "sik8h 님이 feat/m6-fullscreen 에 커밋 4개 — 파일 23개 (코드 14 · 문서 3 · 대시보드 3 · 아트 1 · 기타 1 · 빌드·자동화 1). feat(art): 희귀·전설·히든 20종 외형 초안 — 몸 전체가 다른 생물 (#54) / feat(gacha): 도감 데려오기 — 가진 종류를 고르고 정원 모스링을 눌러 바꾸기 (#55) / feat(art): 전설 5종 고유 동작과 밤의 반딧불 빛 (#56) / Merge branch 'main' into feat/m6-fullscreen"
+ },
+ {
   "at": "2026-12-22T16:41:54+09:00",
   "who": "sik8h",
   "branch": "feat/art-flower-density",
