@@ -1,6 +1,22 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T00:49:48+09:00",
+  "who": "sik8h",
+  "branch": "fix/real-run-dpi",
+  "n": 1,
+  "areas": {
+   "문서": 1,
+   "대시보드": 1,
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "test: 메모리 목표를 기획안대로 작업 관리자 값으로 재게"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/bede26b650d1...bcbdf6103e6a",
+  "summary": "sik8h 님이 fix/real-run-dpi 에 커밋 1개 — 파일 3개 (문서 1 · 대시보드 1 · 빌드·자동화 1). test: 메모리 목표를 기획안대로 작업 관리자 값으로 재게"
+ },
+ {
   "at": "2026-12-23T00:46:13+09:00",
   "who": "sik8h",
   "branch": "fix/real-run-dpi",
