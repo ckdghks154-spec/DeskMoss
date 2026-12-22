@@ -17,6 +17,7 @@ C++17 + raylib 5.5 + Win32. 타이핑·클릭으로 이슬을 모아 정원을 �
 | `docs/share/desk-moss-intro.html` | 공유용 소개 + 디자인 시안 |
 | `NOTES.md` | 명세와 다르게 한 결정과 이유 |
 | `CONTRIBUTING.md` | **같이 작업하는 법 — 작업 영역 분리, 안전 게이트, 버전관리·릴리스** |
+| `docs/business/steam-onboarding.md` | Steam 판매자 등록 체크리스트 (계정 주인이 직접) |
 | `CHANGELOG.md` | 버전별 변경 이력 (`VERSION` 파일이 현재 버전 기준) |
 
 ## 받아서 실행 (설치 필요 없음)
@@ -25,6 +26,7 @@ main 에 푸시될 때마다 GitHub 이 자동으로 빌드한다. **Releases �
 (https://github.com/marvelousjerry/desk-moss/releases/tag/latest)
 개인 버전(`ver/<GitHub아이디>`)에 푸시하면 **Releases → `ver-<아이디>` → `DeskMoss-<아이디>.exe`** 로 따로 빌드된다.
 
+- 입력은 **횟수만** 센다 (어떤 키인지 저장·전송하지 않음). 관리자 권한으로 실행한 창이 앞에 있을 때의 입력은 Windows 보안 규칙(UIPI) 때문에 세지 못한다 — 그동안은 기본 흐름 이슬만 생긴다.
 - 끄기·설정: 이끼나 모스링을 **우클릭** → 메뉴에서 종료 · 배율(2·3·4배) · 항상 위 · 소리 · Windows 시작 시 실행 (M4)
 - 게임 중에는 꺼 두기 — 전체화면 감지(M6) 전이라 게임 화면 위에 겹친다
 - 개발용 인자: `DeskMoss.exe --garden=320 --mosslings=4 --day` (넓은 정원·4마리·낮 고정), `--night`, `--sleep`, `--demo`(2초마다 이슬), `--count-test=20`(화면 없이 입력 횟수만 세서 %TEMP%\deskmoss-count.txt)
