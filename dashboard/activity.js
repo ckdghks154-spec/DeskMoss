@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T15:56:07+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "문서": 2,
+   "코드": 11
+  },
+  "titles": [
+   "feat(gacha): 뽑기 연출(씨앗·등급 색·전설 빛)·NEW/★ 표시·별 반짝임, 씨앗 주머니 400→250 (#53)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/b0d7e724788d...fb7f5034e8fe",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 13개 (코드 11 · 문서 2). feat(gacha): 뽑기 연출(씨앗·등급 색·전설 빛)·NEW/★ 표시·별 반짝임, 씨앗 주머니 400→250 (#53)"
+ },
+ {
   "at": "2026-12-22T15:39:54+09:00",
   "who": "marvelousjerry",
   "branch": "feat/legend-motion",
