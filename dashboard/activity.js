@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T15:39:54+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/legend-motion",
+  "n": 1,
+  "areas": {
+   "문서": 2,
+   "아트": 1,
+   "코드": 14,
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "feat(art): 전설 5종 고유 동작과 밤의 반딧불 빛"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/226f09e0c151",
+  "summary": "marvelousjerry 님이 feat/legend-motion 에 커밋 1개 — 파일 18개 (코드 14 · 문서 2 · 아트 1 · 빌드·자동화 1). feat(art): 전설 5종 고유 동작과 밤의 반딧불 빛"
+ },
+ {
   "at": "2026-12-22T15:38:00+09:00",
   "who": "marvelousjerry",
   "branch": "feat/dex-bring",
