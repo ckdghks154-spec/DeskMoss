@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T14:07:06+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "코드": 4,
+   "문서": 1
+  },
+  "titles": [
+   "feat(steam): Steam 어댑터 — 기본 빌드는 빈 동작, -DSTEAM=ON 일 때 Steamworks (#46)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/82bfb5cc590a...4d33f060188f",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 5개 (코드 4 · 문서 1). feat(steam): Steam 어댑터 — 기본 빌드는 빈 동작, -DSTEAM=ON 일 때 Steamworks (#46)"
+ },
+ {
   "at": "2026-12-22T14:07:02+09:00",
   "who": "marvelousjerry",
   "branch": "main",
