@@ -1,6 +1,22 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:23:42+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-flower-density",
+  "n": 1,
+  "areas": {
+   "문서": 1,
+   "코드": 2,
+   "테스트": 1
+  },
+  "titles": [
+   "fix(garden): 넓은 정원의 꽃 간격을 벌려 어수선하지 않게"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/e1c2d0089a42...f356c06bd86f",
+  "summary": "sik8h 님이 feat/art-flower-density 에 커밋 1개 — 파일 4개 (코드 2 · 문서 1 · 테스트 1). fix(garden): 넓은 정원의 꽃 간격을 벌려 어수선하지 않게"
+ },
+ {
   "at": "2026-12-22T13:26:26+09:00",
   "who": "marvelousjerry",
   "branch": "feat/mossling-gacha",
