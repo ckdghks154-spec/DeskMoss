@@ -19,6 +19,7 @@ int gSurf[W];
 Spr gStatic[SPRITE_COUNT];
 Spr gIcons[ICON_COUNT];
 Spr gDigits[10];
+Spr gMax[3];
 std::unordered_map<int, Spr> gMoss;
 uint8_t* gMask = nullptr;
 
@@ -132,6 +133,7 @@ void buildStatic() {
     gStatic[BFLY_A].pix = bake(spr::BFLY_A, {Key{'y', bfly}, Key{'Y', bflyB}, Key{'b', bflyOl}}, bflyOl);
     gStatic[BFLY_B].pix = bake(spr::BFLY_B, {Key{'y', bfly}, Key{'Y', bflyB}, Key{'b', bflyOl}}, bflyOl);
     for (int d = 0; d < 10; ++d) gDigits[d].pix = bakeDigit(spr::DIGITS[d]);
+    for (int d = 0; d < 3; ++d) gMax[d].pix = bakeDigit(spr::MAX_GLYPHS[d]);
 }
 
 void buildIcons() {
@@ -159,6 +161,7 @@ void buildIcons() {
 void unloadAll() {
     for (Spr& s : gStatic) unload(s);
     for (Spr& s : gDigits) unload(s);
+    for (Spr& s : gMax) unload(s);
     for (auto& kv : gMoss) unload(kv.second);
     for (Spr& s : gIcons) unload(s);
     gMoss.clear();
@@ -169,6 +172,7 @@ void uploadAll() {
     for (Spr& s : gStatic) s.tex = upload(s.pix);
     for (Spr& s : gIcons) s.tex = upload(s.pix);
     for (Spr& s : gDigits) s.tex = upload(s.pix);
+    for (Spr& s : gMax) s.tex = upload(s.pix);
     env_upload();
 }
 } // namespace
@@ -308,6 +312,10 @@ void draw_number(long long n, int x, int y) {
     int len = 0;
     do { buf[len++] = static_cast<char>('0' + n % 10); n /= 10; } while (n && len < 20);
     for (int i = 0; i < len; ++i) blit(gDigits[buf[len - 1 - i] - '0'], x + i * 4, y, false);
+}
+
+void draw_max(int x, int y) {
+    for (int i = 0; i < 3; ++i) blit(gMax[i], x + i * 4, y, false);
 }
 
 void draw_dew_counter(long long dew) {

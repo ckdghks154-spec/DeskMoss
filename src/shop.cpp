@@ -94,6 +94,11 @@ void shop_draw(const ShopState& s, const econ::State& eco, const Garden& g) {
         if (s.hoverItem == i) art::draw_highlight(x, shop_layout::kCellY, shop_layout::kCellW - 1, shop_layout::kCellH, inf.available);
         art::draw_icon(static_cast<art::Icon>(i), cx, 15); // ICON_EXPAND=0 … ICON_GREENHOUSE=9 = 품목 순서
         if (inf.badge) art::draw_icon(art::ICON_CHECK, x + 25, 8);
+        // 다 샀거나(넓히기·입양 상한) 이미 가진 장식은 가격 대신 MAX
+        if (inf.badge) {
+            art::draw_max(cx - 5, 36);
+            continue;
+        }
         // 가격: 3×5 숫자, 칸 가운데 정렬 (자리수 × 4 - 1)
         int len = 1;
         for (long long p = inf.price; p >= 10; p /= 10) ++len;
