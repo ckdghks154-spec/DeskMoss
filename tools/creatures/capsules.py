@@ -134,6 +134,46 @@ def scene(W, H, scale, layout, pal, common, rare):
     return img.resize((w * scale, h * scale), Image.NEAREST).crop((0, 0, W, H)).convert("RGB")
 
 
+def hero(pal, common, rare):
+    """라이브러리 히어로 3840×1240: 글자 금지, 가운데 860×380 안전 영역에 주인공 셋 (창 크기에 따라 가장자리가 잘린다)"""
+    W, H, scale = 3840, 1240, 10
+    w, h = W // scale, H // scale  # 384×124, 안전 영역 86×38 (x 149~235, y 43~81)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 255))
+    d = ImageDraw.Draw(img)
+    for i, col in enumerate(SKY):
+        d.rectangle([0, h * i // len(SKY), w, h], fill=col + (255,))
+    rnd = random.Random(11)
+    for _ in range(60):
+        x, y = rnd.randrange(w), rnd.randrange(h // 2)
+        d.point((x, y), fill=(0xff, 0xff, 0xff, 255))
+        d.point((x, y + 1), fill=(0x8f, 0xdc, 0xf7, 255))
+    top = 76
+    d.rectangle([0, top + 12, w, h], fill=TASKBAR + (255,))  # 흙 대신 작업표시줄 — 게임이 사는 자리
+    img.alpha_composite(ground(w, 14, pal, 3), (0, top))
+    surface = top + 3
+
+    def row(cast, cx, gap):
+        x = cx - (sum(c.width for c in cast) + gap * (len(cast) - 1)) // 2
+        for c in cast:
+            img.alpha_composite(c, (x, surface - c.height + 2))
+            x += c.width + gap
+
+    row([common[0], rare[32], common[6]], w // 2, 2)                     # 안전 영역 안
+    row([common[3], rare[21], common[8]], w // 2 - 110, 6)                # 넓은 화면에서만 보이는 양옆
+    row([rare[24], common[13], common[4]], w // 2 + 110, 6)
+    return img.resize((W, H), Image.NEAREST).convert("RGB")
+
+
+def logo():
+    """라이브러리 로고: 가로 1280, 투명 배경, 글자는 제목만"""
+    t = title("DESK MOSS", 1)
+    k = 1280 // t.width
+    t = t.resize((t.width * k, t.height * k), Image.NEAREST)
+    out = Image.new("RGBA", (1280, t.height), (0, 0, 0, 0))
+    out.alpha_composite(t, ((1280 - t.width) // 2, 0))
+    return out
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     pal, common, rare = sprites()
@@ -144,7 +184,14 @@ def main():
         assert im.size == (W, H), (name, im.size)
         im.save(os.path.join(OUT, name + ".png"))
         shots.append((name, im))
-    ov = Image.new("RGB", (2560, 1300), (30, 32, 36))
+    im = hero(pal, common, rare)
+    assert im.size == (3840, 1240)
+    im.save(os.path.join(OUT, "library_hero.png"))
+    shots.append(("library_hero", im))
+    lg = logo()
+    assert lg.width == 1280 and lg.mode == "RGBA" and lg.getpixel((0, 0))[3] == 0
+    lg.save(os.path.join(OUT, "library_logo.png"))
+    ov = Image.new("RGB", (2560, 1950), (30, 32, 36))
     x = y = 20
     for name, im in shots:
         k = min(1, 600 / im.height)

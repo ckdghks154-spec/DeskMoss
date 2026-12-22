@@ -106,7 +106,7 @@ Desk Moss is a tiny moss garden that lives right above your taskbar.
 
 ## 6. 이미지 (아트 담당) — 규격은 제출 전 Steamworks 문서로 재확인
 
-- [ ] 캡슐: 헤더 · 작은 · 메인 · 세로 · 라이브러리(캡슐·히어로·로고) — 초안 5종 `docs/art/capsules/` (`python tools/creatures/capsules.py`), 히어로·로고는 아직
+- [ ] 캡슐: 헤더 · 작은 · 메인 · 세로 · 라이브러리(캡슐·히어로·로고) — 초안 5종 `docs/art/capsules/` (`python tools/creatures/capsules.py`), 히어로·로고 초안도 같은 곳
 - [ ] 스크린샷 5장 이상 — 실제 게임 화면 (작업표시줄 위 띠가 보이게, 낮·밤·상점·도감·꾸미기)
 - [ ] (선택) 짧은 트레일러
 
