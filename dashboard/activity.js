@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T14:37:10+09:00",
+  "who": "marvelousjerry",
+  "branch": "fix/sync-prs-stacked",
+  "n": 1,
+  "areas": {
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "fix(ci): sync-prs 가 기준 브랜치 순서로 반영하고 멈춘 PR 검사를 한꺼번에 승인 — 쌓인 PR 도 pr-check"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/3fdbdf9ac4ff",
+  "summary": "marvelousjerry 님이 fix/sync-prs-stacked 에 커밋 1개 — 파일 1개 (빌드·자동화 1). fix(ci): sync-prs 가 기준 브랜치 순서로 반영하고 멈춘 PR 검사를 한꺼번에 승인 — 쌓인 PR 도 pr-check"
+ },
+ {
   "at": "2026-12-22T14:16:26+09:00",
   "who": "sik8h",
   "branch": "feat/art-flower-density",
