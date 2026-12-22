@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:09:25+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/decor-kit",
+  "n": 1,
+  "areas": {
+   "코드": 21,
+   "테스트": 2
+  },
+  "titles": [
+   "feat(kit): 꾸미기 키트 — 색 테마 4종과 모스링 액세서리 6종"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/e68d0dde1efc",
+  "summary": "marvelousjerry 님이 feat/decor-kit 에 커밋 1개 — 파일 23개 (코드 21 · 테스트 2). feat(kit): 꾸미기 키트 — 색 테마 4종과 모스링 액세서리 6종"
+ },
+ {
   "at": "2026-12-22T13:06:40+09:00",
   "who": "sik8h",
   "branch": "feat/art-flower-density",
