@@ -1,6 +1,22 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T09:37:49+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "빌드·자동화": 3,
+   "기타": 1,
+   "문서": 2
+  },
+  "titles": [
+   "chore(ci): 리뷰어 자동 지정·main 직접 변경 알림 워크플로 추가 (#26)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/e4bf77556303...9954eebe44a0",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 6개 (빌드·자동화 3 · 문서 2 · 기타 1). chore(ci): 리뷰어 자동 지정·main 직접 변경 알림 워크플로 추가 (#26)"
+ },
+ {
   "at": "2026-12-22T09:30:24+09:00",
   "who": "sik8h",
   "branch": "docs/github-collab-research",
