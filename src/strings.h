@@ -26,6 +26,7 @@ inline const char* seed_name(bool ko) { return ko ? "씨앗 주머니" : "Seed p
 inline const char* seed_desc(bool ko) {
     return ko ? "중복은 별, 더 드문 종류는 정원에" : "Dupes add stars, rarer ones join";
 }
+inline const char* shop_hint(bool ko) { return ko ? "품목에 마우스를 올리면 설명이 보여요" : "Hover an item to see what it does"; }
 inline const char* desc(int i, bool ko) { return (i < 0 || i >= kItemCount) ? "" : (ko ? DESC_KO[i] : DESC_EN[i]); }
 inline const char* item(int i, bool ko) { return (i < 0 || i >= kItemCount) ? "" : (ko ? ITEM_KO[i] : ITEM_EN[i]); }
 } // namespace str

@@ -54,7 +54,8 @@ bool night();
 uint8_t* mask(); // 지금 장면의 클릭 마스크 (W*H, 없으면 nullptr)
 void ui_unload(); // art_ui.cpp 숫자 텍스처 해제 (shutdown)
 Texture2D upload(const Pix& p, bool softNight = false); // 밤이면 밤 색으로 바꿔 GPU 로
-void blit(const Spr& s, int x, int y, bool flip);         // 그리기 + 클릭 마스크
+Texture2D upload_ui(const Pix& p);                      // 화면 UI: 밤·테마와 상관없이 원래 색
+void blit(const Spr& s, int x, int y, bool flip, Color tint = WHITE);         // 그리기 + 클릭 마스크
 void unload(Spr& s);
 int sprite_w(Sprite s);
 uint8_t* mask_buf();

@@ -31,9 +31,11 @@ inline const char* const BFLY_B[] = {".....", ".YbY.", ".y.y."}; // 날개 접�
 // ── 상점 아이콘 (M4) ──
 inline const char* const ICON_EXPAND[] = {"....A....", "...AA....", "..AAA....", ".AAAAAAAA", "..AAA....",
                                           "...AA....", "....A....", "..ggggg..", ".gGGGGGg.", "ggggggggg"};
-inline const char* const ICON_ADOPT[] = {"..gggggg..", ".gGGGGGGg.", "gGGggggGGg", "gggggggggg", "gGWeGGWeGg",
-                                         "gGeeGGeeGg", "gGpGGGGpGg", "gGGmmmmGGg", ".gGGGGGGg.", "..gggggg.."};
-inline const char* const ICON_SHOP[] = {"..bb.bb..", "...bbb...", "..cCCcc..", ".cCCcccc.", ".cCCcccd.",
+// 줄무늬 차양 가게 (상점 버튼)
+inline const char* const ICON_SHOP[] = {"RRWWRRRWWRR", "RRWWRRRWWRR", "rrwwrrrwwrr", ".BBBBBBBBB.",
+                                        ".BddBBgGGB.", ".BddBBGGGB.", ".BddBBBBBB.", ".BddBBBBBB."};
+// 씨앗 주머니: 잎 매듭 + 자루
+inline const char* const ICON_SEED[] = {"..bb.bb..", "...bbb...", "..cCCcc..", ".cCCcccc.", ".cCCcccd.",
                                         ".ccccccd.", "..ccccd..", "...cdd..."};
 inline const char* const ICON_CHECK[] = {"....g", "...gg", "g.gg.", "ggg..", ".g..."};
 inline const char* const ICON_CLOSE[] = {"XX...XX", "XXX.XXX", ".XXXXX.", "..XXX..", ".XXXXX.", "XXX.XXX", "XX...XX"};

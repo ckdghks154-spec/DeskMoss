@@ -29,7 +29,8 @@ struct SnapshotArgs {
     bool decor = false;            // 장식 8종을 고르게 놓는다
     int theme = 0;                 // 꾸미기 색 테마 0~3
     int accessory = -1;            // kAccNone(-1) · 0~5 · kAccMixed
-    bool shop = false;             // 상점 패널을 연 모습
+    int shop = -2;                // -1 상점을 연 모습, 0~9 그 품목을 가리킴, 10 상점 버튼
+    bool korean = true;           // 설명 글자 언어
 };
 
 // 숨김 창으로 장면을 렌더해 PNG 로 쓴다. 화면에는 아무것도 뜨지 않는다. 성공하면 0

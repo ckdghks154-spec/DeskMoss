@@ -47,8 +47,10 @@ inline constexpr Color glass = rgb(0xa8dcd9), glassHi = rgb(0xe2fbf6), glassSh =
 inline constexpr Color blade = rgb(0xf2ead2), bladeSh = rgb(0xc2b18a);
 inline constexpr Color coin = rgb(0xf5c542), coinHi = rgb(0xffe89a), coinSh = rgb(0xb8862a), coinOl = rgb(0x4a3212);
 // 상점 패널·버튼 (밤 변환 없음 — 화면에 직접 그림)
-inline constexpr Color panelBg = rgb(0x1c2a24, 0xf0), panelLine = rgb(0x6f9a78), cellHover = rgb(0x2f4a3a),
-                       cellOk = rgb(0x355e3f), cellNo = rgb(0x6a2f35), check = rgb(0x9cf07a);
+inline constexpr Color panelBg = rgb(0x18231f), panelLine = rgb(0x6f9a78), panelBar = rgb(0x0f1815),
+                       cell = rgb(0x263a30), cellSh = rgb(0x1e2e27), cellEdge = rgb(0x3b5747),
+                       cellOk = rgb(0x3a6a48), cellOkSh = rgb(0x2d5439), check = rgb(0x9cf07a),
+                       cellNo = rgb(0x4a2d33), cellNoSh = rgb(0x3b2329), cellNoEdge = rgb(0xc9656d), priceNo = rgb(0xf08a86);
 
 // 모스링 이끼 색 4종: [밝음, 중간밝음, 중간, 어둠]  초록 · 가을 · 서리 · 벚꽃
 inline constexpr Color moss[4][4] = {

@@ -57,6 +57,7 @@ int main(int argc, char** argv) {
         sa.theme = args.theme >= 0 && args.theme < kThemeCount ? args.theme : 0;
         sa.accessory = args.acc >= kAccNone && args.acc <= kAccMixed ? args.acc : kAccNone;
         sa.shop = args.shopShot;
+        sa.korean = !args.english;
         sa.scale = args.scale >= 1 && args.scale <= 8 ? args.scale : 3;
         return snapshot_run(sa);
     }
@@ -334,6 +335,7 @@ int main(int argc, char** argv) {
             int drops = econ::on_inputs(eco, dm_input_take(), now, DayKey(), n, perks);
             drops += econ::on_time(eco, kTick, now, n, perks);
             if (args.demo && tick % 16 == 0) { ++drops; ++eco.dew; }
+            if (args.rich && eco.dew < 1000000) eco.dew = eco.totalDew = 9999999;
             world_add_drops(world, drops);
             const int picked = world_tick(world, sleepy);
             if (picked > 0 && !paused) sound::play_pick();
@@ -363,7 +365,7 @@ int main(int argc, char** argv) {
             const int i = world_moss_at(world, ix, iy);
             if (i >= 0) art::draw_placement_cursor(world.moss[i].x + 2, tick, true);
         }
-        else if (showShopButton) shop_draw_button();
+        else if (showShopButton) shop_draw_button(shop);
         EndTextureMode();
 
         BeginDrawing();
@@ -371,7 +373,7 @@ int main(int argc, char** argv) {
         DrawTexturePro(canvas.texture, Rectangle{0, 0, art::W, -art::H}, // RenderTexture 는 위아래가 뒤집혀 있음
                        Rectangle{0, 0, static_cast<float>(art::W * gScale), static_cast<float>(art::H * gScale)},
                        Vector2{0, 0}, 0, WHITE);
-        if (shop.open) shop_draw_tooltip(shop, gScale, art::W * gScale, art::H * gScale);
+        shop_draw_text(shop, gScale);
         EndDrawing();
     }
     dm_on_session_end(nullptr); // 아래에서 상태를 정리하므로 더 부르지 않게

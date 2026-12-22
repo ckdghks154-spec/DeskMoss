@@ -69,20 +69,28 @@ int snapshot_run(const SnapshotArgs& a) {
     ClearBackground(BLANK);
     scene_draw(world, dew, a.ticks, nullptr, &garden, nullptr, 0, &kit, 1000000);
     ShopState shop;
-    if (a.shop) {
-        shop_init(shop, true);
-        shop.open = true;
-        shop_draw(shop, eco, garden);
-    }
+    shop_init(shop, a.korean);
+    shop.open = a.shop >= -1 && a.shop < 10;
+    shop.hoverItem = shop.open ? a.shop : -1;
+    if (shop.open) shop_draw(shop, eco, garden);
+    else if (a.shop == 10) shop_draw_button(shop);
     EndTextureMode();
 
-    Image img = LoadImageFromTexture(rt.texture);
+    // 실제 실행과 같은 순서: 정수배로 키운 뒤 설명 글자를 얹는다
+    RenderTexture2D big = LoadRenderTexture(art::W * a.scale, art::H * a.scale);
+    BeginTextureMode(big);
+    ClearBackground(BLANK);
+    DrawTexturePro(rt.texture, Rectangle{0, 0, art::W, -art::H},
+                   Rectangle{0, 0, static_cast<float>(art::W * a.scale), static_cast<float>(art::H * a.scale)}, Vector2{0, 0}, 0, WHITE);
+    shop_draw_text(shop, a.scale);
+    EndTextureMode();
+    Image img = LoadImageFromTexture(big.texture);
     ImageFlipVertical(&img); // RenderTexture 는 위아래가 뒤집혀 있음
-    ImageResizeNN(&img, art::W * a.scale, art::H * a.scale);
+    UnloadRenderTexture(big);
     bool ok = ExportImage(img, a.path);
     UnloadImage(img);
     UnloadRenderTexture(rt);
-    if (a.shop) shop_shutdown();
+    shop_shutdown();
     art::accessories_unload();
     art::species_unload();
     art::shutdown();

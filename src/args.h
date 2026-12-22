@@ -3,10 +3,11 @@
 //
 // 개발용 인자: --garden=N (정원 폭 64~320) --night / --day (낮밤 고정) --sleep (잠든 모습) --mosslings=N
 //             --demo (2초마다 이슬 1방울 — 화면 확인용) --grow=시간 (함께 자라기 시작 시간, 5·20 이면 새잎·꽃)
+//             --rich (이슬이 떨어지지 않음 — 끝까지 사 보는 확인용. 저장 안 함, tools\play_rich.bat)
 //             --gacha-demo (4초마다 씨앗 주머니 1번 — 뽑기 연출 확인용, 이슬 안 씀)
 //             --species=20,30,35 (그 종류를 --mosslings 위에 더해 등장 연출과 함께 — 희귀 이상 그림 확인용, 최대 12마리)
 //             --snapshot=파일.png [--seed=N --ticks=N] (숨김 창으로 장면을 PNG 로 — 화면에 안 뜸)
-//               + --species --grow --decor --theme=N --acc=N --shop --scale=N (상점 스크린샷용, tools/store-shots.ps1)
+//               + --species --grow --decor --theme=N --acc=N --shop[=N] --scale=N (상점 스크린샷용, tools/store-shots.ps1)
 //             --hidden (실제 루프를 숨김 창으로 — CPU 측정용, 화면에 안 뜸)
 //             --count-test=초 (화면 없이 입력 횟수만 세서 %TEMP%\deskmoss-count.txt 에 기록)
 #include <cstdint>
@@ -31,8 +32,10 @@ struct Args {
     bool dev = false; // 화면·낮밤·성장을 바꾸는 개발용 인자를 하나라도 줬다 → 진짜 세이브를 안 건드린다
     double growHours = 0;
     bool gachaDemo = false;
+    bool rich = false, english = false;
     const char* species = nullptr;
-    bool decor = false, shopShot = false; // 스냅샷 전용
+    bool decor = false; // 스냅샷 전용
+    int shopShot = -2;  // 스냅샷 전용: -1 상점 열림, 0~9 그 품목을 가리킴, 10 상점 버튼
     int theme = 0, acc = -1, scale = 3;
 };
 
@@ -54,14 +57,17 @@ inline Args ParseArgs(int argc, char** argv) {
         else if (!std::strncmp(argv[i], "--ticks=", 8)) a.ticks = std::atoi(argv[i] + 8);
         else if (!std::strncmp(argv[i], "--count-test=", 13)) a.countTest = std::atoi(argv[i] + 13);
         else if (!std::strcmp(argv[i], "--decor")) a.decor = true;
-        else if (!std::strcmp(argv[i], "--shop")) a.shopShot = true;
+        else if (!std::strcmp(argv[i], "--shop")) a.shopShot = -1;
+        else if (!std::strncmp(argv[i], "--shop=", 7)) a.shopShot = std::atoi(argv[i] + 7);
+        else if (!std::strcmp(argv[i], "--rich")) a.rich = true;
+        else if (!std::strcmp(argv[i], "--en")) a.english = true; // 스냅샷 설명 글자를 영어로
         else if (!std::strncmp(argv[i], "--theme=", 8)) a.theme = std::atoi(argv[i] + 8);
         else if (!std::strncmp(argv[i], "--acc=", 6)) a.acc = std::atoi(argv[i] + 6);
         else if (!std::strncmp(argv[i], "--scale=", 8)) a.scale = std::atoi(argv[i] + 8);
     }
     for (int i = 1; i < argc; ++i)
         if (!std::strncmp(argv[i], "--garden=", 9) || !std::strncmp(argv[i], "--mosslings=", 12) ||
-            !std::strcmp(argv[i], "--demo") || !std::strcmp(argv[i], "--hidden") || !std::strcmp(argv[i], "--night") ||
+            !std::strcmp(argv[i], "--demo") || !std::strcmp(argv[i], "--rich") || !std::strcmp(argv[i], "--hidden") || !std::strcmp(argv[i], "--night") ||
             !std::strcmp(argv[i], "--day") || !std::strcmp(argv[i], "--sleep") ||
             !std::strncmp(argv[i], "--grow=", 7) || !std::strcmp(argv[i], "--gacha-demo") ||
             !std::strncmp(argv[i], "--species=", 10))

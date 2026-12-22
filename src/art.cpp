@@ -50,12 +50,33 @@ void buildStatic() {
     gStatic[PLUS_ONE].pix = bake(spr::PLUS_ONE, {Key{'X', dew}}, dewOl);
 }
 
+// 투명한 가장자리를 잘라 낸다 (아이콘 가운데 맞춤용)
+Pix trim(const Pix& p) {
+    int x0 = p.w, y0 = p.h, x1 = -1, y1 = -1;
+    for (int y = 0; y < p.h; ++y)
+        for (int x = 0; x < p.w; ++x)
+            if (p.px[y * p.w + x].a) {
+                if (x < x0) x0 = x;
+                if (x > x1) x1 = x;
+                if (y < y0) y0 = y;
+                y1 = y;
+            }
+    if (x1 < 0) return p;
+    Pix o;
+    o.w = x1 - x0 + 1;
+    o.h = y1 - y0 + 1;
+    for (int y = y0; y <= y1; ++y)
+        for (int x = x0; x <= x1; ++x) o.px.push_back(p.px[y * p.w + x]);
+    return o;
+}
+
 void buildIcons() {
     using namespace pal;
     gIcons[ICON_EXPAND].pix = bake(spr::ICON_EXPAND, {Key{'A', mHi}, Key{'G', mLi}, Key{'g', mMid}}, mOl);
-    gIcons[ICON_ADOPT].pix = bake(spr::ICON_ADOPT, {Key{'g', mMid}, Key{'G', mHi}, Key{'e', eye}, Key{'W', eyeHi},
-                                                    Key{'p', blush}, Key{'m', mouth}}, bOl);
-    gIcons[ICON_SHOP].pix = bake(spr::ICON_SHOP, {Key{'c', coin}, Key{'C', coinHi}, Key{'d', coinSh}}, coinOl);
+    gIcons[ICON_ADOPT].pix = trim(make_mossling(MossLook{})); // 실제 모스링 그림 그대로
+    gIcons[ICON_SHOP].pix = bake(spr::ICON_SHOP, {Key{'R', cap}, Key{'r', capSh}, Key{'W', spot}, Key{'w', stemSh}, Key{'B', stem},
+                                                  Key{'d', wood}, Key{'G', water}, Key{'g', waterHi}}, muOl);
+    gIcons[ICON_SEED].pix = bake(spr::ICON_SEED, {Key{'b', mLi}, Key{'c', wood}, Key{'C', woodHi}, Key{'d', woodSh}}, woodOl);
     gIcons[ICON_CHECK].pix = bake(spr::ICON_CHECK, {Key{'g', check}}, uiOl);
     gIcons[ICON_CLOSE].pix = bake(spr::ICON_CLOSE, {Key{'X', ui}}, uiOl);
     for (int k = 0; k < 8; ++k)
@@ -76,7 +97,7 @@ void unloadAll() {
 
 void uploadAll() {
     for (Spr& s : gStatic) s.tex = upload(s.pix);
-    for (Spr& s : gIcons) s.tex = upload(s.pix);
+    for (Spr& s : gIcons) s.tex = upload_ui(s.pix); // UI 는 밤에도 또렷하게
     decor_upload();
     env_upload();
 }
@@ -101,11 +122,15 @@ Pix bake(const char* const* rows, int n, const Key* keys, int nk, Color ol) {
 bool night() { return gNight; }
 
 Texture2D upload(const Pix& p, bool softNight) {
-    std::vector<Color> px = p.px;
-    for (Color& c : px) c = pal::themed(c, gTheme);
+    Pix q = p;
+    for (Color& c : q.px) c = pal::themed(c, gTheme);
     if (gNight)
-        for (Color& c : px) c = softNight ? pal::nightSoft(c) : pal::night(c);
-    Image img{px.data(), p.w, p.h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+        for (Color& c : q.px) c = softNight ? pal::nightSoft(c) : pal::night(c);
+    return upload_ui(q);
+}
+
+Texture2D upload_ui(const Pix& p) {
+    Image img{const_cast<Color*>(p.px.data()), p.w, p.h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
     Texture2D t = LoadTextureFromImage(img); // 픽셀은 GPU 로 복사된다
     SetTextureFilter(t, TEXTURE_FILTER_POINT);
     return t;
@@ -119,9 +144,9 @@ void unload(Spr& s) {
 int sprite_w(Sprite s) { return gStatic[s].pix.w; }
 uint8_t* mask_buf() { return gMask; }
 
-void blit(const Spr& s, int x, int y, bool flip) {
+void blit(const Spr& s, int x, int y, bool flip, Color tint) {
     DrawTextureRec(s.tex, Rectangle{0, 0, static_cast<float>(flip ? -s.pix.w : s.pix.w), static_cast<float>(s.pix.h)},
-                   Vector2{static_cast<float>(x), static_cast<float>(y)}, WHITE);
+                   Vector2{static_cast<float>(x), static_cast<float>(y)}, tint);
     if (!gMask) return;
     for (int j = 0; j < s.pix.h; ++j)
         for (int i = 0; i < s.pix.w; ++i) {

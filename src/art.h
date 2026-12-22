@@ -43,7 +43,7 @@ void draw_on_ground(Sprite s, int x, int lift = 0, bool flip = false);
 void draw_mossling(const MossLook& look, int x, int lift, bool flip);
 void draw_props(int tick);                   // 바닥 소품 (정원 폭에 맞춰 자동 배치, 풀은 바람에 흔들림)
 void draw_ambient(int tick);                 // 낮: 나비 / 밤: 반딧불이
-void draw_number(long long n, int x, int y); // 3×5 숫자 + 외곽선, 글자 간격 4px
+void draw_number(long long n, int x, int y, bool dim = false); // 3×5 숫자, 글자 간격 4px. dim = 살 수 없는 값(붉은 색)
 void draw_sparkle(int x, int y, int age);     // 줍기 반짝임: 0~3틱 동안 퍼지는 점 4개
 void draw_new(int x, int y);
 void draw_max(int x, int y);                 // 'MAX' 3글자 (폭 11px), draw_number 와 같은 모양
@@ -73,12 +73,13 @@ void draw_star_aura(int stars, int mossX, int lift, int tick); // ★2 가끔 �
 enum Icon {
     ICON_EXPAND, ICON_ADOPT, ICON_MUSH, ICON_PEBBLE, ICON_LANTERN, ICON_PUDDLE,
     ICON_FERN, ICON_BENCH, ICON_WINDMILL, ICON_GREENHOUSE,
-    ICON_SHOP, ICON_CHECK, ICON_CLOSE, ICON_COUNT
+    ICON_SHOP, ICON_CHECK, ICON_CLOSE, ICON_SEED, ICON_COUNT
 };
 void draw_icon(Icon ic, int cx, int cy);            // 가운데 정렬, 클릭 마스크 포함
 // 장식 0~7을 칸 가운데 땅 위에. 등불은 밤에 켜져 있으면(lit) 빛난다. lift·dx: 클릭 반응 흔들림
 void draw_decor(int kind, int cellX, int tick, int lift = 0, int dx = 0, bool lit = true);
-void draw_panel(int x, int y, int w, int h);        // 상점 패널 배경 (클릭 마스크 포함)
-void draw_highlight(int x, int y, int w, int h, bool ok); // 상점 칸 강조: ok=초록, 아니면 빨강
+// 픽셀 판: 모서리를 1px 깎은 테두리 + 안쪽 아래 그늘 1줄 (클릭 마스크 포함, 밤·테마와 상관없는 색)
+enum Plate { PLATE_PANEL, PLATE_COUNTER, PLATE_CELL, PLATE_CELL_OK, PLATE_CELL_NO, PLATE_BUTTON, PLATE_BUTTON_HOVER, PLATE_BAR, PLATE_COUNT };
+void draw_plate(int x, int y, int w, int h, Plate kind);
 void draw_placement_cursor(int cellX, int tick, bool ok); // 장식 놓을 칸 표시 (ok=놓을 수 있음)
 } // namespace art

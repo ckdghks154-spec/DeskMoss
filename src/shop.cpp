@@ -18,7 +18,7 @@ static_assert(art::ICON_EXPAND == 0 && art::ICON_ADOPT == 1 && art::ICON_MUSH ==
 
 namespace {
 bool gKo = true;
-bool gFontTried = false;
+int gFontSize = 0; // 불러온 글꼴 크기 (px). 배율이 바뀌면 다시 불러온다
 Font gFont{};
 
 struct ItemInfo {
@@ -50,12 +50,15 @@ ItemInfo item_info(int i, const econ::State& eco, const Garden& g) {
     return inf;
 }
 
-void ensure_font() {
-    if (gFontTried) return;
-    gFontTried = true;
+// 화면에 찍을 크기 그대로 굽는다 — 줄이거나 늘리면 픽셀 그림 옆에서 흐려 보인다
+void ensure_font(int size) {
+    if (gFontSize == size) return;
+    if (gFont.texture.id != 0) UnloadFont(gFont);
+    gFont = Font{};
+    gFontSize = size;
     // 품목 이름에 쓰이는 글자 코드포인트만 모아 온다 (한글 전체를 불러오면 메모리를 많이 쓴다)
     std::vector<int> cps;
-    std::vector<const char*> texts = {" · ", str::seed_name(gKo), str::seed_desc(gKo)};
+    std::vector<const char*> texts = {" · ", str::shop_hint(gKo), str::seed_name(gKo), str::seed_desc(gKo)};
     for (int i = 0; i < str::kItemCount; ++i) {
         texts.push_back(str::item(i, gKo));
         texts.push_back(str::desc(i, gKo));
@@ -75,8 +78,9 @@ void ensure_font() {
     if (cps.empty()) return;
     // 한글은 raylib 기본 글꼴에 없다 → Windows 기본 한글 글꼴에서 필요한 글자만 (기획안 6장)
     const char* path = gKo ? "C:/Windows/Fonts/malgun.ttf" : "C:/Windows/Fonts/segoeui.ttf";
-    gFont = LoadFontEx(path, 32, cps.data(), static_cast<int>(cps.size()));
+    gFont = LoadFontEx(path, size, cps.data(), static_cast<int>(cps.size()));
     if (gFont.texture.id == 0) gFont = Font{};
+    else SetTextureFilter(gFont.texture, TEXTURE_FILTER_POINT);
 }
 } // namespace
 
@@ -88,34 +92,44 @@ void shop_init(ShopState& s, bool korean) {
 void shop_shutdown() {
     if (gFont.texture.id != 0) UnloadFont(gFont);
     gFont = Font{};
-    gFontTried = false;
+    gFontSize = 0;
 }
 
-void shop_draw_button() {
-    art::draw_panel(302, 1, 18, 16);
-    art::draw_icon(art::ICON_SHOP, 311, 9);
+void shop_draw_button(const ShopState& s) {
+    using namespace shop_layout;
+    art::draw_plate(kButtonX, kButtonY, kButtonW, kButtonH, s.hoverButton ? art::PLATE_BUTTON_HOVER : art::PLATE_BUTTON);
+    art::draw_icon(art::ICON_SHOP, kButtonX + kButtonW / 2, kButtonY + kButtonH / 2);
+}
+
+// 숫자를 cx 가운데에 (3×5, 간격 4)
+static void centered_number(long long n, int cx, int y, bool dim) {
+    int len = 1;
+    for (long long p = n; p >= 10; p /= 10) ++len;
+    art::draw_number(n, cx - (len * 4 - 1) / 2, y, dim);
 }
 
 void shop_draw(const ShopState& s, const econ::State& eco, const Garden& g) {
-    art::draw_panel(0, 0, art::W, art::H);
-    for (int i = 0; i < shop_layout::kItems; ++i) {
-        const int x = shop_layout::kX0 + i * shop_layout::kCellW;
-        const int cx = x + 15;
+    using namespace shop_layout;
+    constexpr int kIconY = kCellY + 11, kPriceY = kCellY + 23;
+    art::draw_plate(0, 0, art::W, art::H, art::PLATE_PANEL);
+    // 가진 이슬 — 패널이 정원의 이슬 표시를 덮으므로 여기에 다시 보여 준다
+    art::draw_plate(kWalletX, kCellY, kWalletW, kCellH, art::PLATE_BAR);
+    art::draw(art::DEW, kWalletX + kWalletW / 2 - 3, kIconY - 3);
+    centered_number(eco.dew, kWalletX + kWalletW / 2, kPriceY, false);
+    for (int i = 0; i < kItems; ++i) {
+        const int x = kX0 + i * kItemW, cx = x + (kItemW - 1) / 2;
         const ItemInfo inf = item_info(i, eco, g);
-        if (s.hoverItem == i) art::draw_highlight(x, shop_layout::kCellY, shop_layout::kCellW - 1, shop_layout::kCellH, inf.available);
-        art::draw_icon(static_cast<art::Icon>(i), cx, 15); // ICON_EXPAND=0 … ICON_GREENHOUSE=9 = 품목 순서
-        if (inf.badge) art::draw_icon(art::ICON_CHECK, x + 25, 8);
-        // 다 샀거나(넓히기·입양 상한) 이미 가진 장식은 가격 대신 MAX
-        if (inf.badge) {
-            art::draw_max(cx - 5, 36);
-            continue;
-        }
-        // 가격: 3×5 숫자, 칸 가운데 정렬 (자리수 × 4 - 1)
-        int len = 1;
-        for (long long p = inf.price; p >= 10; p /= 10) ++len;
-        art::draw_number(inf.price, cx - (len * 4 - 1) / 2, 36);
+        const art::Plate plate = s.hoverItem != i ? art::PLATE_CELL : inf.available ? art::PLATE_CELL_OK : art::PLATE_CELL_NO;
+        art::draw_plate(x, kCellY, kItemW - 1, kCellH, plate);
+        art::draw_icon(i == 1 && s.seedMode ? art::ICON_SEED : static_cast<art::Icon>(i), cx, kIconY); // ICON_EXPAND=0 … = 품목 순서
+        if (inf.badge) { // 다 샀거나(넓히기·입양 상한) 이미 가진 장식은 가격 대신 MAX
+            art::draw_icon(art::ICON_CHECK, x + kItemW - 5, kCellY + 4);
+            art::draw_max(cx - 5, kPriceY);
+        } else centered_number(inf.price, cx, kPriceY, !inf.available);
     }
-    art::draw_icon(art::ICON_CLOSE, 311, 11);
+    art::draw_plate(kCloseX, kCellY, kCloseS, kCloseS, s.hoverClose ? art::PLATE_CELL_NO : art::PLATE_CELL);
+    art::draw_icon(art::ICON_CLOSE, kCloseX + kCloseS / 2, kCellY + kCloseS / 2);
+    art::draw_plate(kWalletX, kBarY, art::W - kWalletX * 2, kBarH, art::PLATE_BAR);
 }
 
 void shop_draw_placement(const ShopState& s, const Garden& g, int tick) {
@@ -124,29 +138,29 @@ void shop_draw_placement(const ShopState& s, const Garden& g, int tick) {
     art::draw_placement_cursor(cellX, tick, garden_can_place(g, s.armedDecor, s.hoverCell));
 }
 
-void shop_draw_tooltip(const ShopState& s, int scale, int winW, int winH) {
-    if (!s.open || s.hoverItem < 0) return;
-    ensure_font();
-    if (gFont.texture.id == 0) return; // 글꼴이 없으면 툴팁만 생략 (아이콘·가격은 그대로)
-    char name[256];
-    const bool seed = s.hoverItem == 1 && s.seedMode;
-    std::snprintf(name, sizeof name, "%s · %s", seed ? str::seed_name(gKo) : str::item(s.hoverItem, gKo),
-                  seed ? str::seed_desc(gKo) : str::desc(s.hoverItem, gKo));
-    const float fs = static_cast<float>(9 * scale);
-    const Vector2 tw = MeasureTextEx(gFont, name, fs, 1.0f);
-    const float x = (static_cast<float>(winW) - tw.x) * 0.5f;
-    const float pad = static_cast<float>(2 * scale);
-    const float y = static_cast<float>(winH) - tw.y - pad * 2 - static_cast<float>(scale);
-    DrawRectangle(static_cast<int>(x - pad * 2), static_cast<int>(y - pad), static_cast<int>(tw.x + pad * 4),
-                  static_cast<int>(tw.y + pad * 2), Color{20, 28, 24, 236});
-    DrawRectangleLines(static_cast<int>(x - pad * 2), static_cast<int>(y - pad), static_cast<int>(tw.x + pad * 4),
-                       static_cast<int>(tw.y + pad * 2), Color{111, 154, 120, 255});
-    DrawTextEx(gFont, name, Vector2{x, y}, fs, 1.0f, Color{255, 253, 242, 255});
+void shop_draw_text(const ShopState& s, int scale) {
+    if (!s.open) return;
+    const int size = 9 * scale;
+    ensure_font(size);
+    if (gFont.texture.id == 0) return; // 글꼴이 없으면 설명만 생략 (아이콘·가격은 그대로)
+    const int i = s.hoverItem;
+    const bool seed = i == 1 && s.seedMode;
+    char line[256];
+    if (i < 0) std::snprintf(line, sizeof line, "%s", str::shop_hint(gKo));
+    else std::snprintf(line, sizeof line, "%s · %s", seed ? str::seed_name(gKo) : str::item(i, gKo), seed ? str::seed_desc(gKo) : str::desc(i, gKo));
+    const Vector2 tw = MeasureTextEx(gFont, line, static_cast<float>(size), 0);
+    // 정수 좌표에 찍어야 글자가 또렷하다
+    const int x = (art::W * scale - static_cast<int>(tw.x)) / 2;
+    const int y = shop_layout::kBarY * scale + (shop_layout::kBarH * scale - static_cast<int>(tw.y)) / 2;
+    DrawTextEx(gFont, line, Vector2{static_cast<float>(x), static_cast<float>(y)}, static_cast<float>(size), 0,
+               i < 0 ? Color{140, 168, 148, 255} : Color{255, 253, 242, 255});
 }
 
 void shop_update_hover(ShopState& s, const Garden& g, int x, int y) {
     s.hoverItem = -1;
     s.hoverCell = -1;
+    s.hoverClose = s.open && shop_layout::close_at(x, y);
+    s.hoverButton = !s.open && shop_layout::button_at(x, y);
     s.seedMode = g.boughtAdopt >= econ::kMaxAdopt;
     if (x < 0 || y < 0) return;
     if (s.open) {
