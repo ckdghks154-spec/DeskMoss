@@ -205,7 +205,16 @@ void world_set_species(World& w, int index, int species) {
     if (index < 0 || index >= static_cast<int>(w.moss.size())) return;
     w.moss[index].species = species;
     w.moss[index].variant = gacha::moss_variant(species);
+    w.moss[index].togetherSec = 0; // 다른 모스링이 온 것
     addHeart(w, w.moss[index].x + 10);
+}
+
+int world_moss_at(const World& w, int x, int y) {
+    for (int i = static_cast<int>(w.moss.size()) - 1; i >= 0; --i) { // 앞에 그려진 것부터
+        const int mx = w.moss[i].x, top = art::surface_y(mx + 10) - 20;
+        if (x >= mx && x < mx + 20 && y >= top && y <= top + 21) return i;
+    }
+    return -1;
 }
 
 bool world_revealing(const World& w, int moss) {

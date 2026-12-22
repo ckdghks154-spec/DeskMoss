@@ -50,6 +50,7 @@ void world_set_species(World& w, int index, int species); // 씨앗 주머니로
 // stars: 뽑은 뒤 그 종류의 별 (NEW 가 아니면 ★ 표시)
 void world_receive(World& w, int species, bool isNew, bool adopt, int stars = 1);
 bool world_revealing(const World& w, int moss); // 그 모스링이 아직 등장 연출 중인가 (숨김·정지)
+int world_moss_at(const World& w, int x, int y); // (x, y) 내부 좌표의 모스링 번호, 없으면 -1 (도감 데려오기)
 void world_add_drops(World& w, int n);
 int world_tick(World& w, bool sleepy); // 반환: 이번 틱에 모스링이 주운 이슬 수
 struct Kit;

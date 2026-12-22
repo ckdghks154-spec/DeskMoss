@@ -172,6 +172,7 @@ int main(int argc, char** argv) {
     const int baseMoss = static_cast<int>(world.moss.size()); // 입양할 때마다 +1 (--species 로 더한 것 포함)
 
     bool passthrough = true, hovering = false, resizeCursor = false;
+    int bringSpecies = -1; // 도감에서 고른 종류 — 정원 모스링을 누르면 그 자리로
     bool topmost = true; // 항상 위 (기획안 4장, 메뉴에서 바꾼다)
     int fps = kIdleFps;
     SetTargetFPS(fps);
@@ -184,7 +185,7 @@ int main(int argc, char** argv) {
         bool inside = dm_cursor_in_window(hwnd, &cx, &cy);
         const int ix = inside ? cx / gScale : -1, iy = inside ? cy / gScale : -1;
         shop_update_hover(shop, garden, ix, iy);
-        const bool showShopButton = inside && !shop.open && shop.armedDecor < 0; // 띠 위에 마우스를 올리면 보인다
+        const bool showShopButton = inside && !shop.open && shop.armedDecor < 0 && bringSpecies < 0; // 띠 위에 마우스를 올리면 보인다
         const bool onHandle = inside && !shop.open && shop.armedDecor < 0 && OpaqueAt(cx, cy) &&
                               strip_drag_handle_at(ix, art::garden_x0());
         bool wantPass = !drag.active && !(inside && (OpaqueAt(cx, cy) || (showShopButton && shop_layout::button_at(ix, iy)) ||
@@ -213,7 +214,14 @@ int main(int argc, char** argv) {
 
         if (!passthrough) {
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                if (shop.armedDecor >= 0) {
+                if (bringSpecies >= 0) {
+                    const int i = world_moss_at(world, ix, iy);
+                    if (i >= 0) {
+                        world_set_species(world, i, bringSpecies);
+                        bringSpecies = -1;
+                        sound::play_pick();
+                    }
+                } else if (shop.armedDecor >= 0) {
                     // 장식 배치: 가리키는 칸에 놓는다. 놓을 수 없는 칸이면 그대로 대기
                     if (shop.hoverCell >= 0 && garden_place(garden, shop.armedDecor, shop.hoverCell)) {
                         shop.armedDecor = -1;
@@ -246,9 +254,10 @@ int main(int argc, char** argv) {
                 }
             }
             // 우클릭: 상점·배치 중이면 닫기/취소, 아니면 메뉴 (M4): 배율 · 항상 위 · 소리 · 시작 프로그램 · 종료
-            if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && (shop.open || shop.armedDecor >= 0)) {
+            if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && (shop.open || shop.armedDecor >= 0 || bringSpecies >= 0)) {
                 shop.open = false;
                 shop.armedDecor = -1;
+                bringSpecies = -1; // 데려오기 취소
             } else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
                 DmMenuState ms;
                 ms.scale = gScale;
@@ -277,6 +286,8 @@ int main(int argc, char** argv) {
                 } else if (cmd >= DM_MENU_THEME_0 && cmd < DM_MENU_THEME_0 + kThemeCount) {
                     kit.theme = cmd - DM_MENU_THEME_0; // 잠긴 항목은 메뉴에서 회색이라 고를 수 없다
                     art::set_theme(kit.theme);
+                } else if (cmd >= DM_MENU_DEX_0 && cmd < DM_MENU_DEX_0 + gacha::kSpecies) {
+                    bringSpecies = cmd - DM_MENU_DEX_0; // 이제 정원의 모스링을 누르면 바뀐다 (우클릭 취소)
                 } else if (cmd >= DM_MENU_ACC_NONE && cmd <= DM_MENU_ACC_0 + kAccMixed) {
                     kit.accessory = cmd == DM_MENU_ACC_NONE ? kAccNone : cmd - DM_MENU_ACC_0;
                 }
@@ -310,6 +321,10 @@ int main(int argc, char** argv) {
         scene_draw(world, eco.dew, tick, gMask, &garden, &fx, eco.puddle, &kit, eco.totalDew, dex.stars);
         if (shop.open) shop_draw(shop, eco, garden);
         else if (shop.armedDecor >= 0) shop_draw_placement(shop, garden, tick);
+        else if (bringSpecies >= 0 && inside) { // 데려오기: 가리킨 모스링에 깜빡이는 칸
+            const int i = world_moss_at(world, ix, iy);
+            if (i >= 0) art::draw_placement_cursor(world.moss[i].x + 2, tick, true);
+        }
         else if (showShopButton) shop_draw_button();
         EndTextureMode();
 

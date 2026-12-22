@@ -58,6 +58,7 @@ HMENU BuildDexMenu(const unsigned char* stars) {
     HMENU dex = CreatePopupMenu();
     AppendMenuW(dex, MF_STRING | MF_GRAYED, 0, L"확률: 일반 80% · 희귀 16% · 전설 4%");
     AppendMenuW(dex, MF_STRING | MF_GRAYED, 0, L"일반이 4번 연속이면 다음은 희귀 이상 · 히든은 조건으로");
+    AppendMenuW(dex, MF_STRING | MF_GRAYED, 0, L"가진 모스링을 고르고 정원의 모스링을 누르면 그 자리로 데려옵니다");
     AppendMenuW(dex, MF_SEPARATOR, 0, nullptr);
     for (int t = 0; t < 4; ++t) {
         HMENU sub = CreatePopupMenu();
@@ -73,7 +74,7 @@ HMENU BuildDexMenu(const unsigned char* stars) {
                 MultiByteToWideChar(CP_UTF8, 0, gacha::hidden_hint(sp - gacha::kFirstHidden, true), -1, hint, 64);
                 std::swprintf(label, 96, L"??? — %ls", hint);
             } else std::swprintf(label, 96, L"%ls", name);
-            AppendMenuW(sub, MF_STRING | (st > 0 ? 0 : MF_GRAYED), 0, label);
+            AppendMenuW(sub, MF_STRING | (st > 0 ? 0 : MF_GRAYED), st > 0 ? DM_MENU_DEX_0 + sp : 0, label);
         }
         wchar_t title[32];
         std::swprintf(title, 32, L"%ls (%d/%d)", kTier[t], owned, kFirst[t + 1] - kFirst[t]);

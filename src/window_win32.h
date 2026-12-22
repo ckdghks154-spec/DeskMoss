@@ -34,6 +34,7 @@ enum DmMenuCmd : int {
     DM_MENU_THEME_0 = 1100,  // 꾸미기 키트 색 테마 1100~1103 (kit.h)
     DM_MENU_ACC_NONE = 1200, // 액세서리 없음, 1201~1206 = 0~5, 1207 = 골고루
     DM_MENU_ACC_0 = 1201,
+    DM_MENU_DEX_0 = 2000,    // 도감에서 고른 종류 2000+종류 → 정원 모스링을 클릭해 데려오기
 };
 
 struct DmMenuState {
