@@ -1,6 +1,28 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T11:27:13+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-mossling-12",
+  "n": 5,
+  "areas": {
+   "코드": 9,
+   "문서": 1,
+   "아트": 1,
+   "기타": 1,
+   "테스트": 1
+  },
+  "titles": [
+   "art: 모스링 12종 생김새 데이터",
+   "feat(art): 모스링 12마리를 모두 다른 생김새로",
+   "fix(art): 검토 반영 — 꿀벌·단풍잎·토끼풀·왕관 다시 그리고 밤 명암 뒤집힘 수정",
+   "fix(art): 2차 검토 반영 — 단풍잎·토끼풀·별밤 다듬기",
+   "fix(art): 고양이버들·토끼풀 외곽선 1픽셀 색 섞임 수정, 안 쓰는 버퍼 삭제"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/d98ae3ae7f3c^...7c06707a1f3d",
+  "summary": "sik8h 님이 feat/art-mossling-12 에 커밋 5개 — 파일 13개 (코드 9 · 문서 1 · 아트 1 · 기타 1 · 테스트 1). art: 모스링 12종 생김새 데이터 / feat(art): 모스링 12마리를 모두 다른 생김새로 / fix(art): 검토 반영 — 꿀벌·단풍잎·토끼풀·왕관 다시 그리고 밤 명암 뒤집힘 수정 / fix(art): 2차 검토 반영 — 단풍잎·토끼풀·별밤 다듬기 / fix(art): 고양이버들·토끼풀 외곽선 1픽셀 색 섞임 수정, 안 쓰는 버퍼 삭제"
+ },
+ {
   "at": "2026-12-22T10:55:37+09:00",
   "who": "sik8h",
   "branch": "feat/econ-decor-price",
