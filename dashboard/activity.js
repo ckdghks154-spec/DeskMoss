@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T14:14:31+09:00",
+  "who": "marvelousjerry",
+  "branch": "fix/sync-prs-ci",
+  "n": 1,
+  "areas": {
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "fix(ci): sync-prs 가 반영 커밋의 '승인 필요' PR 검사를 승인 — build·pr-check 정상 실행"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/f2b1550c3a38",
+  "summary": "marvelousjerry 님이 fix/sync-prs-ci 에 커밋 1개 — 파일 1개 (빌드·자동화 1). fix(ci): sync-prs 가 반영 커밋의 '승인 필요' PR 검사를 승인 — build·pr-check 정상 실행"
+ },
+ {
   "at": "2026-12-22T14:13:19+09:00",
   "who": "sik8h",
   "branch": "feat/m5-save",
