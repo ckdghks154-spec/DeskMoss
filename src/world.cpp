@@ -86,10 +86,25 @@ void world_add_drops(World& w, int n) {
 
 int world_tick(World& w, bool sleepy) {
     int picked = 0;
-    for (Mossling& m : w.moss) {
+    for (size_t i = 0; i < w.moss.size(); ++i) {
+        Mossling& m = w.moss[i];
+        if (m.badgeT > 0) --m.badgeT;
+        if (world_revealing(w, static_cast<int>(i))) continue; // 등장 연출 중엔 멈춰 있다
         mossling_tick(m, minX(), maxX(), sleepy, w.rng);
         if (!sleepy) m.togetherSec += 1.0 / 8; // 8Hz 틱 — 깨어 있을 때만 자란다
     }
+    for (size_t i = 0; i < w.reveals.size();) { // 연출이 끝나면 NEW·★ 표시
+        Reveal& r = w.reveals[i];
+        if (--r.t > 0) { ++i; continue; }
+        if (r.moss >= 0 && r.moss < static_cast<int>(w.moss.size())) {
+            Mossling& m = w.moss[r.moss];
+            m.badgeT = kBadgeTicks;
+            m.badgeNew = r.isNew;
+            m.badgeStars = r.stars;
+        }
+        w.reveals.erase(w.reveals.begin() + static_cast<long>(i));
+    }
+    if (w.shineT > 0) --w.shineT;
 
     // 주운 이슬 처리
     for (size_t k = 0; k < w.moss.size(); ++k) {
@@ -128,13 +143,14 @@ int world_tick(World& w, bool sleepy) {
     return picked;
 }
 
-void world_draw(const World& w, int tick, const Kit* kit, long long totalDew) {
+void world_draw(const World& w, int tick, const Kit* kit, long long totalDew, const unsigned char* stars) {
     for (const Dew& d : w.dews) {
         bool twinkle = d.lift == 0 && ((tick + d.x) % 12) < 2;
         art::draw_on_ground(twinkle ? art::DEW_T : art::DEW, d.x, d.lift);
     }
     for (size_t i = 0; i < w.moss.size(); ++i) {
         const Mossling& m = w.moss[i];
+        if (world_revealing(w, static_cast<int>(i))) continue; // 씨앗 연출이 끝나야 보인다
         int lift = 0;
         art::MossLook look = mossling_look(m, tick, &lift);
         look.sprout = !art::species_has_head(m.species);
@@ -142,6 +158,8 @@ void world_draw(const World& w, int tick, const Kit* kit, long long totalDew) {
         art::draw_species_head(m.species, m.x, lift, look.sq, m.dir < 0, tick);
         art::draw_growth(growth_stage(m.togetherSec), m.x, m.dir < 0);
         if (kit) art::draw_accessory(kit_acc_for(*kit, static_cast<int>(i), totalDew), m.x, lift, m.dir < 0);
+        if (stars) art::draw_star_aura(stars[m.species], m.x, lift, tick + static_cast<int>(i) * 7);
+        if (m.badgeT > 0) art::draw_badge(m.badgeNew, m.badgeStars, m.x, lift);
         if (m.st == MState::Sleep)
             for (int k = 0; k < 2; ++k) { // Zz 2개를 8px 띄워 겹치지 않게 (Q9)
                 int q = (m.zzPhase + k * 8) % 16;
@@ -149,6 +167,8 @@ void world_draw(const World& w, int tick, const Kit* kit, long long totalDew) {
             }
     }
     for (const Heart& h : w.hearts) art::draw(art::HEART, h.x, h.y - h.age);
+    for (const Reveal& r : w.reveals) art::draw_reveal(r.x, kRevealTicks - r.t, r.tier, tick);
+    if (w.shineT > 0) art::draw_shine(kShineTicks - w.shineT, w.shineTier);
 }
 
 bool world_all_asleep(const World& w) {
@@ -183,12 +203,20 @@ void world_set_species(World& w, int index, int species) {
     addHeart(w, w.moss[index].x + 10);
 }
 
-void world_receive(World& w, int species, bool isNew, bool adopt) {
-    const int hearts = 1 + static_cast<int>(gacha::tier_of(species));
+bool world_revealing(const World& w, int moss) {
+    for (const Reveal& r : w.reveals)
+        if (r.moss == moss && r.t > 0) return true;
+    return false;
+}
+
+void world_receive(World& w, int species, bool isNew, bool adopt, int stars) {
+    const int tier = static_cast<int>(gacha::tier_of(species));
     int at = -1;
+    bool arrives = false; // 정원에 (새로) 나타나는가 → 씨앗 연출
     if (adopt) {
         world_add_mossling(w, species);
         at = static_cast<int>(w.moss.size()) - 1;
+        arrives = true;
     } else {
         int low = -1;
         for (int i = 0; i < static_cast<int>(w.moss.size()); ++i) {
@@ -197,18 +225,33 @@ void world_receive(World& w, int species, bool isNew, bool adopt) {
             const int ti = gacha::tier_of(w.moss[i].species), tl = low < 0 ? 99 : gacha::tier_of(w.moss[low].species);
             if (low < 0 || ti < tl || (ti == tl && dup > 1)) low = i;
         }
-        const bool rarer = low >= 0 && gacha::tier_of(species) > gacha::tier_of(w.moss[low].species);
-        const bool fits = low >= 0 && gacha::tier_of(species) >= gacha::tier_of(w.moss[low].species);
+        const bool rarer = low >= 0 && tier > gacha::tier_of(w.moss[low].species);
+        const bool fits = low >= 0 && tier >= gacha::tier_of(w.moss[low].species);
         if (rarer || (isNew && fits)) {
             w.moss[low].species = species;
             w.moss[low].togetherSec = 0; // 새로 온 모스링
             w.moss[low].variant = gacha::moss_variant(species);
             at = low;
+            arrives = true;
         } else {
             for (int i = 0; i < static_cast<int>(w.moss.size()) && at < 0; ++i)
-                if (w.moss[i].species == species) at = i; // 중복: 그 모스링 위에 하트 (별이 올랐다)
+                if (w.moss[i].species == species) at = i; // 중복: 그 모스링 위에 ★
         }
     }
-    if (at < 0) return; // 정원에 없는 종류의 중복 — 도감에만 별
-    for (int k = 0; k < hearts; ++k) addHeart(w, w.moss[at].x + 6 + k * 4);
+    if (tier >= gacha::Legend) { w.shineT = kShineTicks; w.shineTier = tier; } // 전설·히든은 빛이 지나간다
+    if (arrives || at < 0) { // 정원에 오거나, 정원에 없는 종류의 중복이면 빈 곳에 씨앗만
+        Reveal r;
+        r.x = at >= 0 ? w.moss[at].x : w.rng.range(minX() + 2, art::W - art::mossling_size() - 3);
+        r.tier = tier;
+        r.moss = at;
+        r.isNew = isNew;
+        r.stars = stars;
+        w.reveals.push_back(r);
+        return;
+    }
+    Mossling& m = w.moss[at]; // 정원에 있는 종류의 중복: 바로 ★
+    m.badgeT = kBadgeTicks;
+    m.badgeNew = false;
+    m.badgeStars = stars;
+    addHeart(w, m.x + 8);
 }

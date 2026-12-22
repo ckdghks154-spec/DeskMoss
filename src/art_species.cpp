@@ -121,6 +121,72 @@ void draw_growth(int stage, int mossX, bool flip) {
     blit(s, x, surface_y(mossX + 10) - s.pix.h + 1, false);
 }
 
+namespace {
+// 등급 색: 일반 연두 · 희귀 청록 · 전설 금 · 히든 흰빛 (틱마다 무지개로 바뀜)
+Color tier_color(int tier, int tick) {
+    static constexpr Color kRainbow[4] = {pal::rgb(0xff9ac2), pal::rgb(0xffe08a), pal::rgb(0x9cf07a), pal::rgb(0x8fdcf7)};
+    switch (tier) {
+    case gacha::Rare: return pal::moss[2][1];
+    case gacha::Legend: return pal::coinHi;
+    case gacha::Hidden: return kRainbow[(tick / 2) % 4];
+    default: return pal::check;
+    }
+}
+} // namespace
+
+void draw_reveal(int mossX, int age, int tier, int tick) {
+    const int cx = mossX + 10, ground = surface_y(cx);
+    if (age < 6) { // 씨앗: 위에서 떨어진다 (갈색 2×3 + 새싹 점)
+        const int y = 2 + (ground - 6) * age / 5;
+        DrawRectangle(cx - 1, y, 2, 3, pal::woodSh);
+        DrawPixel(cx, y - 1, pal::moss[0][1]);
+        return;
+    }
+    const int k = age - 6, r = 2 + k * 2; // 터짐: 8방향 점이 퍼진다, 전설·히든은 점이 두 겹
+    const Color c = tier_color(tier, tick);
+    static constexpr int kDir[8][2] = {{1, 0}, {-1, 0}, {0, -1}, {1, -1}, {-1, -1}, {2, -1}, {-2, -1}, {0, -2}};
+    for (const auto& d : kDir) {
+        DrawPixel(cx + d[0] * r / 2, ground - 6 + d[1] * r / 2, c);
+        if (tier >= gacha::Legend) DrawPixel(cx + d[0] * r, ground - 6 + d[1] * r, c);
+    }
+}
+
+void draw_shine(int age, int tier) {
+    const int x0 = garden_x0(), span = W - x0;
+    const int x = x0 + span * age / 16;
+    Color c = tier_color(tier, age);
+    c.a = 90;
+    DrawRectangle(x, 0, 3, H, c);
+    c.a = 40;
+    DrawRectangle(x - 3, 0, 3, H, c);
+}
+
+void draw_badge(bool isNew, int stars, int mossX, int lift) {
+    const int cx = mossX + 10, y = surface_y(cx) - 28 - lift;
+    if (isNew) {
+        draw_new(cx - 5, y);
+        return;
+    }
+    ensure();
+    const Spr& star = gMark[1]; // 금별
+    blit(star, cx - 6, y - 1, false);
+    draw_number(stars, cx + 1, y);
+}
+
+void draw_star_aura(int stars, int mossX, int lift, int tick) {
+    if (stars < 2) return;
+    const int cx = mossX + 10, cy = surface_y(cx) - 10 - lift;
+    if (stars == 2) { // 가끔 머리 옆에 한 점
+        if (tick % 32 < 4) DrawPixel(cx + 7, cy - 5, pal::coinHi);
+        return;
+    }
+    static constexpr int kOrbit[8][2] = {{9, 0}, {6, -6}, {0, -9}, {-6, -6}, {-9, 0}, {-6, 5}, {0, 7}, {6, 5}};
+    for (int k = 0; k < 3; ++k) { // ★3: 세 점이 몸 둘레를 돈다
+        const auto& p = kOrbit[(tick / 3 + k * 3) % 8];
+        DrawPixel(cx + p[0], cy + p[1], k == 0 ? pal::coinHi : pal::coin);
+    }
+}
+
 void species_unload() {
     if (!gUploaded) return;
     for (Spr& s : gHead) unload(s);

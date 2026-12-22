@@ -22,16 +22,18 @@ Pix bakeDigit(const char* bits) {
 
 Spr gDigits[10];
 Spr gMax[3];
+Spr gNew[3];
 bool gBaked = false, gUploaded = false, gUploadedNight = false;
 
 void ensure() {
     if (!gBaked) {
         for (int d = 0; d < 10; ++d) gDigits[d].pix = bakeDigit(spr::DIGITS[d]);
         for (int d = 0; d < 3; ++d) gMax[d].pix = bakeDigit(spr::MAX_GLYPHS[d]);
+        for (int d = 0; d < 3; ++d) gNew[d].pix = bakeDigit(spr::NEW_GLYPHS[d]);
         gBaked = true;
     }
     if (gUploaded && gUploadedNight == night()) return;
-    for (Spr* arr : {gDigits, gMax}) {
+    for (Spr* arr : {gDigits, gMax, gNew}) {
         const int n = arr == gDigits ? 10 : 3;
         for (int i = 0; i < n; ++i) {
             if (gUploaded) unload(arr[i]);
@@ -50,6 +52,11 @@ void draw_number(long long n, int x, int y) {
     int len = 0;
     do { buf[len++] = static_cast<char>('0' + n % 10); n /= 10; } while (n && len < 20);
     for (int i = 0; i < len; ++i) blit(gDigits[buf[len - 1 - i] - '0'], x + i * 4, y, false);
+}
+
+void draw_new(int x, int y) {
+    ensure();
+    for (int i = 0; i < 3; ++i) blit(gNew[i], x + i * 4, y, false);
 }
 
 void draw_max(int x, int y) {
@@ -110,6 +117,7 @@ void detail::ui_unload() {
     if (!gUploaded) return;
     for (Spr& s : gDigits) unload(s);
     for (Spr& s : gMax) unload(s);
+    for (Spr& s : gNew) unload(s);
     gUploaded = false;
 }
 } // namespace art

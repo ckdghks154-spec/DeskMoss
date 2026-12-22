@@ -14,7 +14,7 @@ constexpr int kCommonPct = 80, kRarePct = 16, kLegendPct = 4; // 공개 확률 (
 constexpr int kPity = 4;          // 일반이 4번 연속이면 다음은 희귀 이상 확정
 constexpr int kMaxStars = 3;
 constexpr int kStarRefund = 100;  // ★3 이후 중복은 이슬 환급
-constexpr int kSeedBagPrice = 400; // 12마리를 채운 뒤 씨앗 주머니
+constexpr int kSeedBagPrice = 250; // 12마리를 채운 뒤 씨앗 주머니 — 35종 약 32일·전부 ★3 약 50일 (기획서 3장 시뮬레이션)
 
 Tier tier_of(int species);
 const char* name(int species, bool ko);

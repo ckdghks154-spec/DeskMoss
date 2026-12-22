@@ -61,4 +61,6 @@ inline const char* const DIGITS[10] = {
 };
 // 'MAX' 3×5 — 상점에서 다 산 품목의 가격 자리 (숫자와 같은 굽기·외곽선)
 inline const char* const MAX_GLYPHS[3] = {"101111111101101", "010101111101101", "101101010101101"};
+// 'NEW' 3×5 — 뽑기로 새 종류가 왔을 때 머리 위 (art_ui.cpp draw_new)
+inline const char* const NEW_GLYPHS[3] = {"110101101101101", "111100111100111", "101101111111101"};
 } // namespace spr

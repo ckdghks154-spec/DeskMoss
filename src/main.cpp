@@ -2,6 +2,7 @@
 //
 // 개발용 인자: --garden=N (정원 폭 64~320) --night / --day (낮밤 고정) --sleep (잠든 모습) --mosslings=N
 //             --demo (2초마다 이슬 1방울 — 화면 확인용) --grow=시간 (함께 자라기 시작 시간, 5·20 이면 새잎·꽃)
+//             --gacha-demo (4초마다 씨앗 주머니 1번 — 뽑기 연출 확인용, 이슬 안 씀)
 //             --snapshot=파일.png [--seed=N --ticks=N] (숨김 창으로 장면을 PNG 로 — 화면에 안 뜸)
 //             --hidden (실제 루프를 숨김 창으로 — CPU 측정용, 화면에 안 뜸)
 //             --count-test=초 (화면 없이 입력 횟수만 세서 %TEMP%\deskmoss-count.txt 에 기록)
@@ -54,6 +55,7 @@ struct Args {
     int ticks = 60;
     bool hidden = false;
     double growHours = 0;
+    bool gachaDemo = false;
 };
 
 Args ParseArgs(int argc, char** argv) {
@@ -67,6 +69,7 @@ Args ParseArgs(int argc, char** argv) {
         else if (!std::strcmp(argv[i], "--demo")) a.demo = true;
         else if (!std::strcmp(argv[i], "--hidden")) a.hidden = true;
         else if (!std::strncmp(argv[i], "--grow=", 7)) a.growHours = std::atof(argv[i] + 7);
+        else if (!std::strcmp(argv[i], "--gacha-demo")) a.gachaDemo = true;
         else if (!std::strncmp(argv[i], "--snapshot=", 11)) a.snapshot = argv[i] + 11;
         else if (!std::strncmp(argv[i], "--seed=", 7)) a.seed = static_cast<uint32_t>(std::atoi(argv[i] + 7));
         else if (!std::strncmp(argv[i], "--ticks=", 8)) a.ticks = std::atoi(argv[i] + 8);
@@ -153,7 +156,7 @@ int main(int argc, char** argv) {
         const gacha::Result r = gacha::roll(dex, ctx);
         eco.dew += r.refund; // ★3 뒤 중복은 이슬 환급
         eco.totalDew += r.refund;
-        world_receive(world, r.species, r.isNew, adopt);
+        world_receive(world, r.species, r.isNew, adopt, r.stars);
     };
     ShopState shop;
     shop_init(shop, dm_os_is_korean());
@@ -287,6 +290,7 @@ int main(int argc, char** argv) {
             world_add_drops(world, drops);
             if (world_tick(world, sleepy) > 0) sound::play_pick();
             decor_fx_tick(fx);
+            if (args.gachaDemo && tick % 32 == 0) drawSeed(false);
             if (tick % 8 == 0) steam_tick();
             if (tick % 80 == 0) art::set_night(night = IsNightNow(args)); // 10초마다 시계 확인
         }
@@ -294,7 +298,7 @@ int main(int argc, char** argv) {
         // 3) 그리기 (320×48 → 정수배 확대)
         BeginTextureMode(canvas);
         ClearBackground(BLANK);
-        scene_draw(world, eco.dew, tick, gMask, &garden, &fx, eco.puddle, &kit, eco.totalDew);
+        scene_draw(world, eco.dew, tick, gMask, &garden, &fx, eco.puddle, &kit, eco.totalDew, dex.stars);
         if (shop.open) shop_draw(shop, eco, garden);
         else if (shop.armedDecor >= 0) shop_draw_placement(shop, garden, tick);
         else if (showShopButton) shop_draw_button();

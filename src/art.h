@@ -42,6 +42,7 @@ void draw_mossling(const MossLook& look, int x, int lift, bool flip);
 void draw_props(int tick);                   // 바닥 소품 (정원 폭에 맞춰 자동 배치, 풀은 바람에 흔들림)
 void draw_ambient(int tick);                 // 낮: 나비 / 밤: 반딧불이
 void draw_number(long long n, int x, int y); // 3×5 숫자 + 외곽선, 글자 간격 4px
+void draw_new(int x, int y);
 void draw_max(int x, int y);                 // 'MAX' 3글자 (폭 11px), draw_number 와 같은 모양
 void draw_dew_counter(long long dew);        // 정원 왼쪽 위: 이슬 아이콘 + 개수
 int mossling_size();                  // 모스링 칸 크기 (20)
@@ -55,6 +56,11 @@ bool species_has_head(int species);
 void draw_species_head(int species, int mossX, int lift, int sq, bool flip, int tick);
 void species_unload();
 void draw_growth(int stage, int mossX, bool flip); // 함께 자라기 1 새잎 · 2 꽃, 발밑 뒤쪽 (growth.h)
+// 뽑기 연출 (world.h Reveal): age 0~5 씨앗 낙하, 6~11 등급 색으로 터짐. tier = gacha::Tier
+void draw_reveal(int mossX, int age, int tier, int tick);
+void draw_shine(int age, int tier);                     // 전설·히든: 정원을 가로지르는 빛
+void draw_badge(bool isNew, int stars, int mossX, int lift); // 머리 위 NEW 또는 ★n
+void draw_star_aura(int stars, int mossX, int lift, int tick); // ★2 가끔 반짝 · ★3 반짝임이 맴돈다
 
 // 상점·장식 (M4). 아이콘 순서 = 상점 품목 순서(넓히기·입양·장식 8종) + 버튼·체크·닫기
 enum Icon {
