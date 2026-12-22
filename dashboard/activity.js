@@ -1,6 +1,22 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:43:41+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "코드": 15,
+   "문서": 2,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(gacha): 모스링 뽑기 — 40종 등급·확률·히든·별, 씨앗 주머니·도감 (#43)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/a1b1b8845a42...2adf6f8dd1e2",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 18개 (코드 15 · 문서 2 · 테스트 1). feat(gacha): 모스링 뽑기 — 40종 등급·확률·히든·별, 씨앗 주머니·도감 (#43)"
+ },
+ {
   "at": "2026-12-22T13:41:32+09:00",
   "who": "marvelousjerry",
   "branch": "feat/mossling-gacha",
