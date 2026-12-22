@@ -4,6 +4,7 @@ void garden_init(Garden& g) {
     g.boughtExpand = 0;
     g.boughtAdopt = 0;
     g.owned = 0;
+    g.lanternLit = true;
     for (int8_t& c : g.placed) c = -1;
 }
 
@@ -46,8 +47,26 @@ int garden_placed_count(const Garden& g) {
     return n;
 }
 
-int64_t garden_price_expand(const Garden& g) { return econ::price_expand(g.boughtExpand); }
-int64_t garden_price_adopt(const Garden& g) { return econ::price_adopt(g.boughtAdopt); }
+namespace {
+int64_t discounted(const Garden& g, int64_t price) {
+    return g.is_placed(kGreenhouse) ? static_cast<int64_t>(static_cast<double>(price) * kGreenhouseDiscount) : price;
+}
+} // namespace
+
+int64_t garden_price_expand(const Garden& g) { return discounted(g, econ::price_expand(g.boughtExpand)); }
+int64_t garden_price_adopt(const Garden& g) { return discounted(g, econ::price_adopt(g.boughtAdopt)); }
+
+econ::Perks garden_perks(const Garden& g, bool night) {
+    econ::Perks p;
+    p.mushroom = g.is_placed(kMushroom);
+    if (g.is_placed(kPebble)) p.clickCooldown = 1;
+    if (g.is_placed(kWindmill)) p.passiveSec = 75;
+    if (night && g.lanternLit && g.is_placed(kLantern)) p.passiveSec /= 1.25;
+    p.puddle = g.is_placed(kPuddle);
+    if (g.is_placed(kFern)) p.softCapDew = 900;
+    if (g.is_placed(kBench)) p.bonusPerMoss = 0.09;
+    return p;
+}
 
 Buy garden_buy_expand(econ::State& s, Garden& g) {
     if (g.boughtExpand >= econ::kMaxExpand) return Buy::Maxed;

@@ -1,16 +1,21 @@
 #include "scene.h"
 
 #include "art.h"
+#include "decor_fx.h"
 #include "raylib.h"
 
-void scene_draw(const World& world, long long dew, int tick, uint8_t* mask, const Garden* garden) {
+void scene_draw(const World& world, long long dew, int tick, uint8_t* mask, const Garden* garden, const DecorFx* fx,
+                int puddle) {
     art::begin_scene(mask);
     art::draw_props(tick);
     if (garden) {
         int x0 = art::garden_x0();
         for (int c = 0; c < garden->cells(); ++c) {
             int d = garden_decor_at(*garden, c);
-            if (d >= 0) art::draw_decor(d, x0 + c * kCellW, tick);
+            if (d < 0) continue;
+            const int cx = x0 + c * kCellW;
+            art::draw_decor(d, cx, tick, fx ? decor_fx_lift(*fx, d) : 0, fx ? decor_fx_dx(*fx, d) : 0, garden->lanternLit);
+            if (d == kPuddle && puddle > 0) art::draw(art::DEW, cx + 5, art::surface_y(cx + 8) - 12 - (tick / 4) % 2);
         }
     }
     world_draw(world, tick);

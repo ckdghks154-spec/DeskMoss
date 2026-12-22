@@ -339,12 +339,12 @@ void draw_icon(Icon ic, int cx, int cy) {
     blit(s, cx - s.pix.w / 2, cy - s.pix.h / 2, false);
 }
 
-void draw_decor(int kind, int cellX, int tick) {
+void draw_decor(int kind, int cellX, int tick, int lift, int shiftX, bool lit) {
     if (kind < 0 || kind >= 8) return;
     const Spr& s = gIcons[ICON_MUSH + kind];
-    const int x = cellX + (16 - s.pix.w) / 2;
-    const int y = surface_y(cellX + 8) - s.pix.h + 1;
-    if (gNight && kind == 2) { // 작은 등불: 밤에 은은하게 빛난다 (기획안 5.3)
+    const int x = cellX + (16 - s.pix.w) / 2 + shiftX;
+    const int y = surface_y(cellX + 8) - s.pix.h + 1 - lift;
+    if (gNight && kind == 2 && lit) { // 작은 등불: 밤에 은은하게 빛난다 (기획안 5.3)
         Color glow = pal::lamp;
         glow.a = (tick % 16 < 8) ? 64 : 40;
         const int gx = x + s.pix.w / 2, gy = y + 5;

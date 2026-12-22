@@ -51,7 +51,8 @@ enum Icon {
     ICON_SHOP, ICON_CHECK, ICON_CLOSE, ICON_COUNT
 };
 void draw_icon(Icon ic, int cx, int cy);            // 가운데 정렬, 클릭 마스크 포함
-void draw_decor(int kind, int cellX, int tick);     // 장식 0~7을 칸 가운데 땅 위에. 등불은 밤에 빛난다
+// 장식 0~7을 칸 가운데 땅 위에. 등불은 밤에 켜져 있으면(lit) 빛난다. lift·dx: 클릭 반응 흔들림
+void draw_decor(int kind, int cellX, int tick, int lift = 0, int dx = 0, bool lit = true);
 void draw_panel(int x, int y, int w, int h);        // 상점 패널 배경 (클릭 마스크 포함)
 void draw_highlight(int x, int y, int w, int h, bool ok); // 상점 칸 강조: ok=초록, 아니면 빨강
 void draw_placement_cursor(int cellX, int tick, bool ok); // 장식 놓을 칸 표시 (ok=놓을 수 있음)

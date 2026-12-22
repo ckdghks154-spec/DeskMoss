@@ -27,6 +27,19 @@ constexpr int kGardenMaxW = kGardenStartW + kMaxExpand * kGardenStep; // 320
 constexpr int kDecorCount = 8;
 int64_t price_decor(int kind);     // kind 0~7, 범위 밖이면 -1
 
+// 장식 효과 (놓여 있을 때만 켜짐 — garden_perks() 가 만든다). 기본값 = 장식 없음
+constexpr double kMushroomCooldown = 300;   // 버섯 클릭 +1, 5분
+constexpr double kPuddleSec = 270;          // 물웅덩이: 자리 비운 동안 4분 30초마다 1방울 고임
+constexpr int kPuddleMax = 20;              //   최대 20방울
+struct Perks {
+    double clickCooldown = kClickBonusCooldown; // 조약돌 → 1초
+    double passiveSec = kPassiveSec;            // 풍차 → 75초, 밤에 켠 등불 → ÷1.25
+    int softCapDew = kSoftCapDew;               // 고사리 → 900
+    double bonusPerMoss = kBonusPerMossling;    // 나무 의자 → 0.09
+    bool mushroom = false;                      // 버섯 클릭 보너스
+    bool puddle = false;                        // 물웅덩이 고임
+};
+
 struct State {
     int64_t dew = 0;          // 보유 이슬
     double frac = 0;          // 보너스 소수점 누적
@@ -40,14 +53,24 @@ struct State {
     double lastClickBonus = -1e9;
     int64_t totalInputs = 0;  // 누적 통계 (세이브·업적용)
     int64_t totalDew = 0;
+    double lastMushroom = -1e9; // 버섯 클릭 쿨다운
+    int puddle = 0;             // 웅덩이에 고인 이슬 (클릭하면 수확)
+    double puddleAcc = 0;
 };
 
 // 입력 n번이 들어왔다. now = 초, dayKey = 날짜. 반환: 새로 생긴 "기본" 이슬 방울 수 (화면에 떨어뜨릴 개수)
-int on_inputs(State& s, int n, double now, int dayKey, int mosslings);
+int on_inputs(State& s, int n, double now, int dayKey, int mosslings, const Perks& p = {});
 
 // 시간이 dt 초 흘렀다. 쓰는 중이면 90초마다 1방울. 반환: 새 방울 수
-int on_time(State& s, double dt, double now, int mosslings);
+// 쓰는 중이 아니면(자리 비움) 물웅덩이가 있을 때 웅덩이에 고인다
+int on_time(State& s, double dt, double now, int mosslings, const Perks& p = {});
 
 // 이슬을 직접 클릭. 쿨다운이 지났으면 +1 하고 true
-bool on_click_dew(State& s, double now);
+bool on_click_dew(State& s, double now, const Perks& p = {});
+
+// 버섯 클릭: 버섯이 놓여 있고 5분 쿨다운이 지났으면 +1 하고 true
+bool on_click_mushroom(State& s, double now, const Perks& p);
+
+// 물웅덩이 클릭: 고인 이슬을 모두 보유량에 더하고 그 수를 돌려준다
+int collect_puddle(State& s);
 } // namespace econ

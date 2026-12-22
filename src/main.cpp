@@ -11,6 +11,7 @@
 #include <ctime>
 
 #include "art.h"
+#include "decor_fx.h"
 #include "econ.h"
 #include "garden.h"
 #include "input_counter.h"
@@ -123,13 +124,15 @@ int main(int argc, char** argv) {
 
     RenderTexture2D canvas = LoadRenderTexture(art::W, art::H);
     SetTextureFilter(canvas.texture, TEXTURE_FILTER_POINT);
-    art::init(args.garden, IsNightNow(args));
+    bool night = IsNightNow(args);
+    art::init(args.garden, night);
 
     World world;
     world_init(world, args.mosslings, static_cast<uint32_t>(std::time(nullptr)));
     econ::State eco; // 저장·불러오기는 M5
     Garden garden;   // 구매·장식 배치도 M5 에서 저장한다
     garden_init(garden);
+    DecorFx fx; // 장식 클릭 반응
     ShopState shop;
     shop_init(shop, dm_os_is_korean());
     const int baseMoss = args.mosslings; // 입양할 때마다 +1
@@ -196,10 +199,14 @@ int main(int argc, char** argv) {
                 } else {
                     // 이슬 직접 클릭: +1 (쿨다운 2초)
                     int i = world_dew_at(world, ix, iy);
+                    const int decor = i < 0 ? decor_at(garden, ix, iy) : -1;
                     if (i >= 0) {
-                        econ::on_click_dew(eco, GetTime());
+                        econ::on_click_dew(eco, GetTime(), garden_perks(garden, night));
                         world_pop_dew(world, i);
                         sound::play_pick();
+                    } else if (decor >= 0 &&
+                               decor_click(decor, eco, garden, world, fx, GetTime(), garden_perks(garden, night))) {
+                        sound::play_pick(); // 장식 반응 (버섯 +1 · 등불 · 웅덩이 수확 · 의자 하트)
                     }
                 }
             }
@@ -241,18 +248,20 @@ int main(int argc, char** argv) {
             ++tick;
             double now = GetTime();
             int n = (int)world.moss.size();
-            int drops = econ::on_inputs(eco, dm_input_take(), now, DayKey(), n);
-            drops += econ::on_time(eco, kTick, now, n);
+            const econ::Perks perks = garden_perks(garden, night); // 놓인 장식 효과
+            int drops = econ::on_inputs(eco, dm_input_take(), now, DayKey(), n, perks);
+            drops += econ::on_time(eco, kTick, now, n, perks);
             if (args.demo && tick % 16 == 0) { ++drops; ++eco.dew; }
             world_add_drops(world, drops);
             if (world_tick(world, sleepy) > 0) sound::play_pick();
-            if (tick % 80 == 0) art::set_night(IsNightNow(args)); // 10초마다 시계 확인
+            decor_fx_tick(fx);
+            if (tick % 80 == 0) art::set_night(night = IsNightNow(args)); // 10초마다 시계 확인
         }
 
         // 3) 그리기 (320×48 → 정수배 확대)
         BeginTextureMode(canvas);
         ClearBackground(BLANK);
-        scene_draw(world, eco.dew, tick, gMask, &garden);
+        scene_draw(world, eco.dew, tick, gMask, &garden, &fx, eco.puddle);
         if (shop.open) shop_draw(shop, eco, garden);
         else if (shop.armedDecor >= 0) shop_draw_placement(shop, garden, tick);
         else if (showShopButton) shop_draw_button();

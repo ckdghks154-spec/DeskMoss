@@ -7,7 +7,10 @@
 
 // 320×48 RenderTexture 안에서 호출. mask 는 클릭 판정용 (nullptr 가능)
 // garden 이 있으면 놓인 장식도 그린다 (스냅샷은 nullptr)
-void scene_draw(const World& world, long long dew, int tick, uint8_t* mask, const Garden* garden = nullptr);
+struct DecorFx;
+// fx: 장식 클릭 흔들림, puddle: 웅덩이에 고인 이슬 수 (있으면 웅덩이 위에 이슬이 맺혀 보인다)
+void scene_draw(const World& world, long long dew, int tick, uint8_t* mask, const Garden* garden = nullptr,
+                const DecorFx* fx = nullptr, int puddle = 0);
 
 struct SnapshotArgs {
     const char* path = nullptr; // 쓸 PNG 경로

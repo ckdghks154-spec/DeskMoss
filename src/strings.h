@@ -10,5 +10,17 @@ inline const char* const ITEM_EN[kItemCount] = {
     "Expand garden", "Adopt a mossling", "Mushroom", "Pebble", "Little lantern", "Puddle",
     "Fern", "Wooden bench", "Windmill", "Glass greenhouse",
 };
+// 툴팁 둘째 부분: 효과 (장식은 정원에 놓여 있을 때만 — garden_perks())
+inline const char* const DESC_KO[kItemCount] = {
+    "이끼 +16px", "이슬 획득 +8%", "클릭하면 이슬 +1 (5분마다)", "이슬 클릭 대기 1초",
+    "밤에 켜 두면 기본 이슬 +25%", "자리 비운 동안 이슬이 고임", "하루 입력 이슬 900까지 빠르게",
+    "모스링 보너스 +9%", "기본 이슬 75초마다", "넓히기·입양 10% 할인",
+};
+inline const char* const DESC_EN[kItemCount] = {
+    "Moss +16px", "Dew +8%", "Click: +1 dew (every 5 min)", "Dew click cooldown 1s",
+    "Lit at night: base dew +25%", "Collects dew while you're away", "Daily input dew cap 900",
+    "Mossling bonus +9%", "Base dew every 75s", "Expand & adopt 10% off",
+};
+inline const char* desc(int i, bool ko) { return (i < 0 || i >= kItemCount) ? "" : (ko ? DESC_KO[i] : DESC_EN[i]); }
 inline const char* item(int i, bool ko) { return (i < 0 || i >= kItemCount) ? "" : (ko ? ITEM_KO[i] : ITEM_EN[i]); }
 } // namespace str

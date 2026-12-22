@@ -159,3 +159,5 @@ void world_pop_dew(World& w, int index) {
     addHeart(w, d.x);
     w.dews.erase(w.dews.begin() + index);
 }
+
+void world_add_heart(World& w, int x) { addHeart(w, x); }

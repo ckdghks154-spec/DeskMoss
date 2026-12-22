@@ -60,6 +60,7 @@ add_executable(DeskMoss WIN32
   src/world.cpp
   src/econ.cpp
   src/garden.cpp
+  src/decor_fx.cpp
   src/shop.cpp
   src/input_counter.cpp
   src/scene.cpp
@@ -94,3 +95,8 @@ if(MSVC)
   target_compile_options(test_strip_drag PRIVATE /W4 /utf-8)
 endif()
 add_test(NAME strip_drag COMMAND test_strip_drag)
+add_executable(test_decor tests/test_decor.cpp src/garden.cpp src/econ.cpp)
+if(MSVC)
+  target_compile_options(test_decor PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME decor COMMAND test_decor)

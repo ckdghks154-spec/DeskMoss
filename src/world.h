@@ -36,3 +36,4 @@ bool world_all_asleep(const World& w);
 // 클릭 판정: (x, y) 내부 좌표에 있는 이슬 번호, 없으면 -1
 int world_dew_at(const World& w, int x, int y);
 void world_pop_dew(World& w, int index); // 사라지며 하트
+void world_add_heart(World& w, int x);    // x 위 땅에서 하트가 떠오른다 (장식 클릭)

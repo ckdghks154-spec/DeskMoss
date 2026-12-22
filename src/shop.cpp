@@ -1,5 +1,7 @@
 #include "shop.h"
 
+#include <cstdio>
+
 #include <algorithm>
 #include <vector>
 
@@ -49,8 +51,9 @@ void ensure_font() {
     gFontTried = true;
     // 품목 이름에 쓰이는 글자 코드포인트만 모아 온다 (한글 전체를 불러오면 메모리를 많이 쓴다)
     std::vector<int> cps;
-    for (int i = 0; i < str::kItemCount; ++i) {
-        const unsigned char* p = reinterpret_cast<const unsigned char*>(str::item(i, gKo));
+    for (int i = 0; i < str::kItemCount * 2 + 1; ++i) { // 이름 · 설명 · 구분자
+        const char* text = i < str::kItemCount ? str::item(i, gKo) : (i < str::kItemCount * 2 ? str::desc(i - str::kItemCount, gKo) : " · ");
+        const unsigned char* p = reinterpret_cast<const unsigned char*>(text);
         while (*p) {
             int cp, n;
             if (*p < 0x80) { cp = *p; n = 1; }
@@ -117,7 +120,8 @@ void shop_draw_tooltip(const ShopState& s, int scale, int winW, int winH) {
     if (!s.open || s.hoverItem < 0) return;
     ensure_font();
     if (gFont.texture.id == 0) return; // 글꼴이 없으면 툴팁만 생략 (아이콘·가격은 그대로)
-    const char* name = str::item(s.hoverItem, gKo);
+    char name[160];
+    std::snprintf(name, sizeof name, "%s · %s", str::item(s.hoverItem, gKo), str::desc(s.hoverItem, gKo));
     const float fs = static_cast<float>(9 * scale);
     const Vector2 tw = MeasureTextEx(gFont, name, fs, 1.0f);
     const float x = (static_cast<float>(winW) - tw.x) * 0.5f;
