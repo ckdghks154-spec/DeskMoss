@@ -1,6 +1,22 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:25:37+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-decor-motion",
+  "n": 2,
+  "areas": {
+   "코드": 4,
+   "테스트": 1
+  },
+  "titles": [
+   "fix(art): 장식 움직임 검토 반영 — 밤 등불 빛살, 온실 김, 물웅덩이 둑",
+   "test(art): 무당벌레가 돌에 가려지는 높이까지 검사"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/ab25dafe0a29...d1ac7c0771f8",
+  "summary": "sik8h 님이 feat/art-decor-motion 에 커밋 2개 — 파일 5개 (코드 4 · 테스트 1). fix(art): 장식 움직임 검토 반영 — 밤 등불 빛살, 온실 김, 물웅덩이 둑 / test(art): 무당벌레가 돌에 가려지는 높이까지 검사"
+ },
+ {
   "at": "2026-12-22T13:23:42+09:00",
   "who": "sik8h",
   "branch": "feat/art-flower-density",
