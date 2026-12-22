@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T09:27:44+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-achievements",
+  "n": 1,
+  "areas": {
+   "코드": 2,
+   "테스트": 2
+  },
+  "titles": [
+   "fix(achievements): 검토 반영 — 범위를 벗어난 달성 비트는 0 으로 읽어 다시 판정"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/c80ce6486d4b...8182ab1de70a",
+  "summary": "sik8h 님이 feat/m5-achievements 에 커밋 1개 — 파일 4개 (코드 2 · 테스트 2). fix(achievements): 검토 반영 — 범위를 벗어난 달성 비트는 0 으로 읽어 다시 판정"
+ },
+ {
   "at": "2026-12-22T09:23:24+09:00",
   "who": "sik8h",
   "branch": "feat/m5-achievements",
