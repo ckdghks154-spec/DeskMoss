@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T12:55:06+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/m4-shop-max",
+  "n": 1,
+  "areas": {
+   "코드": 4
+  },
+  "titles": [
+   "feat(shop-ui): 다 산 품목·보유 장식은 가격 대신 MAX 표시"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/33635de2cc7c",
+  "summary": "marvelousjerry 님이 feat/m4-shop-max 에 커밋 1개 — 파일 4개 (코드 4). feat(shop-ui): 다 산 품목·보유 장식은 가격 대신 MAX 표시"
+ },
+ {
   "at": "2026-12-22T11:27:13+09:00",
   "who": "sik8h",
   "branch": "feat/art-mossling-12",
