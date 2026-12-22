@@ -54,13 +54,13 @@ jobs:
           Copy-Item build/Release/DeskMoss.exe shots-bin/
           Copy-Item mesa/x64/*.dll shots-bin/
           $env:GALLIUM_DRIVER = "llvmpipe"
-          powershell -NoProfile -File tools/store-shots.ps1 -Exe (Resolve-Path shots-bin/DeskMoss.exe) -Out (Join-Path $PWD store-shots)
+          powershell -NoProfile -File tools/store-shots.ps1 -Exe (Resolve-Path shots-bin/DeskMoss.exe) -Out (Join-Path $PWD store-shots) -Frames
       - name: 상점 스크린샷 아티팩트 (7일 보관)
         if: steps.shots.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: store-shots
-          path: store-shots/*.png
+          path: store-shots/
           retention-days: 7
       - name: PR 빌드 exe 아티팩트 업로드 (7일 보관)
         if: github.event_name == 'pull_request'

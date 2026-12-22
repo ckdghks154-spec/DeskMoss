@@ -1,6 +1,7 @@
 ﻿param(
   [string]$Exe = "",
-  [string]$Out = ""
+  [string]$Out = "",
+  [switch]$Frames # 씨앗 연출 프레임도 (Out\frames\reveal-NN.png) — 움짤은 tools/creatures/reveal_gif.py
 )
 # Steam 상점 스크린샷 (1920×1080) — 게임을 숨김 창 스냅샷으로 찍어 바탕화면 모형 위 작업표시줄 바로 위에 놓는다.
 # 화면에 아무것도 안 뜬다. 사용: powershell -File tools\store-shots.ps1   → docs\art\store-shots\*.png
@@ -54,4 +55,15 @@ foreach ($s in $shots) {
   $bmp.Save($dest, [System.Drawing.Imaging.ImageFormat]::Png)
   $g.Dispose(); $bmp.Dispose(); $img.Dispose()
   "저장: $dest"
+}
+
+if ($Frames) {
+  $fd = Join-Path $Out "frames"
+  New-Item -ItemType Directory -Force $fd | Out-Null
+  for ($t = 0; $t -le 34; $t++) { # 등장 1.5초 + 전설 빛 2초 + 여유
+    $png = Join-Path $fd ("reveal-{0:D2}.png" -f $t)
+    $p = Start-Process $Exe -ArgumentList "--snapshot=$png --scale=4 --day --garden=128 --mosslings=2 --species=32 --ticks=$t --seed=5" -PassThru -Wait -NoNewWindow
+    if ($p.ExitCode -ne 0) { throw "프레임 $t 실패 (exit $($p.ExitCode))" }
+  }
+  "프레임: $fd"
 }

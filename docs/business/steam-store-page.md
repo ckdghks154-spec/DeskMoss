@@ -108,6 +108,7 @@ Desk Moss is a tiny moss garden that lives right above your taskbar.
 
 - [ ] 캡슐: 헤더 · 작은 · 메인 · 세로 · 라이브러리(캡슐·히어로·로고) — 초안 5종 `docs/art/capsules/` (`python tools/creatures/capsules.py`), 히어로·로고 초안도 같은 곳
 - [ ] 스크린샷 5장 이상 — 실제 게임 화면 (작업표시줄 위 띠가 보이게, 낮·밤·상점·도감·꾸미기)
+- [ ] 긴 설명 '모스링 40종' 단락 옆 움짤: `docs/art/store-shots/reveal.gif` (실제 게임 렌더, 씨앗 → 달토끼 등장 → 전설 빛). 다시 만들기: `python tools/creatures/reveal_gif.py <frames 폴더>`
 - [ ] (선택) 짧은 트레일러
 
 ## 7. 확인할 것
