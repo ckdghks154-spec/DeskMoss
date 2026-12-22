@@ -1,6 +1,22 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T00:36:47+09:00",
+  "who": "sik8h",
+  "branch": "fix/real-run-dpi",
+  "n": 1,
+  "areas": {
+   "문서": 1,
+   "대시보드": 1,
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "test: 실제 실행 검사를 화면 배율 125% PC 에서도 통과하게, 두 번째 PC 실측 기록"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/a2bdfe8ebbae",
+  "summary": "sik8h 님이 fix/real-run-dpi 에 커밋 1개 — 파일 3개 (문서 1 · 대시보드 1 · 빌드·자동화 1). test: 실제 실행 검사를 화면 배율 125% PC 에서도 통과하게, 두 번째 PC 실측 기록"
+ },
+ {
   "at": "2026-12-22T23:15:34+09:00",
   "who": "marvelousjerry",
   "branch": "main",
