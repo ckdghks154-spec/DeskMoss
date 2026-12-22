@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T16:43:39+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "문서": 1
+  },
+  "titles": [
+   "docs(store): 상점 설명에 희귀 생물·씨앗 연출·도감 데려오기 반영 (#59)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/398f23ddc695...62fae48dd4da",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 1개 (문서 1). docs(store): 상점 설명에 희귀 생물·씨앗 연출·도감 데려오기 반영 (#59)"
+ },
+ {
   "at": "2026-12-22T16:43:29+09:00",
   "who": "marvelousjerry",
   "branch": "main",
