@@ -1,0 +1,115 @@
+// 숫자·상점 UI 그리기 (art.cpp 가 400줄 제한에 닿아 분리, 2026-12-22). 클릭 마스크는 detail::mask().
+// 숫자 글꼴은 처음 쓸 때 굽고, 낮·밤이 바뀔 때만 다시 올린다 (art_kit.cpp 와 같은 방식).
+#include <initializer_list>
+
+#include "art.h"
+#include "art_internal.h"
+#include "palette.h"
+#include "sprites.h"
+
+namespace art {
+using namespace detail;
+namespace {
+Pix bakeDigit(const char* bits) {
+    Pix p;
+    p.w = 3;
+    p.h = 5;
+    p.px.assign(p.w * p.h, kClear);
+    for (int i = 0; i < 15; ++i)
+        if (bits[i] == '1') p.px[i] = pal::ui; // 판 위에 그리므로 외곽선 없음 (Q7)
+    return p;
+}
+
+Spr gDigits[10];
+Spr gMax[3];
+bool gBaked = false, gUploaded = false, gUploadedNight = false;
+
+void ensure() {
+    if (!gBaked) {
+        for (int d = 0; d < 10; ++d) gDigits[d].pix = bakeDigit(spr::DIGITS[d]);
+        for (int d = 0; d < 3; ++d) gMax[d].pix = bakeDigit(spr::MAX_GLYPHS[d]);
+        gBaked = true;
+    }
+    if (gUploaded && gUploadedNight == night()) return;
+    for (Spr* arr : {gDigits, gMax}) {
+        const int n = arr == gDigits ? 10 : 3;
+        for (int i = 0; i < n; ++i) {
+            if (gUploaded) unload(arr[i]);
+            arr[i].tex = upload(arr[i].pix);
+        }
+    }
+    gUploaded = true;
+    gUploadedNight = night();
+}
+} // namespace
+
+void draw_number(long long n, int x, int y) {
+    ensure();
+    if (n < 0) n = 0;
+    char buf[24];
+    int len = 0;
+    do { buf[len++] = static_cast<char>('0' + n % 10); n /= 10; } while (n && len < 20);
+    for (int i = 0; i < len; ++i) blit(gDigits[buf[len - 1 - i] - '0'], x + i * 4, y, false);
+}
+
+void draw_max(int x, int y) {
+    ensure();
+    for (int i = 0; i < 3; ++i) blit(gMax[i], x + i * 4, y, false);
+}
+
+void draw_dew_counter(long long dew) {
+    // 받침 판 (Q7): 모서리를 깎은 어두운 판 위에 아이콘 + 숫자
+    int digits = 1;
+    for (long long v = dew; v >= 10; v /= 10) ++digits;
+    int x = garden_x0() + 2, y = 1, w = 10 + digits * 4 + 1, h = 9;
+    DrawRectangle(x + 1, y, w - 2, h, pal::panelEdge);
+    DrawRectangle(x, y + 1, w, h - 2, pal::panelEdge);
+    DrawRectangle(x + 1, y + 1, w - 2, h - 2, pal::panel);
+    if (mask())
+        for (int j = 0; j < h; ++j)
+            for (int i = 0; i < w; ++i) mask()[(y + j) * W + x + i] = 1;
+    draw(DEW, x + 1, y + 1);
+    draw_number(dew, x + 8, y + 2);
+}
+
+void draw_panel(int x, int y, int w, int h) {
+    DrawRectangle(x, y, w, h, pal::panelBg);
+    DrawRectangleLines(x, y, w, h, pal::panelLine);
+    if (!mask()) return;
+    for (int j = 0; j < h; ++j)
+        for (int i = 0; i < w; ++i) {
+            int X = x + i, Y = y + j;
+            if (X >= 0 && Y >= 0 && X < W && Y < H) mask()[Y * W + X] = 1;
+        }
+}
+
+void draw_highlight(int x, int y, int w, int h, bool ok) {
+    DrawRectangle(x, y, w, h, ok ? pal::cellOk : pal::cellNo);
+    DrawRectangleLines(x, y, w, h, ok ? pal::check : pal::heart);
+    if (!mask()) return;
+    for (int j = 0; j < h; ++j)
+        for (int i = 0; i < w; ++i) {
+            int X = x + i, Y = y + j;
+            if (X >= 0 && Y >= 0 && X < W && Y < H) mask()[Y * W + X] = 1;
+        }
+}
+
+void draw_placement_cursor(int cellX, int tick, bool ok) {
+    Color fill = ok ? pal::check : pal::heart;
+    Color c = (tick % 8 < 4) ? pal::ui : fill;
+    fill.a = 36;
+    DrawRectangle(cellX, 6, 16, 41, fill);
+    DrawRectangleLines(cellX, 6, 16, 41, c);
+    if (!mask()) return;
+    if (cellX < 0 || cellX + 16 > W) return;
+    for (int Y = 6; Y < H; ++Y)
+        for (int X = cellX; X < cellX + 16; ++X) mask()[Y * W + X] = 1;
+}
+
+void detail::ui_unload() {
+    if (!gUploaded) return;
+    for (Spr& s : gDigits) unload(s);
+    for (Spr& s : gMax) unload(s);
+    gUploaded = false;
+}
+} // namespace art

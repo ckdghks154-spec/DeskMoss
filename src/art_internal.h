@@ -1,5 +1,5 @@
 #pragma once
-// art.cpp · art_env.cpp 가 함께 쓰는 내부 도구. 다른 곳에서 include 하지 않는다.
+// art.cpp · art_env.cpp · art_ui.cpp · art_kit.cpp · art_species.cpp 가 함께 쓰는 내부 도구. 다른 곳에서 include 하지 않는다.
 #include <cstdint>
 #include <cstring>
 #include <vector>
@@ -49,6 +49,8 @@ template <size_t N, size_t M> Pix bake(const char* const (&rows)[N], const Key (
 }
 
 bool night();
+uint8_t* mask(); // 지금 장면의 클릭 마스크 (W*H, 없으면 nullptr)
+void ui_unload(); // art_ui.cpp 숫자 텍스처 해제 (shutdown)
 Texture2D upload(const Pix& p, bool softNight = false); // 밤이면 밤 색으로 바꿔 GPU 로
 void blit(const Spr& s, int x, int y, bool flip);         // 그리기 + 클릭 마스크
 void unload(Spr& s);

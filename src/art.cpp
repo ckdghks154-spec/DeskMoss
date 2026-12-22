@@ -1,5 +1,5 @@
 // 시안 A (docs/art/art-board.html) 를 C++ 로 옮긴 것 + 품질 기준(docs/art/quality-bar.md) 개선.
-// 이 파일: 상태·굽기·모스링·숫자·UI. 이끼 바닥·소품·나비는 art_env.cpp.
+// 이 파일: 상태·굽기·모스링·장식. 숫자·상점 UI 는 art_ui.cpp, 이끼 바닥·소품·나비는 art_env.cpp.
 #include "art.h"
 
 #include <cmath>
@@ -19,8 +19,6 @@ int gGardenW = 64;
 int gSurf[W];
 Spr gStatic[SPRITE_COUNT];
 Spr gIcons[ICON_COUNT];
-Spr gDigits[10];
-Spr gMax[3];
 std::unordered_map<int, Spr> gMoss;
 uint8_t* gMask = nullptr;
 
@@ -104,16 +102,6 @@ int mossKey(const MossLook& o) {
     return (o.v & 3) | ((o.sq + 1) << 2) | (o.eyes << 4) | (o.foot << 6) | (o.sway << 8) | ((o.look + 1) << 9) | (o.sprout ? 0 : 1 << 11);
 }
 
-Pix bakeDigit(const char* bits) {
-    Pix p;
-    p.w = 3;
-    p.h = 5;
-    p.px.assign(p.w * p.h, kClear);
-    for (int i = 0; i < 15; ++i)
-        if (bits[i] == '1') p.px[i] = pal::ui; // 판 위에 그리므로 외곽선 없음 (Q7)
-    return p;
-}
-
 void buildStatic() {
     using namespace pal;
     gStatic[DEW].pix = bake(spr::DEW, {Key{'A', dew}, Key{'a', dewSh}, Key{'W', eyeHi}}, dewOl);
@@ -135,8 +123,6 @@ void buildStatic() {
     gStatic[PEBBLE].pix = bake(spr::PEBBLE, {Key{'s', stone}, Key{'S', stoneSh}}, stOl);
     gStatic[BFLY_A].pix = bake(spr::BFLY_A, {Key{'y', bfly}, Key{'Y', bflyB}, Key{'b', bflyOl}}, bflyOl);
     gStatic[BFLY_B].pix = bake(spr::BFLY_B, {Key{'y', bfly}, Key{'Y', bflyB}, Key{'b', bflyOl}}, bflyOl);
-    for (int d = 0; d < 10; ++d) gDigits[d].pix = bakeDigit(spr::DIGITS[d]);
-    for (int d = 0; d < 3; ++d) gMax[d].pix = bakeDigit(spr::MAX_GLYPHS[d]);
 }
 
 void buildIcons() {
@@ -163,8 +149,6 @@ void buildIcons() {
 
 void unloadAll() {
     for (Spr& s : gStatic) unload(s);
-    for (Spr& s : gDigits) unload(s);
-    for (Spr& s : gMax) unload(s);
     for (auto& kv : gMoss) unload(kv.second);
     for (Spr& s : gIcons) unload(s);
     gMoss.clear();
@@ -174,13 +158,13 @@ void unloadAll() {
 void uploadAll() {
     for (Spr& s : gStatic) s.tex = upload(s.pix);
     for (Spr& s : gIcons) s.tex = upload(s.pix);
-    for (Spr& s : gDigits) s.tex = upload(s.pix);
-    for (Spr& s : gMax) s.tex = upload(s.pix);
     env_upload();
 }
 } // namespace
 
 namespace detail {
+uint8_t* mask() { return gMask; }
+
 Pix bake(const char* const* rows, int n, const Key* keys, int nk, Color ol) {
     Pix p;
     p.w = static_cast<int>(std::strlen(rows[0])) + 2;
@@ -250,7 +234,10 @@ void init(int gardenWidth, bool isNight) {
     uploadAll();
 }
 
-void shutdown() { unloadAll(); }
+void shutdown() {
+    unloadAll();
+    ui_unload();
+}
 
 void set_theme(int theme) { if (theme != gTheme) { gTheme = theme; unloadAll(); uploadAll(); } }
 
@@ -313,33 +300,6 @@ void draw_mossling(const MossLook& look, int x, int lift, bool flip) {
     blit(sp, x, sy - sp.pix.h + 1 - lift, flip);
 }
 
-void draw_number(long long n, int x, int y) {
-    if (n < 0) n = 0;
-    char buf[24];
-    int len = 0;
-    do { buf[len++] = static_cast<char>('0' + n % 10); n /= 10; } while (n && len < 20);
-    for (int i = 0; i < len; ++i) blit(gDigits[buf[len - 1 - i] - '0'], x + i * 4, y, false);
-}
-
-void draw_max(int x, int y) {
-    for (int i = 0; i < 3; ++i) blit(gMax[i], x + i * 4, y, false);
-}
-
-void draw_dew_counter(long long dew) {
-    // 받침 판 (Q7): 모서리를 깎은 어두운 판 위에 아이콘 + 숫자
-    int digits = 1;
-    for (long long v = dew; v >= 10; v /= 10) ++digits;
-    int x = garden_x0() + 2, y = 1, w = 10 + digits * 4 + 1, h = 9;
-    DrawRectangle(x + 1, y, w - 2, h, pal::panelEdge);
-    DrawRectangle(x, y + 1, w, h - 2, pal::panelEdge);
-    DrawRectangle(x + 1, y + 1, w - 2, h - 2, pal::panel);
-    if (gMask)
-        for (int j = 0; j < h; ++j)
-            for (int i = 0; i < w; ++i) gMask[(y + j) * W + x + i] = 1;
-    blit(gStatic[DEW], x + 1, y + 1, false);
-    draw_number(dew, x + 8, y + 2);
-}
-
 void draw_icon(Icon ic, int cx, int cy) {
     if (ic < 0 || ic >= ICON_COUNT) return;
     const Spr& s = gIcons[ic];
@@ -364,37 +324,4 @@ void draw_decor(int kind, int cellX, int tick, int lift, int shiftX, bool lit) {
     blit(s, x, y, false);
 }
 
-void draw_panel(int x, int y, int w, int h) {
-    DrawRectangle(x, y, w, h, pal::panelBg);
-    DrawRectangleLines(x, y, w, h, pal::panelLine);
-    if (!gMask) return;
-    for (int j = 0; j < h; ++j)
-        for (int i = 0; i < w; ++i) {
-            int X = x + i, Y = y + j;
-            if (X >= 0 && Y >= 0 && X < W && Y < H) gMask[Y * W + X] = 1;
-        }
-}
-
-void draw_highlight(int x, int y, int w, int h, bool ok) {
-    DrawRectangle(x, y, w, h, ok ? pal::cellOk : pal::cellNo);
-    DrawRectangleLines(x, y, w, h, ok ? pal::check : pal::heart);
-    if (!gMask) return;
-    for (int j = 0; j < h; ++j)
-        for (int i = 0; i < w; ++i) {
-            int X = x + i, Y = y + j;
-            if (X >= 0 && Y >= 0 && X < W && Y < H) gMask[Y * W + X] = 1;
-        }
-}
-
-void draw_placement_cursor(int cellX, int tick, bool ok) {
-    Color fill = ok ? pal::check : pal::heart;
-    Color c = (tick % 8 < 4) ? pal::ui : fill;
-    fill.a = 36;
-    DrawRectangle(cellX, 6, 16, 41, fill);
-    DrawRectangleLines(cellX, 6, 16, 41, c);
-    if (!gMask) return;
-    if (cellX < 0 || cellX + 16 > W) return;
-    for (int Y = 6; Y < H; ++Y)
-        for (int X = cellX; X < cellX + 16; ++X) gMask[Y * W + X] = 1;
-}
 } // namespace art

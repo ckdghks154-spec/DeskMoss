@@ -62,6 +62,7 @@ add_executable(DeskMoss WIN32
   src/garden.cpp
   src/decor_fx.cpp
   src/art_kit.cpp
+  src/art_ui.cpp
   src/art_species.cpp
   src/gacha.cpp
   src/shop.cpp
