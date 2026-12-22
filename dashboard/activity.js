@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T23:13:05+09:00",
+  "who": "marvelousjerry",
+  "branch": "art/shop-ui-polish",
+  "n": 1,
+  "areas": {
+   "문서": 2,
+   "대시보드": 1,
+   "코드": 13,
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "art(shop): 상점 버튼·패널을 픽셀 판으로 다시 그림, 이슬 무제한 확인 모드(--rich)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/49f5dc420b5b",
+  "summary": "marvelousjerry 님이 art/shop-ui-polish 에 커밋 1개 — 파일 17개 (코드 13 · 문서 2 · 대시보드 1 · 빌드·자동화 1). art(shop): 상점 버튼·패널을 픽셀 판으로 다시 그림, 이슬 무제한 확인 모드(--rich)"
+ },
+ {
   "at": "2026-12-22T22:58:48+09:00",
   "who": "marvelousjerry",
   "branch": "main",
