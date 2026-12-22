@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T09:38:31+09:00",
+  "who": "marvelousjerry",
+  "branch": "fix/main-guard-permission",
+  "n": 1,
+  "areas": {
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "fix(ci): main-guard 에 PR 조회 권한 추가"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/381258a0cc88",
+  "summary": "marvelousjerry 님이 fix/main-guard-permission 에 커밋 1개 — 파일 1개 (빌드·자동화 1). fix(ci): main-guard 에 PR 조회 권한 추가"
+ },
+ {
   "at": "2026-12-22T09:37:49+09:00",
   "who": "marvelousjerry",
   "branch": "main",
