@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:01:08+09:00",
+  "who": "sik8h",
+  "branch": "docs/genre-success-research",
+  "n": 1,
+  "areas": {
+   "기타": 1
+  },
+  "titles": [
+   "docs(research): 같은 장르 성공작의 게임 내용 분석 추가"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/60d1eab4964e",
+  "summary": "sik8h 님이 docs/genre-success-research 에 커밋 1개 — 파일 1개 (기타 1). docs(research): 같은 장르 성공작의 게임 내용 분석 추가"
+ },
+ {
   "at": "2026-12-22T12:55:06+09:00",
   "who": "marvelousjerry",
   "branch": "feat/m4-shop-max",
