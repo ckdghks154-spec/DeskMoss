@@ -1,6 +1,26 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:31:31+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-achievements",
+  "n": 4,
+  "areas": {
+   "코드": 11,
+   "문서": 1,
+   "대시보드": 2,
+   "테스트": 2
+  },
+  "titles": [
+   "feat(window): 띠 가로 위치 드래그 손잡이 — 정원 왼쪽 끝 4px (M4) (#31)",
+   "feat(shop-ui): 다 산 품목·보유 장식은 가격 대신 MAX 표시 (#36)",
+   "Merge branch 'main' into feat/m5-save",
+   "Merge branch 'feat/m5-save' into feat/m5-achievements"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/6fcee4f53d37...f65ca50aa8ca",
+  "summary": "sik8h 님이 feat/m5-achievements 에 커밋 4개 — 파일 16개 (코드 11 · 대시보드 2 · 테스트 2 · 문서 1). feat(window): 띠 가로 위치 드래그 손잡이 — 정원 왼쪽 끝 4px (M4) (#31) / feat(shop-ui): 다 산 품목·보유 장식은 가격 대신 MAX 표시 (#36) / Merge branch 'main' into feat/m5-save / Merge branch 'feat/m5-save' into feat/m5-achievements"
+ },
+ {
   "at": "2026-12-22T13:31:22+09:00",
   "who": "sik8h",
   "branch": "feat/m5-save",
