@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T10:02:12+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/m4-strip-drag",
+  "n": 1,
+  "areas": {
+   "문서": 1
+  },
+  "titles": [
+   "docs: 인수인계 — M4 드래그 손잡이 검증 범위"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/a70a9ac873d1...8f4ca142bc86",
+  "summary": "marvelousjerry 님이 feat/m4-strip-drag 에 커밋 1개 — 파일 1개 (문서 1). docs: 인수인계 — M4 드래그 손잡이 검증 범위"
+ },
+ {
   "at": "2026-12-22T10:00:42+09:00",
   "who": "marvelousjerry",
   "branch": "feat/m4-strip-drag",
