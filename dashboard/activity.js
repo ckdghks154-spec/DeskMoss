@@ -1,6 +1,25 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T22:39:56+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "코드": 12,
+   "문서": 3,
+   "아트": 2,
+   "기타": 1,
+   "테스트": 2,
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "feat(art): 모스링 12마리를 모두 다른 생김새로 (#35)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/d2c687a45750...29894e300743",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 21개 (코드 12 · 문서 3 · 아트 2 · 테스트 2 · 기타 1 · 빌드·자동화 1). feat(art): 모스링 12마리를 모두 다른 생김새로 (#35)"
+ },
+ {
   "at": "2026-12-22T22:38:07+09:00",
   "who": "marvelousjerry",
   "branch": "main",
