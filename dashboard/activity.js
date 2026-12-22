@@ -1,6 +1,31 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T14:51:44+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-decor-motion",
+  "n": 7,
+  "areas": {
+   "빌드·자동화": 1,
+   "코드": 32,
+   "문서": 3,
+   "대시보드": 1,
+   "아트": 1,
+   "테스트": 3
+  },
+  "titles": [
+   "docs: Steam 판매자 등록 체크리스트, 관리자 창 입력 안내 (#45)",
+   "feat(steam): Steam 어댑터 — 기본 빌드는 빈 동작, -DSTEAM=ON 일 때 Steamworks (#46)",
+   "feat(growth): 함께 자라기 — 깨어 있던 시간 5·20시간에 발밑 새잎·꽃 (#47)",
+   "fix(ci): sync-prs 가 반영 커밋의 '승인 필요' PR 검사를 승인 — build·pr-check 정상 실행 (#48)",
+   "fix(ci): sync-prs 가 기준 브랜치 순서로 반영하고 멈춘 PR 검사를 한꺼번에 승인 — 쌓인 PR 도 pr-check (#49)",
+   "fix(ci): sync-prs 반영 직후 head 커밋이 바뀔 때까지 잠깐 확인 — '이미 최신' 오표시 방지 (#50)",
+   "feat(decor): merge main; animated decor follows click bounce and lantern on/off"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/2fba3dec678e...048c0fc3db68",
+  "summary": "sik8h 님이 feat/art-decor-motion 에 커밋 7개 — 파일 41개 (코드 32 · 문서 3 · 테스트 3 · 빌드·자동화 1 · 대시보드 1 · 아트 1). docs: Steam 판매자 등록 체크리스트, 관리자 창 입력 안내 (#45) / feat(steam): Steam 어댑터 — 기본 빌드는 빈 동작, -DSTEAM=ON 일 때 Steamworks (#46) / feat(growth): 함께 자라기 — 깨어 있던 시간 5·20시간에 발밑 새잎·꽃 (#47) / fix(ci): sync-prs 가 반영 커밋의 '승인 필요' PR 검사를 승인 — build·pr-check 정상 실행 (#48) / fix(ci): sync-prs 가 기준 브랜치 순서로 반영하고 멈춘 PR 검사를 한꺼번에 승인 — 쌓인 PR 도 pr-check (#49) 외 2개"
+ },
+ {
   "at": "2026-12-22T14:42:28+09:00",
   "who": "marvelousjerry",
   "branch": "main",
