@@ -1,6 +1,25 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T22:58:48+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "문서": 6,
+   "코드": 31,
+   "대시보드": 1,
+   "기타": 3,
+   "테스트": 8,
+   "빌드·자동화": 2
+  },
+  "titles": [
+   "feat: M5·M6 통합 — 업적·쓰다듬기·전체화면 감지·연출과 출시 문제 수정 (#66)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/47cd769e8fe1...797a420ee0b0",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 51개 (코드 31 · 테스트 8 · 문서 6 · 기타 3 · 빌드·자동화 2 · 대시보드 1). feat: M5·M6 통합 — 업적·쓰다듬기·전체화면 감지·연출과 출시 문제 수정 (#66)"
+ },
+ {
   "at": "2026-12-22T22:56:04+09:00",
   "who": "marvelousjerry",
   "branch": "feat/m5-m6-integration",
