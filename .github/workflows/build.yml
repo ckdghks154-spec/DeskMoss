@@ -24,6 +24,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # 아래 스크린샷 단계가 외부 DLL(Mesa)을 실행하므로 토큰을 남기지 않는다
       - name: raylib 의존성 캐시 (build/_deps)
         uses: actions/cache@v4
         with:
@@ -37,6 +39,29 @@ jobs:
           cmake --build build --config Release
       - name: 테스트
         run: ctest --test-dir build -C Release --output-on-failure
+      - name: 상점 스크린샷 (소프트웨어 OpenGL — 실패해도 빌드는 통과)
+        id: shots
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          # Mesa llvmpipe: 버전·해시 고정 (pal1000/mesa-dist-win 26.3.2 release-msvc)
+          $url = "https://github.com/pal1000/mesa-dist-win/releases/download/26.3.2/mesa3d-26.3.2-release-msvc.7z"
+          Invoke-WebRequest $url -OutFile mesa.7z
+          $h = (Get-FileHash mesa.7z -Algorithm SHA256).Hash
+          if ($h -ne "C84F03AB5732298821E9D72C9D459F5301A1F1A98CE9A195F0E5FABFC8056D08") { throw "Mesa 해시 불일치: $h" }
+          7z x mesa.7z -omesa -y | Out-Null
+          New-Item -ItemType Directory shots-bin | Out-Null
+          Copy-Item build/Release/DeskMoss.exe shots-bin/
+          Copy-Item mesa/x64/*.dll shots-bin/
+          $env:GALLIUM_DRIVER = "llvmpipe"
+          powershell -NoProfile -File tools/store-shots.ps1 -Exe (Resolve-Path shots-bin/DeskMoss.exe) -Out (Join-Path $PWD store-shots)
+      - name: 상점 스크린샷 아티팩트 (7일 보관)
+        if: steps.shots.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-shots
+          path: store-shots/*.png
+          retention-days: 7
       - name: PR 빌드 exe 아티팩트 업로드 (7일 보관)
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4

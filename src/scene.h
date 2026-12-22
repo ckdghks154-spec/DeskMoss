@@ -23,6 +23,13 @@ struct SnapshotArgs {
     int ticks = 60;             // 이만큼 시뮬레이션한 뒤의 장면
     uint32_t seed = 1;
     int scale = 3;
+    // 상점 스크린샷용 (tools/store-shots.ps1)
+    const char* species = nullptr; // "20,30,35" — 처음 모스링을 그 종류로 바꾼다
+    double growHours = 0;          // 함께 자란 시간 (5·20 이면 새잎·꽃)
+    bool decor = false;            // 장식 8종을 고르게 놓는다
+    int theme = 0;                 // 꾸미기 색 테마 0~3
+    int accessory = -1;            // kAccNone(-1) · 0~5 · kAccMixed
+    bool shop = false;             // 상점 패널을 연 모습
 };
 
 // 숨김 창으로 장면을 렌더해 PNG 로 쓴다. 화면에는 아무것도 뜨지 않는다. 성공하면 0

@@ -5,6 +5,7 @@
 //             --gacha-demo (4초마다 씨앗 주머니 1번 — 뽑기 연출 확인용, 이슬 안 씀)
 //             --species=20,30,35 (그 종류를 --mosslings 위에 더해 등장 연출과 함께 — 희귀 이상 그림 확인용, 최대 12마리)
 //             --snapshot=파일.png [--seed=N --ticks=N] (숨김 창으로 장면을 PNG 로 — 화면에 안 뜸)
+//               + --species --grow --decor --theme=N --acc=N --shop --scale=N (상점 스크린샷용, tools/store-shots.ps1)
 //             --hidden (실제 루프를 숨김 창으로 — CPU 측정용, 화면에 안 뜸)
 //             --count-test=초 (화면 없이 입력 횟수만 세서 %TEMP%\deskmoss-count.txt 에 기록)
 #include <cstdint>
@@ -58,6 +59,8 @@ struct Args {
     double growHours = 0;
     bool gachaDemo = false;
     const char* species = nullptr;
+    bool decor = false, shopShot = false; // 스냅샷 전용
+    int theme = 0, acc = -1, scale = 3;
 };
 
 Args ParseArgs(int argc, char** argv) {
@@ -77,6 +80,11 @@ Args ParseArgs(int argc, char** argv) {
         else if (!std::strncmp(argv[i], "--seed=", 7)) a.seed = static_cast<uint32_t>(std::atoi(argv[i] + 7));
         else if (!std::strncmp(argv[i], "--ticks=", 8)) a.ticks = std::atoi(argv[i] + 8);
         else if (!std::strncmp(argv[i], "--count-test=", 13)) a.countTest = std::atoi(argv[i] + 13);
+        else if (!std::strcmp(argv[i], "--decor")) a.decor = true;
+        else if (!std::strcmp(argv[i], "--shop")) a.shopShot = true;
+        else if (!std::strncmp(argv[i], "--theme=", 8)) a.theme = std::atoi(argv[i] + 8);
+        else if (!std::strncmp(argv[i], "--acc=", 6)) a.acc = std::atoi(argv[i] + 6);
+        else if (!std::strncmp(argv[i], "--scale=", 8)) a.scale = std::atoi(argv[i] + 8);
     }
     if (a.garden < 64) a.garden = 64;
     if (a.garden > art::W) a.garden = art::W;
@@ -116,6 +124,13 @@ int main(int argc, char** argv) {
         sa.sleep = args.sleep;
         sa.ticks = args.ticks;
         sa.seed = args.seed;
+        sa.species = args.species;
+        sa.growHours = args.growHours;
+        sa.decor = args.decor;
+        sa.theme = args.theme >= 0 && args.theme < kThemeCount ? args.theme : 0;
+        sa.accessory = args.acc >= kAccNone && args.acc <= kAccMixed ? args.acc : kAccNone;
+        sa.shop = args.shopShot;
+        sa.scale = args.scale >= 1 && args.scale <= 8 ? args.scale : 3;
         return snapshot_run(sa);
     }
 

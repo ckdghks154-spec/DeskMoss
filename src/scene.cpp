@@ -2,7 +2,13 @@
 
 #include "art.h"
 #include "decor_fx.h"
+#include "gacha.h"
+#include "kit.h"
 #include "raylib.h"
+#include "shop.h"
+
+#include <cstdlib>
+#include <cstring>
 
 void scene_draw(const World& world, long long dew, int tick, uint8_t* mask, const Garden* garden, const DecorFx* fx,
                 int puddle, const Kit* kit, long long totalDew,
@@ -33,7 +39,26 @@ int snapshot_run(const SnapshotArgs& a) {
     art::init(a.garden, a.night);
     World world;
     world_init(world, a.mosslings, a.seed);
-    long long dew = 1284;
+    for (Mossling& m : world.moss) m.togetherSec = a.growHours * 3600;
+    for (const char* p = a.species; p && *p;) { // 새로 얻은 종류처럼 교체 (등장 연출은 ticks 동안 끝난다)
+        const int sp = std::atoi(p);
+        if (sp >= 0 && sp < gacha::kSpecies) world_receive(world, sp, true, false, 1);
+        p = std::strchr(p, ',');
+        if (p) ++p;
+    }
+    Garden garden;
+    garden_init(garden);
+    garden.boughtExpand = (a.garden - econ::kGardenStartW) / econ::kGardenStep;
+    if (garden.boughtExpand < 0) garden.boughtExpand = 0;
+    if (a.decor) {
+        garden.owned = 0xff;
+        for (int d = 0; d < econ::kDecorCount; ++d) garden_place(garden, d, d * garden.cells() / econ::kDecorCount);
+    }
+    const Kit kit{a.theme, a.accessory};
+    art::set_theme(a.theme);
+    econ::State eco;
+    eco.dew = 1284;
+    long long dew = eco.dew;
     for (int t = 1; t <= a.ticks; ++t) {
         if (t % 9 == 0) world_add_drops(world, 1); // 화면 확인용으로 이슬을 고르게 떨어뜨림
         world_tick(world, a.sleep);
@@ -42,7 +67,13 @@ int snapshot_run(const SnapshotArgs& a) {
     RenderTexture2D rt = LoadRenderTexture(art::W, art::H);
     BeginTextureMode(rt);
     ClearBackground(BLANK);
-    scene_draw(world, dew, a.ticks, nullptr);
+    scene_draw(world, dew, a.ticks, nullptr, &garden, nullptr, 0, &kit, 1000000);
+    ShopState shop;
+    if (a.shop) {
+        shop_init(shop, true);
+        shop.open = true;
+        shop_draw(shop, eco, garden);
+    }
     EndTextureMode();
 
     Image img = LoadImageFromTexture(rt.texture);
@@ -51,6 +82,9 @@ int snapshot_run(const SnapshotArgs& a) {
     bool ok = ExportImage(img, a.path);
     UnloadImage(img);
     UnloadRenderTexture(rt);
+    if (a.shop) shop_shutdown();
+    art::accessories_unload();
+    art::species_unload();
     art::shutdown();
     CloseWindow();
     return ok ? 0 : 1;
