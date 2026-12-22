@@ -1,6 +1,24 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T10:16:21+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-mossling-gaze",
+  "n": 2,
+  "areas": {
+   "코드": 17,
+   "문서": 2,
+   "대시보드": 1,
+   "테스트": 4
+  },
+  "titles": [
+   "feat(mossling): 커서 쳐다보기와 줍기 반짝임·+1 표시",
+   "fix(mossling): 검토 반영 — +1 외곽선·오른쪽 끝 겹침·시선 테스트"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/10e706ce3577^...f21ad3bc55b8",
+  "summary": "sik8h 님이 feat/m5-mossling-gaze 에 커밋 2개 — 파일 24개 (코드 17 · 테스트 4 · 문서 2 · 대시보드 1). feat(mossling): 커서 쳐다보기와 줍기 반짝임·+1 표시 / fix(mossling): 검토 반영 — +1 외곽선·오른쪽 끝 겹침·시선 테스트"
+ },
+ {
   "at": "2026-12-22T10:02:12+09:00",
   "who": "marvelousjerry",
   "branch": "feat/m4-strip-drag",
