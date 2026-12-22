@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:28:17+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "코드": 5,
+   "문서": 1,
+   "대시보드": 1,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(window): 띠 가로 위치 드래그 손잡이 — 정원 왼쪽 끝 4px (M4) (#31)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/7189a922eaf6...b5618627b0a2",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 8개 (코드 5 · 문서 1 · 대시보드 1 · 테스트 1). feat(window): 띠 가로 위치 드래그 손잡이 — 정원 왼쪽 끝 4px (M4) (#31)"
+ },
+ {
   "at": "2026-12-22T13:25:37+09:00",
   "who": "sik8h",
   "branch": "feat/art-decor-motion",
