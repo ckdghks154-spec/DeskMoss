@@ -1,6 +1,34 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T16:41:54+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-flower-density",
+  "n": 10,
+  "areas": {
+   "문서": 3,
+   "대시보드": 3,
+   "아트": 1,
+   "기타": 1,
+   "코드": 15,
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "feat(gacha): 뽑기 연출(씨앗·등급 색·전설 빛)·NEW/★ 표시·별 반짝임, 씨앗 주머니 400→250 (#53)",
+   "feat(art): 희귀·전설·히든 20종 외형 초안 — 몸 전체가 다른 생물 (#54)",
+   "feat(gacha): 도감 데려오기 — 가진 종류를 고르고 정원 모스링을 눌러 바꾸기 (#55)",
+   "feat(art): 전설 5종 고유 동작과 밤의 반딧불 빛 (#56)",
+   "Merge branch 'main' into feat/m5-save",
+   "Merge branch 'feat/m5-save' into feat/m5-achievements",
+   "Merge branch 'feat/m5-achievements' into feat/m5-petting",
+   "Merge branch 'feat/m5-petting' into feat/m5-mossling-gaze",
+   "Merge branch 'feat/m5-mossling-gaze' into feat/m5-garden-grow",
+   "Merge branch 'feat/m5-garden-grow' into feat/art-flower-density"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/e5e423f3c1da...372f9a95046a",
+  "summary": "sik8h 님이 feat/art-flower-density 에 커밋 10개 — 파일 24개 (코드 15 · 문서 3 · 대시보드 3 · 아트 1 · 기타 1 · 빌드·자동화 1). feat(gacha): 뽑기 연출(씨앗·등급 색·전설 빛)·NEW/★ 표시·별 반짝임, 씨앗 주머니 400→250 (#53) / feat(art): 희귀·전설·히든 20종 외형 초안 — 몸 전체가 다른 생물 (#54) / feat(gacha): 도감 데려오기 — 가진 종류를 고르고 정원 모스링을 눌러 바꾸기 (#55) / feat(art): 전설 5종 고유 동작과 밤의 반딧불 빛 (#56) / Merge branch 'main' into feat/m5-save 외 5개"
+ },
+ {
   "at": "2026-12-22T16:40:48+09:00",
   "who": "sik8h",
   "branch": "feat/m5-garden-grow",
