@@ -111,6 +111,35 @@ int main() {
         CHECK(other > 0);
     }
 
+    // 밸런스 회귀: 도감 모으기에 드는 뽑기 횟수 (씨앗 주머니 250 기준 기획서 3장 시뮬레이션의 바탕)
+    // 200판 평균 — 35종 약 217회, 전부 ★3 약 456회 (같은 로직을 Python 으로 옮겨 확인, 2026-12-22).
+    // 확률·확정 보정·별 규칙을 바꿔 이 범위를 벗어나면 기획서 표와 kSeedBagPrice 를 다시 맞출 것.
+    {
+        auto rollsTo = [](uint32_t seed, bool allStars) {
+            Collection c;
+            c.rng = seed;
+            for (int n = 1;; ++n) {
+                roll(c, Context{});
+                bool done = true;
+                for (int sp = 0; sp < kFirstHidden && done; ++sp)
+                    done = allStars ? c.stars[sp] == kMaxStars : c.stars[sp] > 0;
+                if (done) return n;
+            }
+        };
+        const int runs = 200;
+        double dex = 0, star3 = 0;
+        for (int k = 0; k < runs; ++k) {
+            const uint32_t seed = 1000u + static_cast<uint32_t>(k) * 7919u;
+            dex += rollsTo(seed, false);
+            star3 += rollsTo(seed, true);
+        }
+        dex /= runs;
+        star3 /= runs;
+        std::printf("35종까지 평균 %.1f회, 전부 ★3 평균 %.1f회\n", dex, star3);
+        CHECK(dex > 190 && dex < 245);
+        CHECK(star3 > 410 && star3 < 500);
+    }
+
     // 함께 자라기: 5시간 · 20시간 경계
     CHECK(growth_stage(0) == 0);
     CHECK(growth_stage(kGrowStage1Sec - 1) == 0 && growth_stage(kGrowStage1Sec) == 1);
