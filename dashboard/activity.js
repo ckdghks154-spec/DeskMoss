@@ -1,6 +1,24 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T10:29:07+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-garden-grow",
+  "n": 2,
+  "areas": {
+   "코드": 20,
+   "문서": 2,
+   "대시보드": 1,
+   "테스트": 6
+  },
+  "titles": [
+   "feat(garden): 넓히기 성장 연출 — 이끼가 2초 동안 자라고 소품이 솟음",
+   "fix(garden): 검토 반영 — 새 땅이 자라기 전에 외곽선 점이 미리 보이던 것"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/e9e1df7cf06c^...94da29b941b2",
+  "summary": "sik8h 님이 feat/m5-garden-grow 에 커밋 2개 — 파일 29개 (코드 20 · 테스트 6 · 문서 2 · 대시보드 1). feat(garden): 넓히기 성장 연출 — 이끼가 2초 동안 자라고 소품이 솟음 / fix(garden): 검토 반영 — 새 땅이 자라기 전에 외곽선 점이 미리 보이던 것"
+ },
+ {
   "at": "2026-12-22T10:16:21+09:00",
   "who": "sik8h",
   "branch": "feat/m5-mossling-gaze",
