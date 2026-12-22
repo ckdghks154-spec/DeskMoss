@@ -1,6 +1,25 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T15:04:13+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-flower-density",
+  "n": 6,
+  "areas": {
+   "코드": 2
+  },
+  "titles": [
+   "refactor(main): move argument parsing and clock helpers to args.h (400-line limit)",
+   "refactor: merge feat/m5-save; args.h split",
+   "refactor: merge feat/m5-achievements; args.h split",
+   "refactor: merge feat/m5-petting; args.h split",
+   "refactor: merge feat/m5-mossling-gaze; args.h split",
+   "refactor: merge feat/m5-garden-grow; args.h split"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/b2f6eac357f5...8c76f219ed1e",
+  "summary": "sik8h 님이 feat/art-flower-density 에 커밋 6개 — 파일 2개 (코드 2). refactor(main): move argument parsing and clock helpers to args.h (400-line limit) / refactor: merge feat/m5-save; args.h split / refactor: merge feat/m5-achievements; args.h split / refactor: merge feat/m5-petting; args.h split / refactor: merge feat/m5-mossling-gaze; args.h split 외 1개"
+ },
+ {
   "at": "2026-12-22T15:03:50+09:00",
   "who": "sik8h",
   "branch": "feat/m5-garden-grow",
