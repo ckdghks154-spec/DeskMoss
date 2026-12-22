@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T09:30:24+09:00",
+  "who": "sik8h",
+  "branch": "docs/github-collab-research",
+  "n": 1,
+  "areas": {
+   "기타": 1
+  },
+  "titles": [
+   "docs(research): 협업 권장안 적용 현황 표 추가 (8개 중 7개 적용)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/09d1a9a907cf...8aea8518e0ff",
+  "summary": "sik8h 님이 docs/github-collab-research 에 커밋 1개 — 파일 1개 (기타 1). docs(research): 협업 권장안 적용 현황 표 추가 (8개 중 7개 적용)"
+ },
+ {
   "at": "2026-12-22T09:27:44+09:00",
   "who": "sik8h",
   "branch": "feat/m5-achievements",
