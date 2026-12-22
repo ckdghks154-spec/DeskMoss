@@ -17,7 +17,8 @@ static int gFail = 0, gPass = 0;
 
 static bool same(const econ::State& a, const Garden& g, const econ::State& b, const Garden& h) {
     if (a.dew != b.dew || a.frac != b.frac || a.pending != b.pending || a.dayKey != b.dayKey ||
-        a.dayInputDew != b.dayInputDew || a.totalInputs != b.totalInputs || a.totalDew != b.totalDew)
+        a.dayInputDew != b.dayInputDew || a.totalInputs != b.totalInputs || a.totalDew != b.totalDew ||
+        a.nightSec != b.nightSec || a.pets != b.pets || a.achDone != b.achDone)
         return false;
     if (g.boughtExpand != h.boughtExpand || g.boughtAdopt != h.boughtAdopt || g.owned != h.owned) return false;
     for (int c = 0; c < kMaxCells; ++c)
@@ -77,6 +78,9 @@ int main() {
     e.dayInputDew = 812; // 소프트캡 상태도 남아야 재시작으로 초기화되지 않는다
     e.totalInputs = 9876543210LL;
     e.totalDew = 55555;
+    e.nightSec = 1234.625;
+    e.pets = 42;
+    e.achDone = 0x80000207u; // 맨 위 비트 = 새 버전이 더한 업적. 지워지면 안 된다
     Garden g;
     garden_init(g);
     g.boughtExpand = 3; // 112px = 7칸
@@ -144,6 +148,18 @@ int main() {
         // 터무니없는 숫자는 상한·하한으로
         CHECK(save_decode("{\"dew\":1e400,\"totalDew\":-1e400,\"frac\":-0,\"boughtAdopt\":1e400}", e2, g2));
         CHECK(e2.dew == 1000000000000000LL && e2.totalDew == 0 && e2.frac == 0 && g2.boughtAdopt == econ::kMaxAdopt);
+    }
+    // 5-2) 업적 값: 범위 밖은 자르고, 업적 키가 없는 세이브(M5-1)는 0 에서 시작한다
+    {
+        econ::State e2;
+        Garden g2;
+        garden_init(g2);
+        CHECK(save_decode("{\"nightSec\":1e9,\"pets\":-3,\"achDone\":1e400}", e2, g2));
+        CHECK(e2.nightSec == 1800 && e2.pets == 0 && e2.achDone == 0); // 터무니없는 비트 값은 0 — 다시 판정된다
+        CHECK(save_decode("{\"nightSec\":-1,\"achDone\":-1}", e2, g2) && e2.nightSec == 0 && e2.achDone == 0);
+        e2 = e; // 앞선 값이 남아 있어도 0 으로 읽혀야 한다
+        CHECK(save_decode("{\"version\":1,\"dew\":7}", e2, g2));
+        CHECK(e2.dew == 7 && e2.nightSec == 0 && e2.pets == 0 && e2.achDone == 0);
     }
     // 6) 설정 왕복과 자르기
     {

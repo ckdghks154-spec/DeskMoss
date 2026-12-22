@@ -71,7 +71,7 @@ void mossling_tick(Mossling& m, int minX, int maxX, bool sleepy, Rng& rng) {
     if (m.x > maxX) m.x = maxX;
 }
 
-art::MossLook mossling_look(const Mossling& m, int tick, int* lift) {
+art::MossLook mossling_look(const Mossling& m, int tick, int* lift, int gazeX) {
     art::MossLook o;
     o.v = m.variant;
     o.look = 1;
@@ -103,6 +103,11 @@ art::MossLook mossling_look(const Mossling& m, int tick, int* lift) {
         o.sway = p % 2;
         return o;
     }
+    }
+    // 스프라이트가 dir<0 일 때 좌우 반전되므로 시선 부호도 뒤집는다
+    if ((m.st == MState::Walk || m.st == MState::Rest) && gazeX >= 0) {
+        int d = gazeX - (m.x + kMossCenter);
+        o.look = d > 4 ? m.dir : (d < -4 ? -m.dir : 0);
     }
     if (m.blinking) o.eyes = art::EYES_BLINK;
     return o;

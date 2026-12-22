@@ -74,6 +74,10 @@ Buy garden_buy_expand(econ::State& s, Garden& g) {
     if (s.dew < price) return Buy::NoDew;
     s.dew -= price;
     ++g.boughtExpand;
+    // 정원은 왼쪽으로 넓어지고 칸은 왼쪽부터 센다 — 한 칸씩 밀어야 장식이 화면에서 제자리에 남는다
+    static_assert(econ::kGardenStep == kCellW, "넓히기 한 번 = 한 칸");
+    for (int c = g.cells() - 1; c > 0; --c) g.placed[c] = g.placed[c - 1];
+    g.placed[0] = -1;
     return Buy::Ok;
 }
 

@@ -4,85 +4,22 @@
 #include <shellapi.h>
 #include <commctrl.h>
 #include <winreg.h>
+#include <dwmapi.h>
+#include <wtsapi32.h>
 
 #include <cwchar>
 #include <thread>
+#include <utility>
 
-#include "gacha.h"
-#include "kit.h"
 #include "window_win32.h"
-
-#ifndef DM_VERSION
-#define DM_VERSION "0.0.0"
-#endif
-#ifndef DM_GIT_SHA
-#define DM_GIT_SHA "dev"
-#endif
 
 namespace {
 constexpr wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 constexpr wchar_t kRunValue[] = L"DeskMoss";
+bool gLocked = false; // 세션 잠금·연결 끊김 동안은 로직만 천천히 돌린다
+bool gLayoutChanged = false;          // 해상도·모니터·작업표시줄이 바뀌었다 → 띠 자리를 다시 잡는다
+std::function<void()> gOnSessionEnd;  // Windows 종료·로그오프 직전에 부를 저장
 
-void FormatVersionLabel(wchar_t* out, size_t cap) {
-    wchar_t ver[32] = {}, sha[32] = {};
-    MultiByteToWideChar(CP_UTF8, 0, DM_VERSION, -1, ver, 32);
-    MultiByteToWideChar(CP_UTF8, 0, DM_GIT_SHA, -1, sha, 32);
-    std::swprintf(out, cap, L"Desk Moss v%ls (%ls)", ver, sha);
-}
-// 꾸미기 하위 메뉴: 잠긴 항목은 회색 + 조건
-void AppendKitItem(HMENU m, int id, const wchar_t* name, bool unlocked, long long need, bool checked) {
-    wchar_t label[64];
-    if (unlocked) std::swprintf(label, 64, L"%ls", name);
-    else std::swprintf(label, 64, L"%ls — 이슬 %lld 모으면", name, need);
-    AppendMenuW(m, MF_STRING | (unlocked ? 0 : MF_GRAYED) | (checked ? MF_CHECKED : 0), id, label);
-}
-
-HMENU BuildKitMenu(const DmMenuState& st) {
-    static const wchar_t* const kThemes[kThemeCount] = {L"초록 (기본)", L"가을 단풍", L"벚꽃", L"겨울 눈"};
-    static const wchar_t* const kAccs[kAccCount] = {L"목도리", L"나비넥타이", L"꽃목걸이", L"방울", L"별 배지", L"작은 가방"};
-    HMENU kit = CreatePopupMenu(), theme = CreatePopupMenu(), acc = CreatePopupMenu();
-    for (int t = 0; t < kThemeCount; ++t)
-        AppendKitItem(theme, DM_MENU_THEME_0 + t, kThemes[t], kit_theme_unlocked(t, st.totalDew), kThemeUnlock[t], st.theme == t);
-    AppendKitItem(acc, DM_MENU_ACC_NONE, L"없음", true, 0, st.accessory == kAccNone);
-    for (int a = 0; a < kAccCount; ++a)
-        AppendKitItem(acc, DM_MENU_ACC_0 + a, kAccs[a], kit_acc_unlocked(a, st.totalDew), kAccUnlock[a], st.accessory == a);
-    AppendKitItem(acc, DM_MENU_ACC_0 + kAccMixed, L"골고루 (모스링마다 다르게)", kit_acc_unlocked(0, st.totalDew), kAccUnlock[0],
-                  st.accessory == kAccMixed);
-    AppendMenuW(kit, MF_POPUP, reinterpret_cast<UINT_PTR>(theme), L"색 테마");
-    AppendMenuW(kit, MF_POPUP, reinterpret_cast<UINT_PTR>(acc), L"모스링 꾸미기");
-    return kit; // 상위 메뉴를 DestroyMenu 하면 하위도 함께 지워진다
-}
-// 도감: 등급별 하위 메뉴, 보유는 '이름 ★★', 없는 것은 회색, 히든은 발견 전 '??? — 힌트'. 고르는 동작은 없다
-HMENU BuildDexMenu(const unsigned char* stars) {
-    static const wchar_t* const kTier[4] = {L"일반", L"희귀", L"전설", L"히든"};
-    static const int kFirst[5] = {0, gacha::kFirstRare, gacha::kFirstLegend, gacha::kFirstHidden, gacha::kSpecies};
-    HMENU dex = CreatePopupMenu();
-    AppendMenuW(dex, MF_STRING | MF_GRAYED, 0, L"확률: 일반 80% · 희귀 16% · 전설 4%");
-    AppendMenuW(dex, MF_STRING | MF_GRAYED, 0, L"일반이 4번 연속이면 다음은 희귀 이상 · 히든은 조건으로");
-    AppendMenuW(dex, MF_STRING | MF_GRAYED, 0, L"가진 모스링을 고르고 정원의 모스링을 누르면 그 자리로 데려옵니다");
-    AppendMenuW(dex, MF_SEPARATOR, 0, nullptr);
-    for (int t = 0; t < 4; ++t) {
-        HMENU sub = CreatePopupMenu();
-        int owned = 0;
-        for (int sp = kFirst[t]; sp < kFirst[t + 1]; ++sp) {
-            wchar_t name[48] = {}, label[96];
-            MultiByteToWideChar(CP_UTF8, 0, gacha::name(sp, true), -1, name, 48);
-            const int st = stars[sp];
-            owned += st > 0;
-            if (st > 0) std::swprintf(label, 96, L"%ls  %ls", name, st >= 3 ? L"★★★" : (st == 2 ? L"★★" : L"★"));
-            else if (t == 3) {
-                wchar_t hint[64] = {};
-                MultiByteToWideChar(CP_UTF8, 0, gacha::hidden_hint(sp - gacha::kFirstHidden, true), -1, hint, 64);
-                std::swprintf(label, 96, L"??? — %ls", hint);
-            } else std::swprintf(label, 96, L"%ls", name);
-            AppendMenuW(sub, MF_STRING | (st > 0 ? 0 : MF_GRAYED), st > 0 ? DM_MENU_DEX_0 + sp : 0, label);
-        }
-        wchar_t title[32];
-        std::swprintf(title, 32, L"%ls (%d/%d)", kTier[t], owned, kFirst[t + 1] - kFirst[t]);
-        AppendMenuW(dex, MF_POPUP, reinterpret_cast<UINT_PTR>(sub), title);
-    }
-    return dex;
-}
 } // namespace
 
 DmRect dm_strip_rect(int width, int height, int* offsetX) {
@@ -126,6 +63,28 @@ bool dm_cursor_screen_x(int* x) {
 static LRESULT CALLBACK NoActivateProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR, DWORD_PTR) {
     // 클릭해도 활성화하지 않는다 → 쓰던 창의 포커스·한글 조합이 유지됨 (선행조사 2-5)
     if (msg == WM_MOUSEACTIVATE) return MA_NOACTIVATE;
+    static const UINT kTaskbarCreated = RegisterWindowMessageW(L"TaskbarCreated"); // 탐색기가 다시 켜졌다
+    if (msg == WM_DISPLAYCHANGE || (msg == WM_SETTINGCHANGE && wp == SPI_SETWORKAREA) || msg == kTaskbarCreated)
+        gLayoutChanged = true;
+    // 이 메시지에서 돌아가면 곧 강제로 꺼진다 → 여기서 바로 저장
+    if (msg == WM_ENDSESSION && wp && gOnSessionEnd) gOnSessionEnd();
+    if (msg == WM_WTSSESSION_CHANGE) {
+        // 잠금·연결 끊김은 시작, 풀림·재연결은 해제
+        switch (wp) {
+        case WTS_SESSION_LOCK:
+        case WTS_CONSOLE_DISCONNECT:
+        case WTS_REMOTE_DISCONNECT:
+            gLocked = true;
+            break;
+        case WTS_SESSION_UNLOCK:
+        case WTS_CONSOLE_CONNECT:
+        case WTS_REMOTE_CONNECT:
+            gLocked = false;
+            break;
+        default:
+            break;
+        }
+    }
     return DefSubclassProc(hwnd, msg, wp, lp);
 }
 
@@ -137,6 +96,7 @@ void dm_make_tool_window(void* h) {
     ex |= WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST;
     SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex);
     SetWindowSubclass(hwnd, NoActivateProc, 1, 0);
+    WTSRegisterSessionNotification(hwnd, NOTIFY_FOR_THIS_SESSION);
     ShowWindow(hwnd, SW_SHOWNOACTIVATE);
     SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED);
 }
@@ -148,51 +108,6 @@ void dm_move_window(void* h, DmRect r, bool topmost) {
 void dm_set_topmost(void* h, bool on) {
     SetWindowPos(static_cast<HWND>(h), on ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0,
                  SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-}
-
-DmMenuCmd dm_show_context_menu(void* h, const DmMenuState& st) {
-    HWND hwnd = static_cast<HWND>(h);
-    HMENU menu = CreatePopupMenu();
-    if (!menu) return DM_MENU_NONE;
-
-    wchar_t verLabel[96];
-    FormatVersionLabel(verLabel, 96);
-    AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, verLabel);
-    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-
-    AppendMenuW(menu, MF_STRING, DM_MENU_SCALE_2, L"배율 2배");
-    AppendMenuW(menu, MF_STRING, DM_MENU_SCALE_3, L"배율 3배");
-    AppendMenuW(menu, MF_STRING, DM_MENU_SCALE_4, L"배율 4배");
-    const int scaleId = st.scale <= 2 ? DM_MENU_SCALE_2 : (st.scale == 3 ? DM_MENU_SCALE_3 : DM_MENU_SCALE_4);
-    CheckMenuRadioItem(menu, DM_MENU_SCALE_2, DM_MENU_SCALE_4, scaleId, MF_BYCOMMAND);
-
-    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(BuildKitMenu(st)), L"꾸미기");
-    if (st.stars) AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(BuildDexMenu(st.stars)), L"도감");
-    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, DM_MENU_TOPMOST, L"항상 위");
-    CheckMenuItem(menu, DM_MENU_TOPMOST, MF_BYCOMMAND | (st.topmost ? MF_CHECKED : MF_UNCHECKED));
-    AppendMenuW(menu, MF_STRING, DM_MENU_SOUND, L"소리");
-    CheckMenuItem(menu, DM_MENU_SOUND, MF_BYCOMMAND | (st.sound ? MF_CHECKED : MF_UNCHECKED));
-    AppendMenuW(menu, MF_STRING, DM_MENU_STARTUP, L"Windows 시작 시 실행");
-    CheckMenuItem(menu, DM_MENU_STARTUP, MF_BYCOMMAND | (st.startup ? MF_CHECKED : MF_UNCHECKED));
-    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, DM_MENU_QUIT, L"종료");
-
-    POINT p;
-    GetCursorPos(&p);
-    // NOACTIVATE 창은 SetForegroundWindow 가 실패하면 바깥 클릭으로 메뉴가 안 닫힌다.
-    // 메뉴를 여는 동안만 NOACTIVATE 를 빼고, 닫으면 원래대로 돌린다
-    const HWND prev = GetForegroundWindow();
-    const LONG_PTR ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-    SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex & ~static_cast<LONG_PTR>(WS_EX_NOACTIVATE));
-    SetForegroundWindow(hwnd);
-    const int cmd = TrackPopupMenuEx(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, p.x, p.y, hwnd, nullptr);
-    PostMessageW(hwnd, WM_NULL, 0, 0);
-    SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex);
-    if (prev && prev != hwnd && IsWindow(prev)) SetForegroundWindow(prev); // 쓰던 창 포커스 복구
-    DestroyMenu(menu);
-    return static_cast<DmMenuCmd>(cmd);
 }
 
 bool dm_os_is_korean() {
@@ -273,4 +188,55 @@ double dm_idle_seconds() {
 
 bool dm_is_click_through(void* h) {
     return (GetWindowLongPtrW(static_cast<HWND>(h), GWL_EXSTYLE) & WS_EX_TRANSPARENT) != 0;
+}
+
+bool dm_fullscreen_over(void* h) {
+    const HWND hwnd = static_cast<HWND>(h);
+    const HWND fg = GetForegroundWindow();
+    if (!fg || fg == hwnd || !IsWindowVisible(fg)) return false;
+
+    // 셸(작업표시줄·바탕화면·Alt+Tab 등)은 전체화면 앱이 아니다
+    const HWND shell = GetShellWindow();
+    if (shell) {
+        DWORD fgPid = 0, shellPid = 0;
+        GetWindowThreadProcessId(fg, &fgPid);
+        GetWindowThreadProcessId(shell, &shellPid);
+        if (fgPid == shellPid) return false;
+    }
+
+    // 시작 메뉴·검색·알림 센터도 덮는 앱이 아니다
+    wchar_t cls[64] = {};
+    if (GetClassNameW(fg, cls, 64) > 0 && std::wcscmp(cls, L"Windows.UI.Core.CoreWindow") == 0) return false;
+
+    // 제목 표시줄이 있는 창은 전체화면이 아니다
+    if ((GetWindowLongPtrW(fg, GWL_STYLE) & WS_CAPTION) == WS_CAPTION) return false;
+
+    const HMONITOR monFg = MonitorFromWindow(fg, MONITOR_DEFAULTTONEAREST);
+    if (monFg != MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST)) return false;
+
+    RECT rc = {};
+    if (FAILED(DwmGetWindowAttribute(fg, DWMWA_EXTENDED_FRAME_BOUNDS, &rc, sizeof(rc)))) {
+        if (!GetWindowRect(fg, &rc)) return false;
+    }
+    MONITORINFO mi = {};
+    mi.cbSize = sizeof(mi);
+    if (!GetMonitorInfoW(monFg, &mi)) return false;
+    return rc.left <= mi.rcMonitor.left && rc.top <= mi.rcMonitor.top && rc.right >= mi.rcMonitor.right &&
+           rc.bottom >= mi.rcMonitor.bottom;
+}
+
+bool dm_take_layout_changed() { return std::exchange(gLayoutChanged, false); }
+
+void dm_on_session_end(std::function<void()> save) { gOnSessionEnd = std::move(save); }
+
+void dm_show_window(void* h, bool show) {
+    ShowWindow(static_cast<HWND>(h), show ? SW_SHOWNOACTIVATE : SW_HIDE);
+}
+
+bool dm_session_locked() {
+    return gLocked;
+}
+
+void dm_sleep_ms(int ms) {
+    Sleep(ms > 0 ? static_cast<DWORD>(ms) : 0);
 }

@@ -9,6 +9,10 @@ project(DeskMoss VERSION ${DM_CMAKE_VERSION} LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# C++ 런타임을 exe 안에 넣는다 — VC++ 재배포 패키지가 없는 PC 에서도 켜지게 (raylib·GLFW 까지 같은 설정)
+set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+set(USE_MSVC_RUNTIME_LIBRARY_DLL OFF CACHE BOOL "" FORCE)
 
 set(DM_GIT_SHA "unknown")
 set(DM_GIT_BRANCH "unknown")
@@ -43,6 +47,8 @@ set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
 set(CUSTOMIZE_BUILD ON CACHE BOOL "" FORCE)
 set(SUPPORT_WINMM_HIGHRES_TIMER OFF CACHE BOOL "" FORCE)
+# 프레임 사이 대기의 마지막 5% 를 CPU 를 쓰며 기다리는 기능도 끈다 (NOTES.md 2026-12-22 · 대기 중 CPU)
+set(SUPPORT_PARTIALBUSY_WAIT_LOOP OFF CACHE BOOL "" FORCE)
 set(SUPPORT_MODULE_RMODELS OFF CACHE BOOL "" FORCE)
 set(SUPPORT_SCREEN_CAPTURE OFF CACHE BOOL "" FORCE)
 set(SUPPORT_GIF_RECORDING OFF CACHE BOOL "" FORCE)
@@ -51,17 +57,25 @@ FetchContent_Declare(raylib
   DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(raylib)
 
+# exe 아이콘과 파일 속성의 버전 정보 (그림은 tools/make_icon.py)
+configure_file(res/DeskMoss.rc.in "${CMAKE_BINARY_DIR}/DeskMoss.rc" @ONLY)
 add_executable(DeskMoss WIN32
   src/main.cpp
   src/window_win32.cpp
+  src/menu_win32.cpp
+  src/strip_window.cpp
   src/art.cpp
+  src/art_decor.cpp
   src/art_env.cpp
   src/art_moss.cpp
   src/mossling.cpp
   src/world.cpp
+  src/prop_layout.cpp
   src/econ.cpp
   src/garden.cpp
   src/save.cpp
+  src/achievements.cpp
+  src/petting.cpp
   src/decor_fx.cpp
   src/art_kit.cpp
   src/art_ui.cpp
@@ -72,8 +86,9 @@ add_executable(DeskMoss WIN32
   src/input_counter.cpp
   src/scene.cpp
   src/sound.cpp
+  "${CMAKE_BINARY_DIR}/DeskMoss.rc"
 )
-target_link_libraries(DeskMoss PRIVATE raylib comctl32 shell32 dwmapi advapi32)
+target_link_libraries(DeskMoss PRIVATE raylib comctl32 shell32 dwmapi advapi32 wtsapi32)
 target_compile_definitions(DeskMoss PRIVATE
   DM_VERSION="${DM_VERSION}"
   DM_GIT_SHA="${DM_GIT_SHA}"
@@ -101,6 +116,11 @@ endif()
 
 # 테스트 (기획안 10장, R4: 외부 라이브러리 없음)
 enable_testing()
+add_executable(test_decor_anim tests/test_decor_anim.cpp)
+if(MSVC)
+  target_compile_options(test_decor_anim PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME decor_anim COMMAND test_decor_anim)
 add_executable(test_econ tests/test_econ.cpp src/econ.cpp)
 if(MSVC)
   target_compile_options(test_econ PRIVATE /W4 /utf-8)
@@ -122,6 +142,32 @@ if(MSVC)
   target_compile_options(test_save PRIVATE /W4 /utf-8)
 endif()
 add_test(NAME save COMMAND test_save)
+add_executable(test_achievements tests/test_achievements.cpp src/achievements.cpp src/garden.cpp src/econ.cpp)
+if(MSVC)
+  target_compile_options(test_achievements PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME achievements COMMAND test_achievements)
+add_executable(test_petting tests/test_petting.cpp src/petting.cpp)
+if(MSVC)
+  target_compile_options(test_petting PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME petting COMMAND test_petting)
+add_executable(test_mossling tests/test_mossling.cpp src/mossling.cpp)
+if(MSVC)
+  target_compile_options(test_mossling PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME mossling COMMAND test_mossling)
+add_executable(test_growth tests/test_growth.cpp)
+if(MSVC)
+  target_compile_options(test_growth PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME growth COMMAND test_growth)
+add_executable(test_props tests/test_props.cpp src/prop_layout.cpp)
+target_link_libraries(test_props PRIVATE raylib)
+if(MSVC)
+  target_compile_options(test_props PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME props COMMAND test_props)
 add_executable(test_strip_drag tests/test_strip_drag.cpp)
 if(MSVC)
   target_compile_options(test_strip_drag PRIVATE /W4 /utf-8)

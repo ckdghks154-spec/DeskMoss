@@ -53,6 +53,9 @@ struct State {
     double lastClickBonus = -1e9;
     int64_t totalInputs = 0;  // 누적 통계 (세이브·업적용)
     int64_t totalDew = 0;
+    double nightSec = 0;      // 밤에 놓아둔 등불이 켜져 있던 누적 초 (업적용, 30분에서 멈춘다)
+    int pets = 0;             // 모스링을 쓰다듬은 횟수 (업적용)
+    uint32_t achDone = 0;     // 이미 달성한 업적 비트 (achievements.h 의 Ach 번호)
     double lastMushroom = -1e9; // 버섯 클릭 쿨다운
     int puddle = 0;             // 웅덩이에 고인 이슬 (클릭하면 수확)
     double puddleAcc = 0;

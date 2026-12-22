@@ -1,4 +1,5 @@
 // 상점 구매·장식 배치 검사 (기획안 5.3·10장 M4 "모든 품목을 살 수 있고 가격 공식대로 오른다").
+#include <cstdint>
 #include <cstdio>
 
 #include "../src/econ.h"
@@ -14,7 +15,7 @@ static int gFail = 0, gPass = 0;
 int main() {
     // 장식 8종 고정 가격 (기획안 5.3)
     {
-        const long long want[econ::kDecorCount] = {30, 40, 80, 120, 160, 220, 300, 450};
+        const long long want[econ::kDecorCount] = {30, 80, 180, 350, 600, 900, 1300, 1800};
         for (int k = 0; k < econ::kDecorCount; ++k) CHECK(econ::price_decor(k) == want[k]);
         CHECK(econ::price_decor(-1) == -1);
         CHECK(econ::price_decor(econ::kDecorCount) == -1);
@@ -86,7 +87,7 @@ int main() {
         CHECK(garden_decor_at(g, 0) == 0);
         CHECK(garden_free_cell(g) == 1);
         // 4칸을 다 채우면 새 장식은 못 산다
-        s.dew = 1000;
+        s.dew = 2000;
         CHECK(garden_buy_decor(s, g, 1) == Buy::Ok);
         CHECK(garden_place(g, 1, 1));
         CHECK(garden_buy_decor(s, g, 2) == Buy::Ok);
@@ -98,22 +99,23 @@ int main() {
         const int64_t before = s.dew;
         CHECK(garden_buy_decor(s, g, 4) == Buy::NoSpace);
         CHECK(s.dew == before);
-        // 정원을 넓히면 빈 칸이 생긴다
+        // 정원을 넓히면 왼쪽 끝에 빈 칸이 생기고, 놓은 장식은 화면에서 제자리다 (왼쪽부터 세는 칸 번호만 +1)
         CHECK(garden_buy_expand(s, g) == Buy::Ok);
-        CHECK(g.cells() == 5 && garden_free_cell(g) == 4);
+        CHECK(g.cells() == 5 && garden_free_cell(g) == 0);
+        for (int k = 0; k < 4; ++k) CHECK(garden_decor_at(g, k + 1) == k);
         CHECK(garden_buy_decor(s, g, 4) == Buy::Ok);
-        CHECK(garden_place(g, 4, 4));
+        CHECK(garden_place(g, 4, 0));
         // 집어서 다른 칸으로 옮기기
-        CHECK(garden_pickup(g, 0) == 0);
-        CHECK(garden_decor_at(g, 0) == -1 && !g.is_placed(0));
-        CHECK(!garden_place(g, 0, 1)); // 이미 다른 장식이 있는 칸
-        CHECK(garden_place(g, 0, 0));
-        CHECK(garden_pickup(g, 3) == 3);
-        CHECK(garden_pickup(g, 3) == -1);
+        CHECK(garden_pickup(g, 1) == 0);
+        CHECK(garden_decor_at(g, 1) == -1 && !g.is_placed(0));
+        CHECK(!garden_place(g, 0, 2)); // 이미 다른 장식이 있는 칸
+        CHECK(garden_place(g, 0, 1));
+        CHECK(garden_pickup(g, 4) == 3);
+        CHECK(garden_pickup(g, 4) == -1);
         CHECK(!garden_place(g, 3, -1)); // 범위 밖
         CHECK(!garden_place(g, 3, 5));  // 정원 밖 칸
         CHECK(!garden_place(g, 3, 99)); // 범위 밖
-        CHECK(garden_can_place(g, 3, 3));
+        CHECK(garden_can_place(g, 3, 4));
     }
     // 첫날 목표: 8시간 가상 하루(967개)로 넓히기 6회 + 입양 3회 = 656개 (기획안 5.3)
     {
@@ -129,6 +131,36 @@ int main() {
         CHECK(g.width() == 64 + 6 * 16);
         CHECK(s.dew >= 30); // 남은 이슬로 가장 싼 장식(버섯 30)을 살 수 있다
         CHECK(garden_buy_decor(s, g, 0) == Buy::Ok);
+    }
+    // 장식이 2주에 걸쳐 나오는지: 평균 사용자(8시간·분당 35번)가 살 수 있는 가장 싼 것부터 산다 (기획안 5.3)
+    {
+        Garden g;
+        garden_init(g);
+        econ::State s;
+        int lastDecorDay = 0, firstWeek = 0, decor = 0;
+        double now = 0;
+        for (int day = 1; day <= 40 && decor < econ::kDecorCount; ++day) {
+            for (int m = 0; m < 8 * 60; ++m, now += 60) {
+                econ::on_inputs(s, 35, now, day, 1 + g.boughtAdopt);
+                econ::on_time(s, 60, now, 1 + g.boughtAdopt);
+                for (;;) {
+                    const int64_t pd = decor < econ::kDecorCount ? econ::price_decor(decor) : INT64_MAX;
+                    const int64_t pe = g.boughtExpand < econ::kMaxExpand ? garden_price_expand(g) : INT64_MAX;
+                    const int64_t pa = g.boughtAdopt < econ::kMaxAdopt ? garden_price_adopt(g) : INT64_MAX;
+                    if (pd <= pe && pd <= pa) {
+                        if (garden_buy_decor(s, g, decor) != Buy::Ok) break;
+                        garden_place(g, decor, garden_free_cell(g));
+                        ++decor;
+                        lastDecorDay = day;
+                        if (day <= 7) ++firstWeek;
+                    } else if ((pe <= pa ? garden_buy_expand(s, g) : garden_buy_adopt(s, g)) != Buy::Ok) break;
+                }
+            }
+        }
+        std::printf("밸런스: 평균 사용자 — 장식 첫 주 %d종, 마지막 장식 %d일째 (목표 13~17일째)\n", firstWeek, lastDecorDay);
+        CHECK(decor == econ::kDecorCount);
+        CHECK(firstWeek >= 4 && firstWeek <= 6);
+        CHECK(lastDecorDay >= 13 && lastDecorDay <= 17);
     }
 
     std::printf("garden 검사: 통과 %d, 실패 %d\n", gPass, gFail);

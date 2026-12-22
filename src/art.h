@@ -22,7 +22,7 @@ struct MossLook {
 
 enum Sprite {
     DEW, DEW_T, FERN, FLOWER, DAISY, MUSH, MUSH2, STONE, HEART, ZZ,
-    TUFT_A, TUFT_B, CLOVER, PEBBLE, BFLY_A, BFLY_B,
+    TUFT_A, TUFT_B, CLOVER, PEBBLE, BUTTERCUP, FORGET, TULIP, LAVENDER, BFLY_A, BFLY_B, PLUS_ONE,
     SPRITE_COUNT
 };
 
@@ -31,6 +31,7 @@ void shutdown();
 void set_night(bool night);           // 바뀔 때만 다시 굽는다
 void set_theme(int theme);            // 꾸미기 키트 색 테마 0~3 (kit.h). 바뀔 때만 다시 굽는다
 void set_garden_width(int gardenWidth);
+void grow_tick();                     // 성장 애니메이션 8Hz 로직 틱 (넓히기 직후에만 동작)
 
 int garden_x0();                      // 정원 왼쪽 끝 (오른쪽에 붙어서 왼쪽으로 넓어진다)
 int surface_y(int x);                 // 이끼 윗면 높이
@@ -43,6 +44,7 @@ void draw_mossling(const MossLook& look, int x, int lift, bool flip);
 void draw_props(int tick);                   // 바닥 소품 (정원 폭에 맞춰 자동 배치, 풀은 바람에 흔들림)
 void draw_ambient(int tick);                 // 낮: 나비 / 밤: 반딧불이
 void draw_number(long long n, int x, int y); // 3×5 숫자 + 외곽선, 글자 간격 4px
+void draw_sparkle(int x, int y, int age);     // 줍기 반짝임: 0~3틱 동안 퍼지는 점 4개
 void draw_new(int x, int y);
 void draw_max(int x, int y);                 // 'MAX' 3글자 (폭 11px), draw_number 와 같은 모양
 void draw_dew_counter(long long dew);        // 정원 왼쪽 위: 이슬 아이콘 + 개수

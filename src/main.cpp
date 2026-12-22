@@ -1,6 +1,7 @@
 // 루프와 프레임 단계 전환. raylib 만 쓴다 — Win32 는 window_win32.cpp · input_counter.cpp 에서만 (기획안 3장 R3).
 #include <cstdint>
 
+#include "achievements.h"
 #include "args.h"
 #include "art.h"
 #include "decor_fx.h"
@@ -8,6 +9,7 @@
 #include "garden.h"
 #include "gacha.h"
 #include "input_counter.h"
+#include "petting.h"
 #include "kit.h"
 #include "raylib.h"
 #include "save.h"
@@ -15,7 +17,7 @@
 #include "shop.h"
 #include "sound.h"
 #include "steam_adapter.h"
-#include "strip_drag.h"
+#include "strip_window.h"
 #include "window_win32.h"
 #include "world.h"
 
@@ -78,6 +80,7 @@ int main(int argc, char** argv) {
     if (args.hidden) flags |= FLAG_WINDOW_HIDDEN;
     SetConfigFlags(flags);
     InitWindow(art::W * gScale, art::H * gScale, "Desk Moss");
+    SetExitKey(KEY_NULL); // raylib 기본값은 ESC 로 꺼진다 — 메뉴를 닫다가 게임이 꺼지지 않게
     void* hwnd = GetWindowHandle();
     StripDrag drag; // 띠 가로 위치 (기획안 4장 R4)
     drag.offset = cfg.stripX;
@@ -97,6 +100,11 @@ int main(int argc, char** argv) {
     dex.rng = static_cast<uint32_t>(std::time(nullptr)) | 1u;
     slot_load_game(gameSlot, eco, garden, ms); // 없거나 깨졌으면 .bak, 둘 다 안 되면 새로 시작
     if (!steam_init()) TraceLog(LOG_INFO, "Steam 없이 실행"); // Steam 빌드가 아니거나 Steam 이 꺼져 있음
+    auto announce = [](uint32_t bits) {
+        for (int a = 0; a < ACH_COUNT; ++a)
+            if (bits >> a & 1u) steam_unlock(ach_id(a));
+    };
+    if (!devRun) announce(eco.achDone); // Steam 이 꺼져 있을 때 달성한 것도 다시 알린다 (이미 된 것은 어댑터가 거른다)
 
     RenderTexture2D canvas = LoadRenderTexture(art::W, art::H);
     SetTextureFilter(canvas.texture, TEXTURE_FILTER_POINT);
@@ -133,6 +141,7 @@ int main(int argc, char** argv) {
         world_receive(world, r.species, r.isNew, adopt, r.stars);
     };
     ShopState shop;
+    Petting petting;
     shop_init(shop, dm_os_is_korean());
     double lastSave = GetTime();
     int saveFails = 0;
@@ -151,17 +160,24 @@ int main(int argc, char** argv) {
         saveFails = 2;
     }
 
+    dm_on_session_end([&] { saveGame(); }); // Windows 종료·로그오프: 60초를 기다리지 않고 바로 저장
+
     bool passthrough = true, hovering = false, resizeCursor = false;
     int bringSpecies = -1; // 도감에서 고른 종류 — 정원 모스링을 누르면 그 자리로
     int fps = kIdleFps;
     SetTargetFPS(fps);
     double acc = 0;
     int tick = 0;
+    StripWindow strip;
 
     while (!WindowShouldClose()) {
+        // 0) 전체화면 앱이 덮었거나 잠겼으면 쉰다 (기획안 2장)
+        const bool paused = !args.hidden && strip_window_update(strip, hwnd, GetTime(), art::W * gScale, art::H * gScale,
+                                                                drag, cfg.stripX, topmost);
+
         // 1) 클릭 통과: 커서 아래가 불투명할 때만 끈다. 상태가 바뀔 때만 호출
         int cx = 0, cy = 0;
-        bool inside = dm_cursor_in_window(hwnd, &cx, &cy);
+        bool inside = !paused && dm_cursor_in_window(hwnd, &cx, &cy);
         const int ix = inside ? cx / gScale : -1, iy = inside ? cy / gScale : -1;
         shop_update_hover(shop, garden, ix, iy);
         const bool showShopButton = inside && !shop.open && shop.armedDecor < 0 && bringSpecies < 0; // 띠 위에 마우스를 올리면 보인다
@@ -179,9 +195,9 @@ int main(int argc, char** argv) {
         if (wantResize != resizeCursor) SetMouseCursor((resizeCursor = wantResize) ? MOUSE_CURSOR_RESIZE_EW : MOUSE_CURSOR_DEFAULT);
         if (drag.active) {
             int sx = 0;
-            if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+            if (paused || !IsMouseButtonDown(MOUSE_BUTTON_LEFT)) { // 잠기면 버튼 뗀 신호가 안 온다
                 strip_drag_end(drag);
-                if (cfg.stripX != drag.offset) {
+                if (drag.offset != drag.startOffset) { // 누르기만 했으면 잘린 값으로 덮지 않는다
                     cfg.stripX = drag.offset;
                     slot_store_settings(setSlot, cfg);
                 }
@@ -230,8 +246,8 @@ int main(int argc, char** argv) {
                     int i = world_dew_at(world, ix, iy);
                     const int decor = i < 0 ? decor_at(garden, ix, iy) : -1;
                     if (i >= 0) {
-                        econ::on_click_dew(eco, GetTime(), garden_perks(garden, night));
-                        world_pop_dew(world, i);
+                        bool bonus = econ::on_click_dew(eco, GetTime(), garden_perks(garden, night));
+                        world_pop_dew(world, i, bonus);
                         sound::play_pick();
                     } else if (decor >= 0 &&
                                decor_click(decor, eco, garden, world, fx, GetTime(), garden_perks(garden, night))) {
@@ -290,13 +306,28 @@ int main(int argc, char** argv) {
             }
         }
 
+        // 쓰다듬기: 모스링 위에서 좌우로 움직이면 하트 (기획안 5.4). 상점·배치·데려오기 중에는 안 한다.
+        // 어느 모스링인지는 따지지 않는다 — 겹쳐 있을 때 획이 끊기지 않게
+        const int petMoss = inside && !shop.open && shop.armedDecor < 0 && bringSpecies < 0 ? world_moss_at(world, ix, iy) : -1;
+        world.gazeX = inside && !shop.open ? ix : -1;
+        if (pet_update(petting, petMoss >= 0, ix, GetTime())) {
+            world_pet(world, petMoss);
+            ++eco.pets;
+        }
+
         // 2) 8Hz 로직: 입력 → 이슬 → 모스링
-        acc += GetFrameTime();
-        if (acc > 1.0) acc = kTick; // 오래 멈췄다 돌아와도 몰아서 돌리지 않음
+        if (paused) {
+            dm_sleep_ms(1000); // 그리지 않는 동안 로직은 1초에 한 번 몰아서 돈다
+            acc = 1.0;
+        } else {
+            acc += GetFrameTime();
+            if (acc > 1.0) acc = kTick; // 오래 멈췄다 돌아와도 몰아서 돌리지 않음
+        }
         bool sleepy = args.sleep || dm_idle_seconds() > kSleepAfter;
         while (acc >= kTick) {
             acc -= kTick;
             ++tick;
+            art::grow_tick();
             double now = GetTime();
             int n = (int)world.moss.size();
             const econ::Perks perks = garden_perks(garden, night); // 놓인 장식 효과
@@ -304,15 +335,25 @@ int main(int argc, char** argv) {
             drops += econ::on_time(eco, kTick, now, n, perks);
             if (args.demo && tick % 16 == 0) { ++drops; ++eco.dew; }
             world_add_drops(world, drops);
-            if (world_tick(world, sleepy) > 0) sound::play_pick();
+            const int picked = world_tick(world, sleepy);
+            if (picked > 0 && !paused) sound::play_pick();
             decor_fx_tick(fx);
             if (args.gachaDemo && tick % 32 == 0) drawSeed(false);
             if (tick % 8 == 0) steam_tick();
             if (tick % 80 == 0) art::set_night(night = IsNightNow(args)); // 10초마다 시계 확인
+            ach_on_time(eco, kTick, night && !args.force, garden); // --night 로 고정한 밤은 세지 않는다
+            if (const uint32_t got = ach_check(eco, garden)) {
+                eco.achDone |= got;
+                if (!devRun) announce(got);
+            }
         }
         if (GetTime() - lastSave >= 60) saveGame(); // 60초마다 — 강제 종료돼도 1분 안쪽만 잃는다
 
         // 3) 그리기 (320×48 → 정수배 확대)
+        if (paused) {
+            PollInputEvents(); // EndDrawing 이 하던 창 메시지 처리만 한다
+            continue;
+        }
         BeginTextureMode(canvas);
         ClearBackground(BLANK);
         scene_draw(world, eco.dew, tick, gMask, &garden, &fx, eco.puddle, &kit, eco.totalDew, dex.stars);
@@ -333,7 +374,7 @@ int main(int argc, char** argv) {
         if (shop.open) shop_draw_tooltip(shop, gScale, art::W * gScale, art::H * gScale);
         EndDrawing();
     }
-    // shortcut: Windows 종료·로그오프(WM_ENDSESSION)는 따로 잡지 않아 최대 60초를 잃는다, 불만이 나오면 창 프로시저에서 저장
+    dm_on_session_end(nullptr); // 아래에서 상태를 정리하므로 더 부르지 않게
     quitting = true;
     saveGame();
     if (saveFails > 0 && gameSlot.writable) { // 마지막 저장: 한 번 더 → 또 실패하면 경고 창 → 닫으면 한 번 더

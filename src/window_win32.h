@@ -2,6 +2,8 @@
 // Win32 전용 기능. 이 헤더는 windows.h 도 raylib.h 도 include 하지 않는다 (기획안 3장 R3).
 // 창 핸들은 void* 로 주고받는다.
 
+#include <functional>
+
 struct DmRect { int x, y, w, h; };
 
 // 작업표시줄 바로 위 위치를 계산한다. 자동 숨김이면 화면 맨 아래에서 4px 위.
@@ -48,7 +50,7 @@ struct DmMenuState {
     const unsigned char* stars = nullptr; // 도감: 종류별 별 (gacha::kSpecies 개), 없으면 도감 생략
 };
 
-// 커서 자리에 메뉴를 띄우고 고른 명령을 돌려준다. 취소하면 DM_MENU_NONE
+// (menu_win32.cpp) 커서 자리에 메뉴를 띄우고 고른 명령을 돌려준다. 취소하면 DM_MENU_NONE
 DmMenuCmd dm_show_context_menu(void* hwnd, const DmMenuState& state);
 
 // Windows 시작 시 실행 — HKCU\Software\Microsoft\Windows\CurrentVersion\Run (기획안 4장)
@@ -69,3 +71,21 @@ double dm_idle_seconds();
 
 // 확인용: 지금 확장 스타일에 클릭 통과(WS_EX_TRANSPARENT)가 켜져 있나
 bool dm_is_click_through(void* hwnd);
+
+// 다른 앱이 같은 모니터를 전체화면으로 덮고 있나
+bool dm_fullscreen_over(void* hwnd);
+
+// 해상도·모니터·작업표시줄이 바뀌었나. 물어보면 신호가 지워진다
+bool dm_take_layout_changed();
+
+// Windows 종료·로그오프 직전에 부를 함수 (저장용). 빈 함수를 주면 해제
+void dm_on_session_end(std::function<void()> save);
+
+// 창을 포커스를 뺏지 않고 보이거나 숨긴다
+void dm_show_window(void* hwnd, bool show);
+
+// 세션이 잠겼거나 연결이 끊겼나
+bool dm_session_locked();
+
+// 지정한 시간만큼 잔다 (쉬는 동안 CPU 를 식힌다)
+void dm_sleep_ms(int ms);

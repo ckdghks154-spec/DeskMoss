@@ -56,6 +56,8 @@ void ui_unload(); // art_ui.cpp 숫자 텍스처 해제 (shutdown)
 Texture2D upload(const Pix& p, bool softNight = false); // 밤이면 밤 색으로 바꿔 GPU 로
 void blit(const Spr& s, int x, int y, bool flip);         // 그리기 + 클릭 마스크
 void unload(Spr& s);
+int sprite_w(Sprite s);
+uint8_t* mask_buf();
 
 // 결정적 해시·값 노이즈 (같은 x 면 같은 결과 — 스냅샷 재현성)
 inline uint32_t hash(int x, int y = 0) {
@@ -72,8 +74,14 @@ Pix make_mossling(const MossLook& o);
 int moss_key(const MossLook& o);
 
 // art_env.cpp
-void env_build(int gardenX0, int* surf); // 이끼 바닥(뒤 풀 + 앞 이끼) + 소품 배치
+void env_build(int gardenX0, int* surf, bool grow); // 이끼 바닥(뒤 풀 + 앞 이끼) + 소품 배치
 void env_upload();
 void env_unload();
 void env_draw_bed();
+
+// art_decor.cpp
+Pix bake_decor(int kind, int frame);
+void decor_build();
+void decor_upload();
+void decor_unload();
 } // namespace art::detail

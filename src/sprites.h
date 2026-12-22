@@ -19,6 +19,11 @@ inline const char* const TUFT_A[] = {"h..h", ".lhl", ".ll.", "lmml"};   // 풀�
 inline const char* const TUFT_B[] = {".h.h", "hll.", ".ll.", "lmml"};
 inline const char* const CLOVER[] = {"c.c.", "ccc.", ".cc.", "..m."};
 inline const char* const PEBBLE[] = {".ss.", "ssSS"};
+// 정원이 넓어지면 하나씩 섞이는 꽃 (graphics-proposals.md 8번)
+inline const char* const BUTTERCUP[] = {"y.y", "yYy", ".y.", ".ml", ".m."};
+inline const char* const FORGET[] = {".n....", "ncn.n.", ".nlncn", "..m.n.", "..mm.."}; // 물망초 두 송이
+inline const char* const TULIP[] = {".o.o.", ".ooo.", ".oOo.", "..O..", "..m..", "l.m..", ".lm.l", "..ml."};
+inline const char* const LAVENDER[] = {"..u..", ".uUu.", "..u..", ".uUu.", "..u..", ".uUu.", "..m..", "l.m.l", ".lml."};
 // 나비 — 날갯짓 2프레임 (Q8)
 inline const char* const BFLY_A[] = {"yy.yy", "yYbYy", ".y.y."}; // 날개 펼침
 inline const char* const BFLY_B[] = {".....", ".YbY.", ".y.y."}; // 날개 접음
@@ -33,32 +38,19 @@ inline const char* const ICON_SHOP[] = {"..bb.bb..", "...bbb...", "..cCCcc..", "
 inline const char* const ICON_CHECK[] = {"....g", "...gg", "g.gg.", "ggg..", ".g..."};
 inline const char* const ICON_CLOSE[] = {"XX...XX", "XXX.XXX", ".XXXXX.", "..XXX..", ".XXXXX.", "XXX.XXX", "XX...XX"};
 
-// ── 장식 8종 (M4) ──
-inline const char* const DECOR_MUSH[] = {"...RRR...", "..RSRRR..", ".RRRRSRR.", "RRRRSRRRR",
-                                         "rrrrrrrrr", "...ttt...", "...tTt...", "..ttTtt.."};
-inline const char* const DECOR_PEBBLE[] = {"...sss..", "..sSSss.", ".sssSSss", "ssSSssss", "sSSsssss"};
-inline const char* const DECOR_LANTERN[] = {"...mmm...", "..mLLLm..", "..mLWLm..", "..mLLLm..", "..mlllm.",
-                                            "...mmm...", "...mmm...", "...mmm...", "...mmm...", "..mmmmm.",
-                                            ".mmmmmmm."};
-inline const char* const DECOR_PUDDLE[] = {"...wwwwww...", ".wwwWWwwwww.", "wwwWWwwwwwww", ".wwwwwwwww.."};
-inline const char* const DECOR_FERN[] = {"....h....", "...hlh...", "..h.l.h..", ".hl.m.lh.", "..l.m.l..", ".ll.m.ll.",
-                                         "..l.m.l..", "...lml...", "....m....", "....m....", "...dmd..."};
-inline const char* const DECOR_BENCH[] = {".WWWWWWWWWW.", "WwwwwwwwwwwW", "WwwwwwwwwwwW", ".WWWWWWWWWW.", ".WddddddddW.",
-                                          ".W.W....W.W.", ".W.W....W.W.", ".W.W....W.W.", ".W.W....W.W."};
+// 풍차 상점 아이콘 (M4) — 움직이는 프레임은 decor_frames.h
 inline const char* const DECOR_WINDMILL[] = {"..b...B...b..", "...b..B..b...", "....b.B.b....", "..BBBBHBBBB..",
                                              "....b.B.b....", "...b..B..b...", "..b...B...b..", ".....www.....",
                                              "....wwwww....", "....wWdww....", "....wwwww....", "....wWdww....",
                                              "....wwwww....", "....wWdww....", "...wwwwwww...", "...wWwwdw....",
                                              "..wwwwwwwww..", "..ddddddddd.."};
-inline const char* const DECOR_GREENHOUSE[] = {"....GGGG....", "...GggggG...", "..GgGggGgG..", ".GggGggGggG.",
-                                               "GGGGGGGGGGGG", "FggggggggggF", "FgGggGGggGgF", "FgggGggGgggF",
-                                               "FgGggGGggGgF", "FggggggggggF", "ffffffffffff"};
 
 // 숫자 3×5 (M3 이슬 개수 표시용)
 inline const char* const DIGITS[10] = {
     "111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001",
     "111100111001111", "111100111101111", "111001001010010", "111101111101111", "111101111001111",
 };
+inline const char* const PLUS_ONE[] = {".....X.", ".X..XX.", "XXX..X.", ".X...X.", "....XXX"};
 // 'MAX' 3×5 — 상점에서 다 산 품목의 가격 자리 (숫자와 같은 굽기·외곽선)
 inline const char* const MAX_GLYPHS[3] = {"101111111101101", "010101111101101", "101101010101101"};
 // 'NEW' 3×5 — 뽑기로 새 종류가 왔을 때 머리 위 (art_ui.cpp draw_new)

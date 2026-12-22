@@ -39,5 +39,5 @@ void mossling_tick(Mossling& m, int minX, int maxX, bool sleepy, Rng& rng);
 // 이슬을 줍으러 가게 한다. 걷기·쉬기 중일 때만 true
 bool mossling_seek(Mossling& m, int targetCenterX);
 
-// 지금 프레임의 모양과 들림 높이
-art::MossLook mossling_look(const Mossling& m, int tick, int* lift);
+// 지금 프레임의 모양과 들림 높이. gazeX < 0 이면 커서 없음
+art::MossLook mossling_look(const Mossling& m, int tick, int* lift, int gazeX = -1);

@@ -22,6 +22,11 @@ inline constexpr Color dew = rgb(0x8fdcf7), dewSh = rgb(0x4aa3d6), dewOl = rgb(0
 // 꽃·버섯·돌
 inline constexpr Color pet = rgb(0xf590b4), petSh = rgb(0xd0668f), cen = rgb(0xffd25e), wpet = rgb(0xfff6f0),
                        flOl = rgb(0x3d2233);
+// 넓힐수록 늘어나는 꽃 색: 노랑·파랑·주황·보라
+inline constexpr Color butter = rgb(0xffe566), butterSh = rgb(0xe3a832), butterOl = rgb(0x4a3a14);
+inline constexpr Color forget = rgb(0x86b8ff), forgetOl = rgb(0x1f2f5c);
+inline constexpr Color tulip = rgb(0xff9b57), tulipSh = rgb(0xd8622f), tulipOl = rgb(0x4a2214);
+inline constexpr Color lav = rgb(0xc3a6ff), lavSh = rgb(0x8c6bd6), lavOl = rgb(0x2e2150);
 inline constexpr Color cap = rgb(0xe2583f), capSh = rgb(0xa83b2c), spot = rgb(0xfff1df), stem = rgb(0xefe0c3),
                        stemSh = rgb(0xc9b38c), muOl = rgb(0x3a1e18);
 inline constexpr Color stone = rgb(0xa3a395), stoneSh = rgb(0x737367), stOl = rgb(0x2c2c28);
@@ -37,7 +42,7 @@ inline constexpr Color wood = rgb(0xb0793f), woodHi = rgb(0xd9a45e), woodSh = rg
 inline constexpr Color metal = rgb(0x6a7078), metalHi = rgb(0xa8b0b8), lampSh = rgb(0xd9a03a),
                        lamp = rgb(0xffd86b), lampHi = rgb(0xfff3c0), lampOl = rgb(0x2a2430);
 inline constexpr Color water = rgb(0x6cc5e8), waterHi = rgb(0xb8ecff), waterOl = rgb(0x1d4a63);
-inline constexpr Color glass = rgb(0xa8dcd9), glassHi = rgb(0xe2fbf6), glassSh = rgb(0x6fb1b0),
+inline constexpr Color glass = rgb(0xa8dcd9), glassHi = rgb(0xe2fbf6), glassSh = rgb(0x6fb1b0), glassDim = rgb(0x587465),
                        frame = rgb(0xe9e4d0), frameSh = rgb(0xb3aa92), frameOl = rgb(0x3a3a33);
 inline constexpr Color blade = rgb(0xf2ead2), bladeSh = rgb(0xc2b18a);
 inline constexpr Color coin = rgb(0xf5c542), coinHi = rgb(0xffe89a), coinSh = rgb(0xb8862a), coinOl = rgb(0x4a3212);

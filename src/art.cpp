@@ -40,9 +40,14 @@ void buildStatic() {
     gStatic[TUFT_A].pix = bake(spr::TUFT_A, {Key{'h', mHi}, Key{'l', mLi}, Key{'m', mMid}}, mOl);
     gStatic[TUFT_B].pix = bake(spr::TUFT_B, {Key{'h', mHi}, Key{'l', mLi}, Key{'m', mMid}}, mOl);
     gStatic[CLOVER].pix = bake(spr::CLOVER, {Key{'c', clover}, Key{'m', mMid}}, mOl);
+    gStatic[BUTTERCUP].pix = bake(spr::BUTTERCUP, {Key{'y', butter}, Key{'Y', butterSh}, Key{'m', mMid}, Key{'l', mLi}}, butterOl);
+    gStatic[FORGET].pix = bake(spr::FORGET, {Key{'n', forget}, Key{'c', cen}, Key{'m', mMid}, Key{'l', mLi}}, forgetOl);
+    gStatic[TULIP].pix = bake(spr::TULIP, {Key{'o', tulip}, Key{'O', tulipSh}, Key{'m', mMid}, Key{'l', mLi}}, tulipOl);
+    gStatic[LAVENDER].pix = bake(spr::LAVENDER, {Key{'u', lav}, Key{'U', lavSh}, Key{'m', mMid}, Key{'l', mLi}}, lavOl);
     gStatic[PEBBLE].pix = bake(spr::PEBBLE, {Key{'s', stone}, Key{'S', stoneSh}}, stOl);
     gStatic[BFLY_A].pix = bake(spr::BFLY_A, {Key{'y', bfly}, Key{'Y', bflyB}, Key{'b', bflyOl}}, bflyOl);
     gStatic[BFLY_B].pix = bake(spr::BFLY_B, {Key{'y', bfly}, Key{'Y', bflyB}, Key{'b', bflyOl}}, bflyOl);
+    gStatic[PLUS_ONE].pix = bake(spr::PLUS_ONE, {Key{'X', dew}}, dewOl);
 }
 
 void buildIcons() {
@@ -53,24 +58,18 @@ void buildIcons() {
     gIcons[ICON_SHOP].pix = bake(spr::ICON_SHOP, {Key{'c', coin}, Key{'C', coinHi}, Key{'d', coinSh}}, coinOl);
     gIcons[ICON_CHECK].pix = bake(spr::ICON_CHECK, {Key{'g', check}}, uiOl);
     gIcons[ICON_CLOSE].pix = bake(spr::ICON_CLOSE, {Key{'X', ui}}, uiOl);
-    gIcons[ICON_MUSH].pix = bake(spr::DECOR_MUSH, {Key{'R', cap}, Key{'r', capSh}, Key{'S', spot}, Key{'t', stem},
-                                                   Key{'T', stemSh}}, muOl);
-    gIcons[ICON_PEBBLE].pix = bake(spr::DECOR_PEBBLE, {Key{'s', stone}, Key{'S', stoneSh}}, stOl);
-    gIcons[ICON_LANTERN].pix = bake(spr::DECOR_LANTERN, {Key{'m', metal}, Key{'M', metalHi}, Key{'l', lampSh},
-                                                         Key{'L', lamp}, Key{'W', lampHi}}, lampOl);
-    gIcons[ICON_PUDDLE].pix = bake(spr::DECOR_PUDDLE, {Key{'w', water}, Key{'W', waterHi}}, waterOl);
-    gIcons[ICON_FERN].pix = bake(spr::DECOR_FERN, {Key{'h', mHi}, Key{'l', mLi}, Key{'m', mMid}, Key{'d', mDk}}, mOl);
-    gIcons[ICON_BENCH].pix = bake(spr::DECOR_BENCH, {Key{'W', woodHi}, Key{'w', wood}, Key{'d', woodSh}}, woodOl);
+    for (int k = 0; k < 8; ++k)
+        if (k != 6) gIcons[ICON_MUSH + k].pix = bake_decor(k, 0); // 풍차 상점 아이콘은 따로 굽는다
     gIcons[ICON_WINDMILL].pix = bake(spr::DECOR_WINDMILL, {Key{'B', blade}, Key{'b', bladeSh}, Key{'H', cap},
                                                            Key{'W', woodHi}, Key{'w', wood}, Key{'d', woodSh}}, woodOl);
-    gIcons[ICON_GREENHOUSE].pix = bake(spr::DECOR_GREENHOUSE, {Key{'G', glassHi}, Key{'g', glass}, Key{'s', glassSh},
-                                                               Key{'F', frame}, Key{'f', frameSh}}, frameOl);
+    decor_build();
 }
 
 void unloadAll() {
     for (Spr& s : gStatic) unload(s);
     for (auto& kv : gMoss) unload(kv.second);
     for (Spr& s : gIcons) unload(s);
+    decor_unload();
     gMoss.clear();
     env_unload();
 }
@@ -78,6 +77,7 @@ void unloadAll() {
 void uploadAll() {
     for (Spr& s : gStatic) s.tex = upload(s.pix);
     for (Spr& s : gIcons) s.tex = upload(s.pix);
+    decor_upload();
     env_upload();
 }
 } // namespace
@@ -116,6 +116,9 @@ void unload(Spr& s) {
     s.tex = {};
 }
 
+int sprite_w(Sprite s) { return gStatic[s].pix.w; }
+uint8_t* mask_buf() { return gMask; }
+
 void blit(const Spr& s, int x, int y, bool flip) {
     DrawTextureRec(s.tex, Rectangle{0, 0, static_cast<float>(flip ? -s.pix.w : s.pix.w), static_cast<float>(s.pix.h)},
                    Vector2{static_cast<float>(x), static_cast<float>(y)}, WHITE);
@@ -149,7 +152,7 @@ void init(int gardenWidth, bool isNight) {
     gGardenW = gardenWidth;
     gNight = isNight;
     buildStatic();
-    env_build(garden_x0(), gSurf);
+    env_build(garden_x0(), gSurf, false);
     buildIcons();
     uploadAll();
 }
@@ -172,7 +175,7 @@ void set_garden_width(int gardenWidth) {
     if (gardenWidth == gGardenW) return;
     gGardenW = gardenWidth;
     env_unload();
-    env_build(garden_x0(), gSurf);
+    env_build(garden_x0(), gSurf, true);
     env_upload();
 }
 
@@ -224,24 +227,6 @@ void draw_icon(Icon ic, int cx, int cy) {
     if (ic < 0 || ic >= ICON_COUNT) return;
     const Spr& s = gIcons[ic];
     blit(s, cx - s.pix.w / 2, cy - s.pix.h / 2, false);
-}
-
-void draw_decor(int kind, int cellX, int tick, int lift, int shiftX, bool lit) {
-    if (kind < 0 || kind >= 8) return;
-    const Spr& s = gIcons[ICON_MUSH + kind];
-    const int x = cellX + (16 - s.pix.w) / 2 + shiftX;
-    const int y = surface_y(cellX + 8) - s.pix.h + 1 - lift;
-    if (gNight && kind == 2 && lit) { // 작은 등불: 밤에 은은하게 빛난다 (기획안 5.3)
-        Color glow = pal::lamp;
-        glow.a = (tick % 16 < 8) ? 64 : 40;
-        const int gx = x + s.pix.w / 2, gy = y + 5;
-        for (int dy = -7; dy <= 7; ++dy)
-            for (int dx = -7; dx <= 7; ++dx) {
-                int d2 = dx * dx + dy * dy;
-                if (d2 <= 49 && d2 > 6) DrawPixel(gx + dx, gy + dy, glow);
-            }
-    }
-    blit(s, x, y, false);
 }
 
 } // namespace art

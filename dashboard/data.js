@@ -128,7 +128,8 @@ window.DESKMOSS_DATA = {
    "tasks": [
     "✅ save.json / settings.local.json 분리 (PR #23, sik8h) — 뽑기·키트·장식·성장·띠 위치까지 저장",
     "✅ 손상 시 .bak 복구, 깨진 파일은 save.corrupt-<시각>.json 보관 (PR #23). 미검증: 실제 강제 종료",
-    "업적 10개 — 진행 중 PR #27 (sik8h)",
+    "✅ 업적 10개 판정·저장 (PR #27, sik8h) + Steam 어댑터로 전달",
+    "✅ 모스링 쓰다듬기 (PR #29, sik8h)",
     "✅ Steam 어댑터 (PR #46, STEAM=ON 빌드는 SDK 받은 뒤 확인). Auto-Cloud 패턴은 save.json 단일",
     "DisableOverlay: Yes"
    ]
@@ -137,14 +138,15 @@ window.DESKMOSS_DATA = {
    "id": "M6",
    "title": "최적화·검수·README",
    "due": "2027-01-18",
-   "status": "todo",
+   "status": "doing",
    "goal": "자원 최적화 점검, 전체화면 감지, 2장 표 측정, README",
    "done": "2장 표의 모든 목표를 실측값과 함께 README에 기록",
    "tasks": [
-    "전체화면 감지 (Progman/WorkerW/TrayWnd 제외, 같은 모니터, DWM 프레임, 캡션 없음)",
+    "✅ 전체화면 감지 (PR #30, sik8h). 미검증: 실제 게임·유튜브, 모니터 두 대",
     "✅ 자동 숨김 작업표시줄 4px 이격 (window_win32.cpp dm_strip_rect)",
-    "잠금·RDP 시 0 FPS (WTSRegisterSessionNotification)",
-    "자원 목표 실측 → 자원 목표 탭 기록",
+    "✅ 잠금·RDP 시 0 FPS (PR #30, sik8h). 미검증: 진짜 잠금·원격 데스크톱",
+    "✅ VC++ 런타임 내장 · 영어 메뉴 · 화면 구성이 바뀌면 자리 복구 · Windows 종료 때 저장 · exe 아이콘",
+    "자원 목표 실측 → 자원 목표 탭 기록 (CPU·메모리·용량 완료, 남음: 마우스 올림·GPU·실제 전체화면)",
     "✅ README에 \"관리자 창 입력은 수집하지 않음\" 명시"
    ]
   }
@@ -156,7 +158,7 @@ window.DESKMOSS_DATA = {
    "max": 0.5,
    "unit": "%",
    "how": "작업 관리자 5분 평균",
-   "v": "0.14"
+   "v": "0.04"
   },
   {
    "k": "CPU (마우스 올림)",
@@ -172,7 +174,7 @@ window.DESKMOSS_DATA = {
    "max": 80,
    "unit": "MB",
    "how": "Private Working Set · Commit 분리",
-   "v": "69"
+   "v": "68"
   },
   {
    "k": "GPU",
@@ -188,7 +190,7 @@ window.DESKMOSS_DATA = {
    "max": 15,
    "unit": "MB",
    "how": "빌드 폴더 크기",
-   "v": ""
+   "v": "1.2"
   },
   {
    "k": "전체화면 중 CPU",
@@ -429,8 +431,8 @@ window.DESKMOSS_DATA = {
    "d": "2026-12-21",
    "who": "실행 확인",
    "t": "전체화면 게임(메이플스토리) 스킬바 위에 띠가 겹침",
-   "next": "M6 전체화면 감지로 숨김. 그 전엔 게임할 때 끄기",
-   "s": "todo"
+   "next": "M6 전체화면 감지 넣음 (PR #30). 메이플스토리 전체화면에서 숨는지 확인 필요 — 창 모드(테두리 있음)에서는 숨지 않는다",
+   "s": "doing"
   },
   {
    "d": "2026-12-21",
@@ -454,5 +456,5 @@ window.DESKMOSS_DATA = {
    "s": "doing"
   }
  ],
- "updated": "2026-12-22T22:45"
+ "updated": "2026-12-22T23:10"
 };

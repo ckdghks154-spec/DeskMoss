@@ -35,7 +35,7 @@
 |---|---|---|
 | 앱 관리 → Steam Cloud | Auto-Cloud, 경로 `%APPDATA%\DeskMoss`, 패턴 **`save.json` 하나만** | `*` 이면 `.tmp`·`.bak` 이 충돌 |
 | 앱 관리 → 설치 → 일반 | **DisableOverlay: Yes** | 상주 창에서 Steam 알림 팝업 시 화면 찢어짐·불필요한 후킹 방지 (Bongo Cat·Desktop Mate 동일) |
-| 앱 관리 → 통계·업적 | 업적 10개 (기획안 8장 ID 그대로) | 코드의 `steam_unlock("ACH_…")` 와 이름이 같아야 한다 |
+| 앱 관리 → 통계·업적 | 업적 10개 (기획안 8장 ID 그대로) | 코드의 `steam_unlock("ACH_…")` 와 이름이 같아야 한다. SDK 는 1.61 이상 (그 아래는 `RequestCurrentStats` 를 따로 불러야 해서 업적이 등록되지 않을 수 있음) |
 | 빌드 | `-DSTEAM=ON -DSTEAMWORKS_SDK=<SDK 경로>` 로 빌드 | README 'Steam 빌드' |
 
 ## 4. 확인 안 된 것

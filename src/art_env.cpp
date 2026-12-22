@@ -4,17 +4,25 @@
 
 #include "art.h"
 #include "art_internal.h"
+#include "garden_grow.h"
 #include "palette.h"
+#include "prop_layout.h"
 
 namespace art {
 using namespace detail;
 namespace {
 Spr gBed;
+int gTarget[W];
+int gDrop[W];
+int gGrowT = -1;
+int gLo = 0, gHi = -1;
+int* gSurfPtr = nullptr;
 
 struct Prop {
     Sprite kind;
     int x;
     bool sways; // 풀포기: 바람에 따라 TUFT_A/B 번갈아
+    bool fresh; // 이번 성장에서 새로 생긴 소품
 };
 std::vector<Prop> gProps;
 
@@ -78,45 +86,123 @@ Pix makeBed(int x0, int* surf) {
     return p;
 }
 
-// 소품 배치: 정원 폭에 맞춰 결정적으로. 64px 마다 2개 이상, 높이 3단계 (Q4)
-void placeProps(int x0) {
+// 성장 중 새 소품의 들림 높이, 아직 숨길 때는 -1
+int prop_lift(const Prop& p) {
+    return grow_hop(gGrowT, grow_delay(p.x + sprite_w(p.kind) / 2, gLo, gHi));
+}
+
+// 소품 배치: 정원 폭에 맞춰 결정적으로. 오른쪽 고정이라 넓혀도 기존 소품이 안 움직인다 (Q4)
+void placeProps(int x0, const std::vector<Prop>& old, bool grow) {
     gProps.clear();
-    int x = x0 + 9;
-    int i = 0;
-    while (x < W - 6) {
-        uint32_t h = hash(x, 31);
-        int r = static_cast<int>(h % 100);
-        Prop pr{TUFT_A, x, false};
-        if (r < 38) pr = {TUFT_A, x, true};       // 낮음 (4~5px)
-        else if (r < 52) pr = {CLOVER, x, false};
-        else if (r < 64) pr = {DAISY, x, false};  // 중간 (5~7px)
-        else if (r < 72) pr = {PEBBLE, x, false};
-        else if (r < 82) pr = {MUSH2, x, false};
-        else if (r < 91) pr = {FLOWER, x, false}; // 중간 (8px)
-        else pr = {FERN, x, false};               // 높음 (11px)
-        if (i == 2 && pr.kind != FERN) pr = {FERN, x, false}; // 좁은 정원에도 키 큰 것 하나
-        gProps.push_back(pr);
-        x += 9 + static_cast<int>((h >> 8) % 9);  // 9~17px 간격
-        ++i;
+    for (const PropSpot& s : layout_props(x0)) {
+        bool fresh = false;
+        if (grow) {
+            const Prop* prev = nullptr;
+            for (const Prop& o : old)
+                if (o.x == s.x) { prev = &o; break; }
+            fresh = !prev || prev->fresh;
+        }
+        gProps.push_back(Prop{s.kind, s.x, s.sways, fresh});
     }
 }
 } // namespace
 
 namespace detail {
-void env_build(int x0, int* surf) {
-    gBed.pix = makeBed(x0, surf);
-    placeProps(x0);
+void env_build(int x0, int* surf, bool grow) {
+    int old[W] = {};
+    std::vector<Prop> oldProps;
+    bool oldRunning = gGrowT >= 0;
+    if (grow) {
+        for (int x = 0; x < W; ++x) old[x] = surf[x];
+        oldProps = gProps;
+        for (Prop& p : oldProps) // 연달아 사도 이미 솟은 소품은 다시 숨기지 않는다
+            p.fresh = oldRunning && p.fresh && prop_lift(p) < 0;
+    }
+    gSurfPtr = surf;
+    gBed.pix = makeBed(x0, gTarget);
+    placeProps(x0, oldProps, grow);
+    if (!grow) {
+        for (int x = 0; x < W; ++x) {
+            surf[x] = gTarget[x];
+            gDrop[x] = 0;
+        }
+        gGrowT = -1;
+        gLo = 0;
+        gHi = -1;
+        return;
+    }
+    for (int x = 0; x < W; ++x) gDrop[x] = 0;
+    gLo = W;
+    gHi = -1;
+    for (int x = x0; x < W; ++x) {
+        const int from = old[x] >= H ? H + 8 : old[x]; // 새 땅은 뒤 풀까지 화면 밖에서 시작
+        gDrop[x] = from - gTarget[x];
+        if (gDrop[x] != 0) {
+            if (gHi < 0) gLo = x;
+            gHi = x;
+        }
+    }
+    if (x0 > 0) gDrop[x0 - 1] = gDrop[x0]; // 외곽선 열은 옆 이끼와 같이 오른다
+    if (gHi < 0) {
+        for (int x = 0; x < W; ++x) surf[x] = gTarget[x];
+        gGrowT = -1;
+        return;
+    }
+    for (int x = 0; x < W; ++x) surf[x] = gTarget[x] + gDrop[x];
+    gGrowT = 0;
 }
 void env_upload() { gBed.tex = upload(gBed.pix); }
 void env_unload() { unload(gBed); }
-void env_draw_bed() { blit(gBed, 0, 0, false); }
+void env_draw_bed() {
+    if (gGrowT < 0 || !gSurfPtr) {
+        blit(gBed, 0, 0, false);
+        return;
+    }
+    uint8_t* mask = mask_buf();
+    for (int x = 0; x < W; ++x) {
+        int shift = gSurfPtr[x] - gTarget[x];
+        DrawTextureRec(gBed.tex, Rectangle{static_cast<float>(x), 0, 1, static_cast<float>(H)},
+                       Vector2{static_cast<float>(x), static_cast<float>(shift)}, WHITE);
+        if (!mask) continue;
+        for (int y = 0; y < H; ++y) {
+            int Y = y + shift;
+            if (Y < 0 || Y >= H) continue;
+            if (gBed.pix.px[y * W + x].a) mask[Y * W + x] = 1;
+        }
+    }
+}
 } // namespace detail
+
+void grow_tick() {
+    if (gGrowT < 0 || !gSurfPtr) return;
+    ++gGrowT;
+    if (gGrowT >= kGrowTicks) {
+        for (int x = 0; x < W; ++x) gSurfPtr[x] = gTarget[x];
+        gGrowT = -1;
+        return;
+    }
+    for (int x = gLo > 0 ? gLo - 1 : 0; x <= gHi; ++x) { // gLo - 1 은 외곽선 열
+        int delay = grow_delay(x < gLo ? gLo : x, gLo, gHi);
+        gSurfPtr[x] = gTarget[x] + grow_offset(gGrowT, delay, gDrop[x]);
+    }
+}
 
 void draw_props(int tick) {
     for (const Prop& p : gProps) {
         Sprite s = p.kind;
         if (p.sways && ((tick / 4 + p.x / 7) % 3 == 0)) s = TUFT_B; // 바람 (Q8)
-        draw_on_ground(s, p.x);
+        int lift = gGrowT >= 0 && p.fresh ? prop_lift(p) : 0;
+        if (lift >= 0) draw_on_ground(s, p.x, lift);
+    }
+}
+
+void draw_sparkle(int x, int y, int age) {
+    if (age < 0 || age > 3) return;
+    int d = age + 1;
+    static const int dx[4] = {1, -1, 0, 0}, dy[4] = {0, 0, 1, -1};
+    for (int i = 0; i < 4; ++i) {
+        int X = x + dx[i] * d, Y = y + dy[i] * d;
+        if (X >= 0 && X < W && Y >= 0 && Y < H) DrawPixel(X, Y, ((i + age) & 1) ? pal::dew : pal::eyeHi);
     }
 }
 

@@ -32,6 +32,18 @@ void addHeart(World& w, int x) {
     w.hearts.push_back(h);
 }
 
+constexpr int kHeartW = 7, kPlusW = 9; // 외곽선 포함
+
+void addPop(World& w, int heartX, bool plus) {
+    Pop p;
+    p.cx = heartX + kHeartW / 2;
+    p.x = heartX + kHeartW;
+    if (p.x + kPlusW > art::W) p.x = heartX - kPlusW; // 오른쪽 끝이면 하트 왼쪽에
+    p.y = art::surface_y(p.cx) - 21;
+    p.plus = plus;
+    w.pops.push_back(p);
+}
+
 // 착지했고 아직 주인이 없는 이슬을 가장 가까운 한가한 모스링에게
 void assign(World& w) {
     for (size_t i = 0; i < w.dews.size(); ++i) {
@@ -112,6 +124,7 @@ int world_tick(World& w, bool sleepy) {
         for (size_t i = 0; i < w.dews.size(); ++i)
             if (w.dews[i].owner == static_cast<int>(k)) {
                 addHeart(w, w.moss[k].x + 7);
+                addPop(w, w.moss[k].x + 7, true);
                 w.dews.erase(w.dews.begin() + static_cast<long>(i));
                 ++picked;
                 break;
@@ -140,6 +153,10 @@ int world_tick(World& w, bool sleepy) {
         if (++w.hearts[i].age > 10) w.hearts.erase(w.hearts.begin() + static_cast<long>(i));
         else ++i;
     }
+    for (size_t i = 0; i < w.pops.size();) {
+        if (++w.pops[i].age >= 8) w.pops.erase(w.pops.begin() + static_cast<long>(i));
+        else ++i;
+    }
     return picked;
 }
 
@@ -152,7 +169,7 @@ void world_draw(const World& w, int tick, const Kit* kit, long long totalDew, co
         const Mossling& m = w.moss[i];
         if (world_revealing(w, static_cast<int>(i))) continue; // 씨앗 연출이 끝나야 보인다
         int lift = 0;
-        art::MossLook look = mossling_look(m, tick, &lift);
+        art::MossLook look = mossling_look(m, tick, &lift, w.gazeX);
         if (art::creature_has(m.species)) { // 희귀 이상: 다른 생물
             const bool closed = look.eyes == art::EYES_SLEEP || look.eyes == art::EYES_BLINK;
             art::draw_creature(m.species, m.x, lift, look.foot != 0, closed, m.dir < 0, tick + static_cast<int>(i) * 11);
@@ -172,6 +189,10 @@ void world_draw(const World& w, int tick, const Kit* kit, long long totalDew, co
             }
     }
     for (const Heart& h : w.hearts) art::draw(art::HEART, h.x, h.y - h.age);
+    for (const Pop& p : w.pops) {
+        art::draw_sparkle(p.cx, p.y + 1, p.age);
+        if (p.plus) art::draw(art::PLUS_ONE, p.x, p.y - p.age);
+    }
     for (const Reveal& r : w.reveals) art::draw_reveal(r.x, kRevealTicks - r.t, r.tier, tick);
     if (w.shineT > 0) art::draw_shine(kShineTicks - w.shineT, w.shineTier);
 }
@@ -191,12 +212,24 @@ int world_dew_at(const World& w, int x, int y) {
     return -1;
 }
 
-void world_pop_dew(World& w, int index) {
+void world_pop_dew(World& w, int index, bool bonus) {
     if (index < 0 || index >= static_cast<int>(w.dews.size())) return;
     Dew& d = w.dews[index];
     release(w, d);
     addHeart(w, d.x);
+    addPop(w, d.x, bonus);
     w.dews.erase(w.dews.begin() + index);
+}
+
+void world_pet(World& w, int index) {
+    if (index < 0 || index >= static_cast<int>(w.moss.size())) return;
+    Mossling& m = w.moss[index];
+    addHeart(w, m.x + 7);
+    // 쓰다듬는 동안 손 밑에서 걸어 나가지 않게 2초 멈춘다
+    if (m.st == MState::Walk || m.st == MState::Rest) {
+        m.st = MState::Rest;
+        m.timer = 16;
+    }
 }
 
 void world_add_heart(World& w, int x) { addHeart(w, x); }
@@ -211,6 +244,7 @@ void world_set_species(World& w, int index, int species) {
 
 int world_moss_at(const World& w, int x, int y) {
     for (int i = static_cast<int>(w.moss.size()) - 1; i >= 0; --i) { // 앞에 그려진 것부터
+        if (world_revealing(w, i)) continue; // 아직 안 보이는 모스링은 못 누른다
         const int mx = w.moss[i].x, top = art::surface_y(mx + 10) - 20;
         if (x >= mx && x < mx + 20 && y >= top && y <= top + 21) return i;
     }

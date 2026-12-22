@@ -9,6 +9,8 @@
 #include <cwchar>
 #include <io.h>
 
+#include "achievements.h"
+
 namespace {
 // ── 아주 작은 JSON 읽기 (외부 라이브러리 없음). 최상위 객체 하나, 값은 숫자·숫자 배열만 쓴다.
 //    다른 값(문자열·객체·true 등)은 건너뛰어, 새 버전이 키를 더해도 옛 버전이 깨진 파일로 보지 않는다.
@@ -222,10 +224,10 @@ std::string save_encode(const econ::State& eco, const Garden& g, const MossState
     int n = std::snprintf(buf, sizeof buf,
                           "{\n\"version\":%d,\n\"dew\":%lld,\n\"frac\":%.17g,\n\"pending\":%d,\n\"dayKey\":%d,\n"
                           "\"dayInputDew\":%d,\n\"totalInputs\":%lld,\n\"totalDew\":%lld,\n\"boughtExpand\":%d,\n"
-                          "\"boughtAdopt\":%d,\n\"owned\":%d,\n\"placed\":",
+                          "\"boughtAdopt\":%d,\n\"owned\":%d,\n\"nightSec\":%.17g,\n\"pets\":%d,\n\"achDone\":%u,\n\"placed\":",
                           kSaveVersion, static_cast<long long>(eco.dew), eco.frac, eco.pending, eco.dayKey, eco.dayInputDew,
                           static_cast<long long>(eco.totalInputs), static_cast<long long>(eco.totalDew), g.boughtExpand,
-                          g.boughtAdopt, static_cast<int>(g.owned));
+                          g.boughtAdopt, static_cast<int>(g.owned), eco.nightSec, eco.pets, eco.achDone);
     std::string s(buf, static_cast<size_t>(n));
     s += int_list(g.placed, kMaxCells);
     s += ",\n\"lanternLit\":" + std::to_string(g.lanternLit ? 1 : 0);
@@ -276,6 +278,10 @@ bool save_decode(const std::string& text, econ::State& eco, Garden& g, MossState
         else if (k == "boughtExpand") ng.boughtExpand = static_cast<int>(clamp_i(d, 0, econ::kMaxExpand));
         else if (k == "boughtAdopt") ng.boughtAdopt = static_cast<int>(clamp_i(d, 0, econ::kMaxAdopt));
         else if (k == "owned") ng.owned = static_cast<uint8_t>(clamp_i(d, 0, 255));
+        else if (k == "nightSec") e.nightSec = d > 0 ? (d < kNightOwlSec ? d : kNightOwlSec) : 0;
+        else if (k == "pets") e.pets = static_cast<int>(clamp_i(d, 0, 1000000000));
+        // 비트라 자르지 않는다 — 0 이면 다시 판정된다
+        else if (k == "achDone") e.achDone = (d >= 0 && d <= UINT32_MAX) ? static_cast<uint32_t>(d) : 0;
         // minuteDew 는 안 남겨 재시작하면 분당 상한이 새로 시작된다 — 1회 최대 6개라 둔다. 버섯 쿨다운도 같다 — 1회 +1
         return true;
     });

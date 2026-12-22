@@ -20,7 +20,7 @@ void credit(State& s, int k, int mosslings, double bonusPerMoss) {
 int64_t price_expand(int n) { return static_cast<int64_t>(std::floor(25.0 * std::pow(1.35, n) + 1e-9)); }
 int64_t price_adopt(int n) { return static_cast<int64_t>(std::floor(60.0 * std::pow(1.55, n) + 1e-9)); }
 int64_t price_decor(int kind) {
-    static constexpr int64_t kPrices[kDecorCount] = {30, 40, 80, 120, 160, 220, 300, 450};
+    static constexpr int64_t kPrices[kDecorCount] = {30, 80, 180, 350, 600, 900, 1300, 1800};
     return (kind >= 0 && kind < kDecorCount) ? kPrices[kind] : -1;
 }
 
