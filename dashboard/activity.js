@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T14:07:02+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "문서": 2
+  },
+  "titles": [
+   "docs: Steam 판매자 등록 체크리스트, 관리자 창 입력 안내 (#45)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/4219fb586a7d...82bfb5cc590a",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 2개 (문서 2). docs: Steam 판매자 등록 체크리스트, 관리자 창 입력 안내 (#45)"
+ },
+ {
   "at": "2026-12-22T13:54:13+09:00",
   "who": "marvelousjerry",
   "branch": "feat/mossling-growth",
