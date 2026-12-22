@@ -219,14 +219,65 @@ bool creature_has(int species) {
     return species >= creature::kFirst && species < creature::kFirst + creature::kCount;
 }
 
-void draw_creature(int species, int mossX, int lift, bool walkFrame, bool eyesClosed, bool flip) {
+namespace {
+// 전설·히든 고유 동작 — 몸 뒤(before) 또는 앞(after)에 그리는 작은 점들. 마스크에 안 찍는다(클릭 통과)
+void legend_extra(int species, int cx, int top, int ground, int tick, bool flip) {
+    const int dir = flip ? -1 : 1;
+    switch (species) {
+    case 30: // 숲의 사슴: 잎이 떨어진다
+        for (int k = 0; k < 2; ++k) {
+            const int t = (tick + k * 20) % 40;
+            DrawPixel(cx - 6 + k * 11 + ((t / 6) % 2), top + t * (ground - top) / 40, pal::moss[0][k]);
+        }
+        break;
+    case 31: // 무지개고래: 가끔 물보라
+        if (tick % 48 < 8) {
+            const int h = (tick % 48) / 2;
+            DrawPixel(cx - 2 * dir, top - 2 - h, pal::waterHi);
+            DrawPixel(cx - 4 * dir, top - 1 - h / 2, pal::water);
+            DrawPixel(cx, top - 1 - h / 2, pal::water);
+        }
+        break;
+    case 33: // 불씨여우: 꼬리 끝에서 불씨가 피어오른다
+        for (int k = 0; k < 2; ++k) {
+            const int t = (tick + k * 7) % 14;
+            DrawPixel(cx - 8 * dir + (t % 3) - 1, top + 2 - t, t < 7 ? pal::coinHi : pal::cap);
+        }
+        break;
+    case 34: { // 고목 정령: 눈빛이 천천히 밝아졌다 어두워진다
+        Color c = pal::lampHi;
+        c.a = static_cast<unsigned char>(80 + 60 * ((tick / 4) % 4));
+        DrawPixel(cx - 3, top + 7, c);
+        DrawPixel(cx + 3, top + 7, c);
+        break;
+    }
+    case 35: // 반딧불: 밤엔 배 주위로 빛
+        if (night()) {
+            Color g = pal::fly;
+            g.a = (tick % 16 < 8) ? 70 : 45;
+            for (int dy = -4; dy <= 4; ++dy)
+                for (int dx = -5; dx <= 5; ++dx)
+                    if (dx * dx + dy * dy <= 20 && dx * dx + dy * dy > 6) DrawPixel(cx + dx, ground - 4 + dy, g);
+        }
+        break;
+    default:
+        break;
+    }
+}
+} // namespace
+
+void draw_creature(int species, int mossX, int lift, bool walkFrame, bool eyesClosed, bool flip, int tick) {
     if (!creature_has(species)) return;
     ensure_creatures();
+    if (species == 31) lift += 2 + ((tick / 6) % 2);            // 무지개고래: 늘 떠서 둥실
+    if (species == 32 && tick % 40 < 6) lift += (tick % 40 < 3) ? tick % 40 * 2 : (6 - tick % 40) * 2; // 달토끼: 가끔 깡충
     const Spr& s = gCreature[species - creature::kFirst][(walkFrame ? 1 : 0) + (eyesClosed ? 2 : 0)];
     const int cx = mossX + 10, sy = surface_y(cx);
+    const int top = sy - s.pix.h + 2 - lift;
     const Color sh = night() ? pal::night(pal::mDk) : pal::mDk; // 접지 그림자 (Q5)
     DrawRectangle(cx - 5, sy, 10, 1, sh);
-    blit(s, cx - s.pix.w / 2, sy - s.pix.h + 2 - lift, flip);
+    blit(s, cx - s.pix.w / 2, top, flip);
+    legend_extra(species, cx, top, sy, tick, flip);
 }
 
 void species_unload() {

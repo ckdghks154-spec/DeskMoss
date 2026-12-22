@@ -155,7 +155,7 @@ void world_draw(const World& w, int tick, const Kit* kit, long long totalDew, co
         art::MossLook look = mossling_look(m, tick, &lift);
         if (art::creature_has(m.species)) { // 희귀 이상: 다른 생물
             const bool closed = look.eyes == art::EYES_SLEEP || look.eyes == art::EYES_BLINK;
-            art::draw_creature(m.species, m.x, lift, look.foot != 0, closed, m.dir < 0);
+            art::draw_creature(m.species, m.x, lift, look.foot != 0, closed, m.dir < 0, tick + static_cast<int>(i) * 11);
         } else {
             look.sprout = !art::species_has_head(m.species);
             art::draw_mossling(look, m.x, lift, m.dir < 0);
