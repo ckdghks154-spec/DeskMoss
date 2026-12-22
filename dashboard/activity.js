@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T14:57:43+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-save",
+  "n": 2,
+  "areas": {
+   "문서": 1,
+   "코드": 5,
+   "테스트": 1
+  },
+  "titles": [
+   "fix(save): never overwrite a save from a newer version; reject files missing version or dew; retry the last save on quit",
+   "fix(save): warning box no longer stops the game; warn and retry on quit; keep strip position when other settings change"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/425f4bc0d262...84dce15948dc",
+  "summary": "sik8h 님이 feat/m5-save 에 커밋 2개 — 파일 7개 (코드 5 · 문서 1 · 테스트 1). fix(save): never overwrite a save from a newer version; reject files missing version or dew; retry the last save on quit / fix(save): warning box no longer stops the game; warn and retry on quit; keep strip position when other settings change"
+ },
+ {
   "at": "2026-12-22T14:56:07+09:00",
   "who": "marvelousjerry",
   "branch": "docs/progress-and-store",
