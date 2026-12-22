@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T17:06:57+09:00",
+  "who": "marvelousjerry",
+  "branch": "docs/dashboard-sync",
+  "n": 1,
+  "areas": {
+   "대시보드": 1
+  },
+  "titles": [
+   "docs(dashboard): 상점 자료 초안·M6 완료 항목·CI 렌더 확인 반영"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/ae1eb1198417",
+  "summary": "marvelousjerry 님이 docs/dashboard-sync 에 커밋 1개 — 파일 1개 (대시보드 1). docs(dashboard): 상점 자료 초안·M6 완료 항목·CI 렌더 확인 반영"
+ },
+ {
   "at": "2026-12-22T17:06:29+09:00",
   "who": "marvelousjerry",
   "branch": "art/library-hero-logo",
