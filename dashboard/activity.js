@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:29:39+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-decor-motion",
+  "n": 1,
+  "areas": {
+   "코드": 2,
+   "테스트": 1
+  },
+  "titles": [
+   "refactor(art): 장식 곁들임 이름을 DecorExtra 로 — #38 의 DecorFx 와 겹치지 않게"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/8d2afaea1b29...91327c5fc2d3",
+  "summary": "sik8h 님이 feat/art-decor-motion 에 커밋 1개 — 파일 3개 (코드 2 · 테스트 1). refactor(art): 장식 곁들임 이름을 DecorExtra 로 — #38 의 DecorFx 와 겹치지 않게"
+ },
+ {
   "at": "2026-12-22T13:28:38+09:00",
   "who": "marvelousjerry",
   "branch": "feat/decor-effects",
