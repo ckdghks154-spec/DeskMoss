@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:39:19+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "코드": 16,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(decor): 장식 8종 클릭 반응과 놓으면 켜지는 효과 (#38)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/bc6afa61134a...44b11db184cc",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 17개 (코드 16 · 테스트 1). feat(decor): 장식 8종 클릭 반응과 놓으면 켜지는 효과 (#38)"
+ },
+ {
   "at": "2026-12-22T13:33:35+09:00",
   "who": "sik8h",
   "branch": "feat/art-flower-density",
