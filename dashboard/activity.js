@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T09:15:53+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-save",
+  "n": 1,
+  "areas": {
+   "문서": 1
+  },
+  "titles": [
+   "docs: README 저장 인수인계를 팀 규칙대로 5줄 이내로 줄임"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/4ec4c9dce798...aaae12166d62",
+  "summary": "sik8h 님이 feat/m5-save 에 커밋 1개 — 파일 1개 (문서 1). docs: README 저장 인수인계를 팀 규칙대로 5줄 이내로 줄임"
+ },
+ {
   "at": "2026-12-22T09:08:45+09:00",
   "who": "marvelousjerry",
   "branch": "chore/review-assign-and-main-guard",
