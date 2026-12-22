@@ -1,6 +1,28 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T18:59:53+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-mossling-12",
+  "n": 3,
+  "areas": {
+   "빌드·자동화": 6,
+   "문서": 7,
+   "코드": 27,
+   "대시보드": 3,
+   "아트": 13,
+   "기타": 1,
+   "테스트": 2
+  },
+  "titles": [
+   "docs(business): 본인 할 일 모음 + Steam 캡슐 이미지 초안 5종 (#60)",
+   "feat(snapshot): 상점 스크린샷 원커맨드 + CI 에서 실제 렌더 확인 (#61)",
+   "feat(art): fit 12 baked mosslings to main, looks follow the gacha species"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/4053f5ec1d6d...fbac2732231d",
+  "summary": "sik8h 님이 feat/art-mossling-12 에 커밋 3개 — 파일 59개 (코드 27 · 아트 13 · 문서 7 · 빌드·자동화 6 · 대시보드 3 · 테스트 2 · 기타 1). docs(business): 본인 할 일 모음 + Steam 캡슐 이미지 초안 5종 (#60) / feat(snapshot): 상점 스크린샷 원커맨드 + CI 에서 실제 렌더 확인 (#61) / feat(art): fit 12 baked mosslings to main, looks follow the gacha species"
+ },
+ {
   "at": "2026-12-22T18:48:57+09:00",
   "who": "sik8h",
   "branch": "feat/art-flower-density",
