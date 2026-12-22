@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T17:07:28+09:00",
+  "who": "marvelousjerry",
+  "branch": "art/reveal-frames",
+  "n": 1,
+  "areas": {
+   "빌드·자동화": 2
+  },
+  "titles": [
+   "feat(snapshot): 씨앗 연출 프레임 (-Frames)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/c472c7fc1ac5",
+  "summary": "marvelousjerry 님이 art/reveal-frames 에 커밋 1개 — 파일 2개 (빌드·자동화 2). feat(snapshot): 씨앗 연출 프레임 (-Frames)"
+ },
+ {
   "at": "2026-12-22T17:06:57+09:00",
   "who": "marvelousjerry",
   "branch": "docs/dashboard-sync",
