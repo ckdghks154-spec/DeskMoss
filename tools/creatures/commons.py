@@ -1,7 +1,7 @@
-"""일반 모스링 20종(공통 몸 + 머리 장식) 미리보기 시트.
+"""일반 모스링 13~20번(공통 몸 + 머리 장식) 미리보기 시트. 1~12번은 src/moss_styles.h 라 게임 스냅샷(--snapshot --mosslings=12)으로 본다.
 
-게임 코드를 그대로 읽는다 — 머리 장식·색은 src/art_species.cpp, 팔레트는 src/palette.h, 몸은 art.cpp makeMossling 을 옮긴 것.
-머리 장식을 고칠 땐 src/art_species.cpp 의 k01~k20 을 고치고 이 스크립트로 확인한다.
+게임 코드를 그대로 읽는다 — 머리 장식·색은 src/art_species.cpp, 팔레트는 src/palette.h, 몸은 art_moss.cpp make_mossling 을 옮긴 것.
+머리 장식을 고칠 땐 src/art_species.cpp 의 k13~k20 을 고치고 이 스크립트로 확인한다.
 
   python tools/creatures/commons.py   # docs/art/commons-sheet.png (윗줄 낮, 아랫줄 밤)
 """
@@ -63,7 +63,7 @@ def rgba(v):
 
 
 def mossling(pal, moss, variant):
-    """art.cpp makeMossling (새싹 없음, 눈 뜸, 기본 자세)"""
+    """art_moss.cpp make_mossling (새싹 없음, 눈 뜸, 기본 자세)"""
     v = moss[variant & 3]
     px = [[None] * S for _ in range(S)]
     cat = [[0] * S for _ in range(S)]
@@ -150,7 +150,7 @@ def main():
     hs, keys = heads(pal, moss)
     var = variants()
     scale, cw = 5, (S + 8) * 5
-    sheet = Image.new("RGBA", (cw * 10 + 20, ((S + 10) * scale + 8) * 4 + 16), (120, 130, 140, 255))
+    sheet = Image.new("RGBA", (cw * 10 + 20, ((S + 10) * scale + 8) * 2 + 16), (120, 130, 140, 255))
     d = ImageDraw.Draw(sheet)
     for i, (num, name, rows) in enumerate(hs):
         img = compose(mossling(pal, moss, var[num - 1]), head_pix(rows, keys, pal["bOl"]))

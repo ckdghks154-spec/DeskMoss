@@ -4,6 +4,7 @@
 #include <cstring>
 #include <vector>
 
+#include "art.h"
 #include "raylib.h"
 
 namespace art::detail {
@@ -19,6 +20,7 @@ struct Spr {
 };
 
 constexpr Color kClear{0, 0, 0, 0};
+constexpr int kMossSize = 20;
 
 // 빈 칸 중 4방향 이웃이 칠해진 곳에 외곽선. olFor(이웃 색들, 개수) 가 색을 고른다
 template <class F> void outline(Pix& p, F olFor) {
@@ -64,6 +66,10 @@ inline uint32_t hash(int x, int y = 0) {
 inline float hash01(int x, int y = 0) { return (hash(x, y) & 0xffff) / 65535.0f; }
 float noise1(float x);           // 0~1, 부드러운 1차원 노이즈
 float noise2(float x, float y);  // 0~1, 2차원
+
+// art_moss.cpp
+Pix make_mossling(const MossLook& o);
+int moss_key(const MossLook& o);
 
 // art_env.cpp
 void env_build(int gardenX0, int* surf); // 이끼 바닥(뒤 풀 + 앞 이끼) + 소품 배치

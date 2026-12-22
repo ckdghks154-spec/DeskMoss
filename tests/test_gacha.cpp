@@ -21,7 +21,7 @@ int main() {
     CHECK(tier_of(30) == Legend && tier_of(34) == Legend && tier_of(35) == Hidden && tier_of(39) == Hidden);
     for (int sp = 0; sp < kSpecies; ++sp) {
         CHECK(name(sp, true)[0] != '\0' && name(sp, false)[0] != '\0');
-        CHECK(moss_variant(sp) >= 0 && moss_variant(sp) <= 3);
+        CHECK(sp < 12 ? moss_variant(sp) == sp : moss_variant(sp) >= 0 && moss_variant(sp) <= 3);
     }
 
     // 분포 (히든 조건 없음): 확정 보정 때문에 희귀 이상 실제 비율은 1 / Σ0.8^k(k<5) ≈ 29.7%

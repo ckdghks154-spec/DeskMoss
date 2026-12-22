@@ -24,9 +24,9 @@ const char* const kHintEn[kHidden] = {
     "Visits deep at night", "Loves a snowy garden", "When three 7s line up", "When the garden is full of decor",
     "After meeting every common mossling",
 };
-// 이끼 색: 0 초록 · 1 가을 · 2 서리 · 3 벚꽃 (일반은 시안의 머리 색에 맞춤)
+// 생김새(moss_styles.h): 일반 1~12번은 자기 그림, 나머지는 몸 색만 빌린다 (0 초록 · 1 가을 · 2 서리 · 3 벚꽃)
 const int8_t kVariant[kSpecies] = {
-    0, 1, 2, 3, 1, 1, 3, 0, 1, 2, 2, 1, 0, 1, 1, 3, 3, 0, 2, 2,
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1, 1, 3, 3, 0, 2, 2,
     0, 2, 2, 1, 0, 0, 3, 0, 1, 2,
     0, 2, 3, 1, 0,
     0, 2, 1, 0, 3,

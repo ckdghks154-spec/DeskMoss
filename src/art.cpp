@@ -1,5 +1,5 @@
 // 시안 A (docs/art/art-board.html) 를 C++ 로 옮긴 것 + 품질 기준(docs/art/quality-bar.md) 개선.
-// 이 파일: 상태·굽기·모스링·장식. 숫자·상점 UI 는 art_ui.cpp, 이끼 바닥·소품·나비는 art_env.cpp.
+// 이 파일: 상태·굽기·장식. 모스링은 art_moss.cpp, 숫자·상점 UI 는 art_ui.cpp, 이끼 바닥·소품·나비는 art_env.cpp.
 #include "art.h"
 
 #include <cmath>
@@ -21,86 +21,6 @@ Spr gStatic[SPRITE_COUNT];
 Spr gIcons[ICON_COUNT];
 std::unordered_map<int, Spr> gMoss;
 uint8_t* gMask = nullptr;
-
-// ── 모스링: 타원 몸 + 술 장식 이끼 두건 + 새싹 + 얼굴 ──
-constexpr int S = 20;
-const float kFringe[S] = {0, 0, 0, .2f, .5f, .3f, .6f, .4f, .7f, .5f, .5f, .7f, .4f, .6f, .3f, .5f, .2f, 0, 0, 0};
-
-bool isMossColor(Color c) {
-    for (auto& v : pal::moss)
-        for (Color m : v)
-            if (pal::same(c, m)) return true;
-    return false;
-}
-
-Pix makeMossling(const MossLook& o) {
-    Pix p;
-    p.w = p.h = S;
-    p.px.assign(S * S, kClear);
-    std::vector<uint8_t> cat(S * S, 0); // 1 이끼, 2 몸, 3 얼굴
-    const Color* v = pal::moss[o.v & 3];
-    float rx = 6 + 0.55f * o.sq, ry = 5.2f - 0.55f * o.sq, cx = 9.5f, cy = 17 - ry;
-    auto P = [&](int x, int y, Color c, uint8_t k = 3) {
-        if (x < 0 || y < 0 || x >= S || y >= S) return;
-        p.px[y * S + x] = c;
-        cat[y * S + x] = k;
-    };
-    for (int y = 0; y < S; ++y)
-        for (int x = 0; x < S; ++x) {
-            float nx = (x + .5f - cx) / rx, ny = (y + .5f - cy) / ry;
-            float r = std::sqrt(nx * nx + ny * ny), a = std::atan2(ny, nx);
-            if (r > 1 + (ny < 0 ? 0.09f * std::sin(a * 7 + 1) : 0)) continue;
-            float dl = nx * 0.55f + ny * 0.75f;
-            if (ny < -0.25f + kFringe[x] * 0.5f || (std::fabs(nx) > 0.78f && ny < 0.45f)) {
-                Color c = dl < -0.6f ? v[0] : dl < -0.1f ? v[1] : dl < 0.45f ? v[2] : v[3];
-                if (pal::same(c, v[2]) && (x * 3 + y * 5) % 7 == 0) c = v[3];
-                if (pal::same(c, v[1]) && (x + y * 2) % 5 == 0) c = v[0];
-                P(x, y, c, 1);
-            } else {
-                Color c = dl < -0.1f ? pal::bHi : dl < 0.25f ? pal::bBase : dl < 0.75f ? pal::bSh : pal::bDeep;
-                P(x, y, c, 2);
-            }
-        }
-    int top = 0;
-    while (top < S && !p.px[top * S + 9].a) ++top;
-    int s = o.sway;
-    if (o.sprout) {
-        P(9, top - 1, v[2], 1); P(9, top - 2, v[2], 1); P(9, top - 3, v[3], 1);
-        P(8, top - 2, v[1], 1); P(8, top - 3, v[1], 1); P(7, top - 3 - s, v[0], 1);
-        P(10, top - 3 + s, v[1], 1); P(10, top - 4 + s, v[1], 1); P(11, top - 4 + s, v[0], 1);
-    }
-
-    int ey = 0;
-    while (ey < S && cat[ey * S + 9] != 2) ++ey;
-    int eL = 7 + o.look, eR = eL + 4;
-    for (int ex : {eL, eR}) {
-        switch (o.eyes) {
-        case EYES_OPEN:
-            P(ex, ey, pal::eyeHi); P(ex + 1, ey, pal::eye); P(ex, ey + 1, pal::eye); P(ex + 1, ey + 1, pal::eye);
-            break;
-        case EYES_BLINK: P(ex, ey + 1, pal::eye); P(ex + 1, ey + 1, pal::eye); break;
-        case EYES_SLEEP: P(ex, ey + 1, pal::mouth); P(ex + 1, ey + 1, pal::mouth); break;
-        case EYES_HAPPY: P(ex, ey + 1, pal::eye); P(ex + 1, ey, pal::eye); P(ex + 2, ey + 1, pal::eye); break;
-        }
-    }
-    P(eL - 1, ey + 2, pal::blush); P(eR + 2, ey + 2, pal::blush);
-    P(eL + 2, ey + 2, pal::mouth);
-    if (o.eyes == EYES_HAPPY) P(eL + 3, ey + 2, pal::mouth);
-    if (o.foot != 1) { P(7, 17, pal::bSh); P(8, 17, pal::bDeep); }
-    if (o.foot != 2) { P(11, 17, pal::bDeep); P(12, 17, pal::bSh); }
-
-    Color capOl = pal::darken(v[3], 0.42f);
-    outline(p, [capOl](const Color* nb, int n) {
-        for (int i = 0; i < n; ++i)
-            if (!isMossColor(nb[i])) return pal::bOl;
-        return capOl;
-    });
-    return p;
-}
-
-int mossKey(const MossLook& o) {
-    return (o.v & 3) | ((o.sq + 1) << 2) | (o.eyes << 4) | (o.foot << 6) | (o.sway << 8) | ((o.look + 1) << 9) | (o.sprout ? 0 : 1 << 11);
-}
 
 void buildStatic() {
     using namespace pal;
@@ -265,7 +185,7 @@ int surface_y(int x) {
     return gSurf[x];
 }
 
-int mossling_size() { return S; }
+int mossling_size() { return kMossSize; }
 
 void begin_scene(uint8_t* mask) {
     gMask = mask;
@@ -281,16 +201,16 @@ void draw_on_ground(Sprite s, int x, int lift, bool flip) {
 }
 
 void draw_mossling(const MossLook& look, int x, int lift, bool flip) {
-    int key = mossKey(look);
+    int key = moss_key(look);
     auto it = gMoss.find(key);
     if (it == gMoss.end()) {
         Spr s;
-        s.pix = makeMossling(look);
+        s.pix = make_mossling(look);
         s.tex = upload(s.pix, true); // 밤에도 모스링 색은 살린다 (Q9)
         it = gMoss.emplace(key, std::move(s)).first;
     }
     // 접지 그림자 (Q5): 발밑 이끼 윗면 2줄을 어둡게. 점프하면 작아진다
-    int cx = x + S / 2, sy = surface_y(cx);
+    int cx = x + kMossSize / 2, sy = surface_y(cx);
     int half = lift >= 3 ? 3 : 5;
     const Color dk = pal::themed(pal::mDk, gTheme), mid = pal::themed(pal::mMid, gTheme);
     Color sh = gNight ? pal::night(dk) : dk, sh2 = gNight ? pal::night(mid) : mid;

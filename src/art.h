@@ -6,17 +6,18 @@
 namespace art {
 constexpr int W = 320;
 constexpr int H = 48;
+constexpr int kMossStyles = 12; // 모스링 생김새 가짓수 = 뽑기 일반 1~12번 (moss_styles.h)
 
 enum Eyes { EYES_OPEN, EYES_BLINK, EYES_HAPPY, EYES_SLEEP };
 
 struct MossLook {
-    int v = 0;     // 이끼 색 0~3
+    int v = 0;     // 생김새 0~11
     int sq = 0;    // -1 늘어남, 0 보통, 1 눌림
     int eyes = EYES_OPEN;
     int foot = 0;  // 0 두 발, 1 왼발 듦, 2 오른발 듦
     int sway = 0;  // 새싹 흔들림 0/1
     int look = 1;  // 눈동자 -1/0/1
-    bool sprout = true; // 머리 새싹 (종류별 머리 장식이 있으면 끈다)
+    bool sprout = true; // 생김새의 머리 장식 (art_species.cpp 장식을 얹는 종류는 끈다)
 };
 
 enum Sprite {

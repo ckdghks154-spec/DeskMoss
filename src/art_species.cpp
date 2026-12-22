@@ -1,5 +1,5 @@
 // 모스링 종류별 외형 (docs/design/mossling-gacha-growth.md).
-// 일반 20종 = 공통 몸 + 머리 장식(여기). 1~12 는 시안(docs/art/mossling-types-concept.png)을 20×20 칸에 맞춰 줄인 것.
+// 일반 1~12번은 몸과 머리 장식을 한 번에 굽는다(moss_styles.h). 13~20번 = 공통 몸 + 머리 장식(여기).
 // 희귀·전설·히든은 '완전히 다른 외형' 아트가 나오기 전까지 임시 표식(머리 위 반짝임)만 단다.
 #include <initializer_list>
 
@@ -31,18 +31,6 @@ const Key kKeys[] = {
 };
 
 // 머리 장식: 마지막 줄이 몸 윗면에 1px 겹친다
-const char* const k01[] = {"gG...Gg", ".gGdGg.", "...d...", "...d..."};          // 새싹
-const char* const k02[] = {"...O.", "..Oo.", ".Ooq.", "oqqQ.", ".qQ.."};         // 단풍
-const char* const k03[] = {".T.T.T.", "TtTtTtT", ".tutut."};                      // 서리
-const char* const k04[] = {".P.P.", "PpPpP", ".pkp.", "..k.."};                   // 벚꽃
-const char* const k05[] = {"..rrrrrr..", ".rsrrrsrr.", "rrrrsrrrrr", "RRRRRRRRRR"}; // 버섯
-const char* const k06[] = {"....x....", ".WwWwWwW.", "WwWwWwWwW", "xxxxxxxxx"};   // 도토리
-const char* const k07[] = {"v.......v", "vV.....Vv", "vVv...vVv"};                // 고양이
-const char* const k08[] = {"m.....m", "mM...Mm", "mM...Mm", "mMm.mMm"};           // 토끼
-const char* const k09[] = {"n.....n", ".n...n.", "e.yny.e", "eynynye"};           // 꿀벌
-const char* const k10[] = {"..b..", ".bbb.", "bbHbb"};                            // 물방울
-const char* const k11[] = {"..c..", ".ccc.", "ccccc", ".c.c."};                   // 밤하늘
-const char* const k12[] = {"y.y.y", "yYyYy", "yyyyy"};                            // 왕관
 const char* const k13[] = {".GG.GG.", "GggGggG", ".GGdGG.", "GggGggG", ".GG.GG.", "...d..."}; // 클로버
 const char* const k14[] = {".y.y.y.", "yyYYYyy", "yYxxxYy", "yYxxxYy", "yyYYYyy", ".y.y.y.", "...d..."}; // 해바라기
 const char* const k15[] = {"..d..", ".xwx.", "xwxwx", "wxwxw", "xwxwx", ".xwx.", "..x.."}; // 솔방울
@@ -56,9 +44,9 @@ struct Head {
     const char* const* rows;
     int n;
 };
-const Head kHeads[gacha::kCommon] = {
-    {k01, 4}, {k02, 5}, {k03, 3}, {k04, 4}, {k05, 4}, {k06, 4}, {k07, 3}, {k08, 4}, {k09, 4}, {k10, 3},
-    {k11, 4}, {k12, 3}, {k13, 6}, {k14, 7}, {k15, 7}, {k16, 6}, {k17, 4}, {k18, 6}, {k19, 6}, {k20, 4},
+constexpr int kFirstHead = kMossStyles, kHeadCount = gacha::kCommon - kFirstHead;
+const Head kHeads[kHeadCount] = {
+    {k13, 6}, {k14, 7}, {k15, 7}, {k16, 6}, {k17, 4}, {k18, 6}, {k19, 6}, {k20, 4},
 };
 
 // 임시 등급 표식 (아트 대기): 희귀 청록 마름모 · 전설 금별 · 히든 흰 반짝임
@@ -70,13 +58,13 @@ const char* const kMarkHidden[] = {"f.f", ".f.", "f.f"};
 const char* const kGrowLeaf[] = {".G", "Gg", ".d"};
 const char* const kGrowFlower[] = {".P.", "PcP", ".d."};
 
-Spr gHead[gacha::kCommon], gMark[3], gGrow[2];
+Spr gHead[kHeadCount], gMark[3], gGrow[2];
 bool gBaked = false, gUploaded = false, gUploadedNight = false;
 
 void ensure() {
     constexpr int nk = static_cast<int>(sizeof kKeys / sizeof kKeys[0]);
     if (!gBaked) {
-        for (int i = 0; i < gacha::kCommon; ++i) gHead[i].pix = bake(kHeads[i].rows, kHeads[i].n, kKeys, nk, pal::bOl);
+        for (int i = 0; i < kHeadCount; ++i) gHead[i].pix = bake(kHeads[i].rows, kHeads[i].n, kKeys, nk, pal::bOl);
         gMark[0].pix = bake(kMarkRare, 3, kKeys, nk, pal::uiOl);
         gMark[1].pix = bake(kMarkLegend, 4, kKeys, nk, pal::uiOl);
         gMark[2].pix = bake(kMarkHidden, 3, kKeys, nk, pal::uiOl);
@@ -86,7 +74,7 @@ void ensure() {
     }
     if (gUploaded && gUploadedNight == night()) return;
     for (Spr* arr : {gHead, gMark, gGrow}) {
-        const int n = arr == gHead ? gacha::kCommon : (arr == gMark ? 3 : 2);
+        const int n = arr == gHead ? kHeadCount : (arr == gMark ? 3 : 2);
         for (int i = 0; i < n; ++i) {
             if (gUploaded) unload(arr[i]);
             arr[i].tex = upload(arr[i].pix, true);
@@ -97,15 +85,15 @@ void ensure() {
 }
 } // namespace
 
-bool species_has_head(int species) { return species >= 0 && species < gacha::kCommon; }
+bool species_has_head(int species) { return species >= kFirstHead && species < gacha::kCommon; }
 
 void draw_species_head(int species, int mossX, int lift, int sq, bool flip, int tick) {
     if (species < 0 || species >= gacha::kSpecies) return;
     ensure();
-    // 몸 윗면 ≈ 땅에서 12px 위, 눌리면(sq=1) 1px 낮아진다 (makeMossling 의 몸 타원)
+    // 몸 윗면 ≈ 땅에서 12px 위, 눌리면(sq=1) 1px 낮아진다 (make_mossling 의 몸 타원)
     const int cx = mossX + 10, bodyTop = surface_y(cx) - 12 - lift + sq;
     if (species_has_head(species)) {
-        const Spr& s = gHead[species];
+        const Spr& s = gHead[species - kFirstHead];
         blit(s, cx - s.pix.w / 2, bodyTop - s.pix.h + 2, flip);
         return;
     }

@@ -19,7 +19,7 @@ constexpr int kSeedBagPrice = 250; // 12마리를 채운 뒤 씨앗 주머니 �
 Tier tier_of(int species);
 const char* name(int species, bool ko);
 const char* hidden_hint(int hiddenIndex, bool ko); // 도감 '???' 힌트
-int moss_variant(int species);                     // 이끼 색 0~3 (모스링 몸 가장자리)
+int moss_variant(int species);                     // 생김새 0~11 (moss_styles.h)
 
 // 히든 조건 판정에 쓰는 지금 상황
 struct Context {

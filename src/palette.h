@@ -72,7 +72,7 @@ inline Color night(Color c) {
     return Color{f(c.r, 0.42f, 10), f(c.g, 0.5f, 16), f(c.b, 0.62f, 44), 255};
 }
 
-// 밤 변환 (약하게): 모스링은 밤에도 색 4종이 구분돼야 한다 (Q9)
+// 밤 변환 (약하게): 모스링은 밤에도 12종이 구분돼야 한다 (Q9)
 inline Color nightSoft(Color c) {
     if (c.a == 0 || glows(c)) return c;
     auto f = [](float v, float k, float add) {

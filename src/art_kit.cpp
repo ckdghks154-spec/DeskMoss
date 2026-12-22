@@ -52,7 +52,7 @@ void draw_accessory(int acc, int mossX, int lift, bool flip) {
     if (acc < 0 || acc >= kAccCount) return;
     ensure();
     const Spr& s = gAcc[acc];
-    // 목 높이 ≈ 땅에서 4px 위 (makeMossling: 20px 칸, 몸 타원 아래쪽). 위치는 추정 — 화면 확인 필요
+    // 목 높이 ≈ 땅에서 4px 위 (make_mossling: 20px 칸, 몸 타원 아래쪽). 위치는 추정 — 화면 확인 필요
     const int cx = mossX + 10 + (flip ? -kDefs[acc].dx : kDefs[acc].dx);
     const int neckY = surface_y(mossX + 10) - 4 - lift;
     blit(s, cx - s.pix.w / 2, neckY - s.pix.h / 2, flip);

@@ -56,6 +56,7 @@ add_executable(DeskMoss WIN32
   src/window_win32.cpp
   src/art.cpp
   src/art_env.cpp
+  src/art_moss.cpp
   src/mossling.cpp
   src/world.cpp
   src/econ.cpp
@@ -105,6 +106,12 @@ if(MSVC)
   target_compile_options(test_econ PRIVATE /W4 /utf-8)
 endif()
 add_test(NAME econ COMMAND test_econ)
+add_executable(test_moss_art tests/test_moss_art.cpp src/art_moss.cpp)
+target_link_libraries(test_moss_art PRIVATE raylib)
+if(MSVC)
+  target_compile_options(test_moss_art PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME moss_art COMMAND test_moss_art)
 add_executable(test_garden tests/test_garden.cpp src/garden.cpp src/econ.cpp)
 if(MSVC)
   target_compile_options(test_garden PRIVATE /W4 /utf-8)
