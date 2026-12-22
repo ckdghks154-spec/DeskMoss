@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:52:15+09:00",
+  "who": "marvelousjerry",
+  "branch": "docs/steam-onboarding",
+  "n": 1,
+  "areas": {
+   "문서": 2
+  },
+  "titles": [
+   "docs: Steam 판매자 등록 체크리스트, 관리자 창 입력 안내"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/f4b67a56b682",
+  "summary": "marvelousjerry 님이 docs/steam-onboarding 에 커밋 1개 — 파일 2개 (문서 2). docs: Steam 판매자 등록 체크리스트, 관리자 창 입력 안내"
+ },
+ {
   "at": "2026-12-22T13:48:32+09:00",
   "who": "marvelousjerry",
   "branch": "main",
