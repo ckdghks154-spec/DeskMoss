@@ -1,6 +1,33 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T14:16:26+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-flower-density",
+  "n": 16,
+  "areas": {
+   "코드": 36,
+   "문서": 4,
+   "대시보드": 1,
+   "아트": 1,
+   "테스트": 6
+  },
+  "titles": [
+   "feat(save): merge new main; save gacha, kit and decor state",
+   "feat(achievements): merge feat/m5-save; a lantern switched off no longer counts",
+   "feat(petting): merge feat/m5-achievements (new main, gacha save)",
+   "feat(mossling): merge feat/m5-petting (new main, gacha save)",
+   "feat(garden): merge feat/m5-mossling-gaze (new main, gacha save)",
+   "feat(garden): merge feat/m5-garden-grow (new main, gacha save)",
+   "docs: Steam 판매자 등록 체크리스트, 관리자 창 입력 안내 (#45)",
+   "feat(steam): Steam 어댑터 — 기본 빌드는 빈 동작, -DSTEAM=ON 일 때 Steamworks (#46)",
+   "feat(growth): 함께 자라기 — 깨어 있던 시간 5·20시간에 발밑 새잎·꽃 (#47)",
+   "fix(save): warn when saving is blocked; detect an elevated running copy"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/60096eec66a1...7a5c5924540b",
+  "summary": "sik8h 님이 feat/art-flower-density 에 커밋 16개 — 파일 48개 (코드 36 · 테스트 6 · 문서 4 · 대시보드 1 · 아트 1). feat(save): merge new main; save gacha, kit and decor state / feat(achievements): merge feat/m5-save; a lantern switched off no longer counts / feat(petting): merge feat/m5-achievements (new main, gacha save) / feat(mossling): merge feat/m5-petting (new main, gacha save) / feat(garden): merge feat/m5-mossling-gaze (new main, gacha save) 외 11개"
+ },
+ {
   "at": "2026-12-22T14:14:01+09:00",
   "who": "sik8h",
   "branch": "feat/m5-achievements",
