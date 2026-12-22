@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T16:03:01+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/dex-bring",
+  "n": 1,
+  "areas": {
+   "대시보드": 1
+  },
+  "titles": [
+   "feat(gacha): 도감 데려오기 — 가진 종류를 고르고 정원 모스링을 눌러 바꾸기"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/8f2d9e3df597...bef13e44b0ae",
+  "summary": "marvelousjerry 님이 feat/dex-bring 에 커밋 1개 — 파일 1개 (대시보드 1). feat(gacha): 도감 데려오기 — 가진 종류를 고르고 정원 모스링을 눌러 바꾸기"
+ },
+ {
   "at": "2026-12-22T16:02:54+09:00",
   "who": "marvelousjerry",
   "branch": "main",
