@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T15:56:23+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/creatures-rare",
+  "n": 2,
+  "areas": {
+   "대시보드": 1
+  },
+  "titles": [
+   "feat(art): 희귀·전설·히든 20종 외형 초안 — 몸 전체가 다른 생물, 걷기·잠 프레임",
+   "feat(dev): --species=번호 인자 — 희귀 이상 그림을 바로 확인"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/e9a1fea7a138...ef9a5483cc32",
+  "summary": "marvelousjerry 님이 feat/creatures-rare 에 커밋 2개 — 파일 1개 (대시보드 1). feat(art): 희귀·전설·히든 20종 외형 초안 — 몸 전체가 다른 생물, 걷기·잠 프레임 / feat(dev): --species=번호 인자 — 희귀 이상 그림을 바로 확인"
+ },
+ {
   "at": "2026-12-22T15:56:07+09:00",
   "who": "marvelousjerry",
   "branch": "main",
