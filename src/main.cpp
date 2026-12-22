@@ -21,6 +21,7 @@
 #include "scene.h"
 #include "shop.h"
 #include "sound.h"
+#include "steam_adapter.h"
 #include "strip_drag.h"
 #include "window_win32.h"
 #include "world.h"
@@ -123,6 +124,7 @@ int main(int argc, char** argv) {
         dm_move_window(hwnd, dm_strip_rect(art::W * gScale, art::H * gScale, &drag.offset));
     }
     dm_input_start(hwnd); // 실패해도 게임은 돈다 (기본 흐름 이슬만 생김)
+    if (!steam_init()) TraceLog(LOG_INFO, "Steam 없이 실행"); // Steam 빌드가 아니거나 Steam 이 꺼져 있음
 
     RenderTexture2D canvas = LoadRenderTexture(art::W, art::H);
     SetTextureFilter(canvas.texture, TEXTURE_FILTER_POINT);
@@ -282,6 +284,7 @@ int main(int argc, char** argv) {
             world_add_drops(world, drops);
             if (world_tick(world, sleepy) > 0) sound::play_pick();
             decor_fx_tick(fx);
+            if (tick % 8 == 0) steam_tick();
             if (tick % 80 == 0) art::set_night(night = IsNightNow(args)); // 10초마다 시계 확인
         }
 
@@ -302,6 +305,7 @@ int main(int argc, char** argv) {
         if (shop.open) shop_draw_tooltip(shop, gScale, art::W * gScale, art::H * gScale);
         EndDrawing();
     }
+    steam_shutdown();
     shop_shutdown();
     art::accessories_unload();
     art::species_unload();

@@ -39,6 +39,12 @@ main 에 푸시될 때마다 GitHub 이 자동으로 빌드한다. **Releases �
 - 방법 2 — 내 PC 에서 바로 확인: Visual Studio 2022 Build Tools("C++ 데스크톱 개발") 설치 후 `build.bat`.
   처음엔 raylib 5.5 소스를 자동으로 받는다. 결과는 `buildDeskMoss.exe`.
 
+## Steam 빌드 (App ID·SDK 가 생긴 뒤)
+
+- 기본 빌드는 Steam 없이 돈다. Steam 연동: `cmake -S . -B build -DSTEAM=ON -DSTEAMWORKS_SDK=C:/steamworks_sdk/sdk` → 빌드하면 `steam_api64.dll` 이 exe 옆에 복사된다.
+- 개발 중에는 exe 옆에 `steam_appid.txt`(내용 `480`, 테스트 앱)를 둔다 — Git 에 올리지 않음.
+- 등록 절차·Steamworks 설정값: `docs/business/steam-onboarding.md`.
+
 ## 일정 (가장 빠른 출시 경로)
 
 Next Fest(6월)를 기다리지 않고 바로 출시한다.

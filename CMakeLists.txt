@@ -65,6 +65,7 @@ add_executable(DeskMoss WIN32
   src/art_ui.cpp
   src/art_species.cpp
   src/gacha.cpp
+  src/steam_adapter.cpp
   src/shop.cpp
   src/input_counter.cpp
   src/scene.cpp
@@ -80,6 +81,20 @@ if(MSVC)
   # 콘솔 창 없이 main() 으로 시작
   target_link_options(DeskMoss PRIVATE /ENTRY:mainCRTStartup)
   target_compile_options(DeskMoss PRIVATE /W4 /utf-8)
+endif()
+
+# Steam (기획안 8장): 기본은 끔. 켜려면 -DSTEAM=ON -DSTEAMWORKS_SDK=<Steamworks SDK 의 sdk 폴더>
+option(STEAM "Steamworks 연동 (SDK 필요)" OFF)
+set(STEAMWORKS_SDK "" CACHE PATH "Steamworks SDK 의 sdk 폴더 (public/steam/steam_api.h 가 있는 곳)")
+if(STEAM)
+  if(NOT EXISTS "${STEAMWORKS_SDK}/public/steam/steam_api.h")
+    message(FATAL_ERROR "STEAM=ON 이면 STEAMWORKS_SDK 에 sdk 폴더 경로가 필요합니다 (public/steam/steam_api.h)")
+  endif()
+  target_include_directories(DeskMoss PRIVATE "${STEAMWORKS_SDK}/public")
+  target_link_libraries(DeskMoss PRIVATE "${STEAMWORKS_SDK}/redistributable_bin/win64/steam_api64.lib")
+  target_compile_definitions(DeskMoss PRIVATE DM_STEAM=1)
+  add_custom_command(TARGET DeskMoss POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${STEAMWORKS_SDK}/redistributable_bin/win64/steam_api64.dll" "$<TARGET_FILE_DIR:DeskMoss>")
 endif()
 
 # 테스트 (기획안 10장, R4: 외부 라이브러리 없음)
