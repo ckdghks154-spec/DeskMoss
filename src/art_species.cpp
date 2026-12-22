@@ -14,7 +14,7 @@ using namespace detail;
 namespace {
 constexpr Color kViolet = pal::rgb(0xb9a3e8), kVioletSh = pal::rgb(0x8e74c9), kMint = pal::rgb(0xd6f2df),
                 kMintSh = pal::rgb(0x9fd4b2), kBrown = pal::rgb(0x3a2e28), kWing = pal::rgb(0xe8f6ff),
-                kPuff = pal::rgb(0xf4f4ea);
+                kPuff = pal::rgb(0xf4f4ea), kGrey = pal::rgb(0xb9c2cc);
 
 // 글자 → 색. 이끼 계열은 pal::moss (색 테마에 안 바뀌는 쪽)를 쓴다
 const Key kKeys[] = {
@@ -27,6 +27,7 @@ const Key kKeys[] = {
     {'v', kViolet},         {'V', kVioletSh},        {'m', kMint},         {'M', kMintSh},
     {'y', pal::coin},       {'Y', pal::coinHi},      {'n', kBrown},        {'e', kWing},
     {'b', pal::water},      {'H', pal::waterHi},     {'c', pal::cen},      {'f', kPuff},
+    {'z', kGrey},
 };
 
 // 머리 장식: 마지막 줄이 몸 윗면에 1px 겹친다
@@ -42,13 +43,13 @@ const char* const k09[] = {"n.....n", ".n...n.", "e.yny.e", "eynynye"};         
 const char* const k10[] = {"..b..", ".bbb.", "bbHbb"};                            // 물방울
 const char* const k11[] = {"..c..", ".ccc.", "ccccc", ".c.c."};                   // 밤하늘
 const char* const k12[] = {"y.y.y", "yYyYy", "yyyyy"};                            // 왕관
-const char* const k13[] = {"GG.GG", "GgGgG", ".GdG.", "..d.."};                   // 클로버
-const char* const k14[] = {".y.y.", "yyxyy", ".yxy.", "..d.."};                   // 해바라기
-const char* const k15[] = {"..x..", ".xwx.", "xwxwx", ".xwx."};                   // 솔방울
-const char* const k16[] = {"g.G.g", "gGdGg", ".gdg.", "..d.."};                   // 무청
+const char* const k13[] = {".GG.GG.", "GggGggG", ".GGdGG.", "GggGggG", ".GG.GG.", "...d..."}; // 클로버
+const char* const k14[] = {".y.y.y.", "yyYYYyy", "yYxxxYy", "yYxxxYy", "yyYYYyy", ".y.y.y.", "...d..."}; // 해바라기
+const char* const k15[] = {"..d..", ".xwx.", "xwxwx", "wxwxw", "xwxwx", ".xwx.", "..x.."}; // 솔방울
+const char* const k16[] = {"....fP", "...fPf", "..fPf.", ".fPf..", "fPf...", "x....."}; // 깃털
 const char* const k17[] = {"...d.", "..d.d", ".d..d", "rR.rR"};                   // 체리
-const char* const k18[] = {".f.f.", "fsfsf", ".fsf.", "..d.."};                   // 민들레
-const char* const k19[] = {"..d..", "d.d.d", "ddddd", "..d.."};                   // 선인장
+const char* const k18[] = {".f.f.f.", "fzfzfzf", ".fzfzf.", "fzfffzf", ".f.d.f.", "...d..."}; // 민들레
+const char* const k19[] = {"..p..", ".pkp.", "..d..", "d.d.d", "ddddd", "..d.."}; // 선인장
 const char* const k20[] = {".wWw.", "wxWxw", "wWxWw", ".www."};                   // 달팽이
 
 struct Head {
@@ -57,7 +58,7 @@ struct Head {
 };
 const Head kHeads[gacha::kCommon] = {
     {k01, 4}, {k02, 5}, {k03, 3}, {k04, 4}, {k05, 4}, {k06, 4}, {k07, 3}, {k08, 4}, {k09, 4}, {k10, 3},
-    {k11, 4}, {k12, 3}, {k13, 4}, {k14, 4}, {k15, 4}, {k16, 4}, {k17, 4}, {k18, 4}, {k19, 4}, {k20, 4},
+    {k11, 4}, {k12, 3}, {k13, 6}, {k14, 7}, {k15, 7}, {k16, 6}, {k17, 4}, {k18, 6}, {k19, 6}, {k20, 4},
 };
 
 // 임시 등급 표식 (아트 대기): 희귀 청록 마름모 · 전설 금별 · 히든 흰 반짝임

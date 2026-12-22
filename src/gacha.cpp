@@ -5,14 +5,14 @@ namespace {
 // 이름은 가칭. 일반 1~12 는 시안(docs/art/mossling-types-concept.png), 13~20 과 희귀 이상은 외형 대기
 const char* const kKo[kSpecies] = {
     "새싹", "단풍", "서리", "벚꽃", "버섯", "도토리", "고양이", "토끼", "꿀벌", "물방울",
-    "밤하늘", "왕관", "클로버", "해바라기", "솔방울", "무청", "체리", "민들레", "선인장", "달팽이",
+    "밤하늘", "왕관", "클로버", "해바라기", "솔방울", "깃털", "체리", "민들레", "선인장", "달팽이",
     "이끼거북", "구름양", "이슬여우", "두더지", "버들부엉이", "연잎개구리", "솜털햄스터", "잎새", "호박벌", "수정달팽이",
     "숲의 사슴", "무지개고래", "달토끼", "불씨여우", "고목 정령",
     "반딧불", "눈송이", "행운", "정원사", "무지개",
 };
 const char* const kEn[kSpecies] = {
     "Sprout", "Maple", "Frost", "Blossom", "Mushroom", "Acorn", "Kitty", "Bunny", "Bee", "Droplet",
-    "Night sky", "Crown", "Clover", "Sunflower", "Pinecone", "Radish", "Cherry", "Dandelion", "Cactus", "Snail",
+    "Night sky", "Crown", "Clover", "Sunflower", "Pinecone", "Feather", "Cherry", "Dandelion", "Cactus", "Snail",
     "Moss turtle", "Cloud sheep", "Dew fox", "Mole", "Willow owl", "Lily frog", "Fluff hamster", "Leaflet", "Bumblebee", "Crystal snail",
     "Forest deer", "Rainbow whale", "Moon rabbit", "Ember fox", "Old-tree spirit",
     "Firefly", "Snowflake", "Lucky", "Gardener", "Rainbow",
@@ -26,7 +26,7 @@ const char* const kHintEn[kHidden] = {
 };
 // 이끼 색: 0 초록 · 1 가을 · 2 서리 · 3 벚꽃 (일반은 시안의 머리 색에 맞춤)
 const int8_t kVariant[kSpecies] = {
-    0, 1, 2, 3, 1, 1, 3, 0, 1, 2, 2, 1, 0, 1, 1, 0, 3, 0, 0, 2,
+    0, 1, 2, 3, 1, 1, 3, 0, 1, 2, 2, 1, 0, 1, 1, 3, 3, 0, 2, 2,
     0, 2, 2, 1, 0, 0, 3, 0, 1, 2,
     0, 2, 3, 1, 0,
     0, 2, 1, 0, 3,
