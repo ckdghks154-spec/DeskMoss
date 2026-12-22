@@ -55,7 +55,7 @@ jobs:
           CHANGED=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" || true)
 
           # 4. 비밀키·민감 파일·충돌 마커 검사 (추가된 줄 기준, 검사 스크립트 자체 제외)
-          SENSITIVE=$(printf '%s\n' "$CHANGED" | grep -Ei '(^|/)\.env(\.|$)|\.(pem|key|pfx|p12|jks|keystore)$|id_rsa|secrets\.(json|ya?ml|txt)$' || true)
+          SENSITIVE=$(printf '%s\n' "$CHANGED" | grep -Ei '(^|/)\.env(\.|$)|\.(pem|key|pfx|p12|jks|keystore)$|id_rsa|secrets\.(json|ya?ml|txt)$|config\.vdf$' || true)
           if [ -n "$SENSITIVE" ]; then
             echo "::error::민감 파일이 PR 에 포함됐습니다: $SENSITIVE"
             echo "- ❌ **민감 파일 감지:** \`$SENSITIVE\`" >> "$GITHUB_STEP_SUMMARY"

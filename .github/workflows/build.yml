@@ -1,13 +1,20 @@
-# 모든 브랜치·PR 에서 빌드와 테스트를 돌린다.
+# main 푸시·개인 버전(ver/**) 푸시·모든 PR 에서 빌드와 테스트를 돌린다.
+# (PR 은 pull_request 이벤트가 빌드하므로 push 트리거는 main 과 ver/** 로 좁힌다 — 다른 작업 브랜치 푸시로 CI 가 두 번 돌지 않는다.)
 # main 은 "latest" 릴리스에, 개인 버전(ver/<아이디>)은 "ver-<아이디>" 릴리스에 exe 를 올린다.
+# PR 빌드는 DeskMoss-pr 아티팩트로 7일간 받아 바로 실행해 볼 수 있다.
 # 팀원은 아무것도 설치하지 않고 저장소의 Releases 에서 각 버전 exe 를 받아 비교할 수 있다.
 name: build
 
 on:
   push:
-    branches: ['**']
+    branches: [main, 'ver/**']
   pull_request:
   workflow_dispatch:
+
+# 같은 브랜치·PR 에 새 커밋이 오면 이전 실행은 취소한다 (CI 비용 절감).
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -17,12 +24,26 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: raylib 의존성 캐시 (build/_deps)
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: raylib-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
+          restore-keys: |
+            raylib-${{ runner.os }}-
       - name: 빌드
         run: |
           cmake -S . -B build -A x64
           cmake --build build --config Release
       - name: 테스트
         run: ctest --test-dir build -C Release --output-on-failure
+      - name: PR 빌드 exe 아티팩트 업로드 (7일 보관)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeskMoss-pr
+          path: build/Release/DeskMoss.exe
+          retention-days: 7
       - name: 릴리스에 올리기 (main → latest, 개인 버전 ver/<아이디> → ver-<아이디>)
         if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/ver/'))
         env:

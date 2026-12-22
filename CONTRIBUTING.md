@@ -30,6 +30,11 @@ PR 을 열면 `.github/CODEOWNERS` 가 영역 담당자에게 자동으로 리�
 3. **커밋·푸시 (안전 게이트 통과 필수):** 로컬 훅(`.githooks`)과 GitHub CI 가 비밀키·충돌·테스트·400줄 제한을 자동 검사한다.
 4. **리뷰 → Squash merge:** `build` 와 `pr-check` 가 모두 초록이고 팀원 1명이 검토하면 Squash merge 후 브랜치를 삭제한다.
 
+**리뷰 약속 (3줄):**
+- 작성자 외 **1명 승인**을 목표로 한다.
+- 리뷰 요청은 **Reviewers 를 직접 지정**한다 (GitHub Pro 전환 전까지 private 저장소에서는 CODEOWNERS 자동 요청이 동작하지 않는다).
+- 리뷰는 **1영업일 내 응답**하고, PR 은 **400줄 이내**를 목표로 한다.
+
 | 접두어 | 용도 | 예 |
 |---|---|---|
 | `feat/` | 기능·마일스톤 | `feat/m5-save`, `feat/m4-shop-ui` |
@@ -47,7 +52,7 @@ PR 을 열면 `.github/CODEOWNERS` 가 영역 담당자에게 자동으로 리�
 `build.bat` 을 한 번 돌리면 `.githooks` 가 자동으로 켜진다 (직접 켜기: `git config core.hooksPath .githooks`).
 
 - **커밋 전 검사 (`pre-commit`):**
-  - `.env`, `.pem`, `.key`, `id_rsa`, `secrets.*` 등 민감 파일과 10MB 초과 파일 **차단**
+  - `.env`, `.pem`, `.key`, `id_rsa`, `secrets.*`, Steam `config.vdf` 등 민감 파일과 10MB 초과 파일 **차단** (`app_build_*.vdf` 는 허용)
   - GitHub 토큰·API 키·개인키 패턴 및 병합 충돌 표시(`<<<<<<<`, `=======`, `>>>>>>>`) **차단**
   - `main` 에서 실수로 커밋하면 자동으로 `work/<이름>-<월일-시분>` 브랜치로 분리 (`main` 보호)
 - **커밋 메시지 검사 (`commit-msg`):**
@@ -64,6 +69,7 @@ PR 을 열면 `.github/CODEOWNERS` 가 영역 담당자에게 자동으로 리�
 - **빌드 전 최신화 (`tools/sync.cmake`):**
   - `build.bat` 실행 시 최신 `main` 을 받아 반영한다 (충돌 시 자동 되돌림, 커밋 안 한 파일이 있으면 건너뜀, `set DM_NO_SYNC=1` 로 비활성화).
   - 단, 개인 버전(`ver/*`)은 `main` 을 자동으로 합치지 않는다.
+- **Steam 비밀값:** Steam `config.vdf` 는 Git 은 물론 GitHub Secrets 에도 올리지 않는다. Steam 업로드는 지정 PC 에서 `steamcmd` 로만 한다 (키·계정 정보도 커밋 금지).
 
 ---
 
@@ -82,19 +88,23 @@ PR 을 열면 `.github/CODEOWNERS` 가 영역 담당자에게 자동으로 리�
 
 ## 5. 개인 버전 (`ver/<GitHub아이디>`)
 
-팀 공통 `main` 과 별개로 각자 끝까지 독립 버전을 완성·비교할 때 쓰는 장기 브랜치다
+팀 공통 `main` 과 별개로 각자 끝까지 독립 버전을 완성·비교·실험할 때 쓰는 장기 브랜치다
 (`ver/marvelousjerry`, `ver/sik8h`, `ver/ckdghks154-spec`).
+**`ver/*` 는 비교·실험 전용이며 통째로 `main` 에 병합하지 않는다.**
+공통 기능은 `ver/*` 가 아니라 2일 이내의 수명 짧은 브랜치(`feat/`·`fix/`·`art/`·`docs/`·`chore/`)로 `main` 에 올린다.
 
 - **시작:** `git fetch origin && git switch ver/<내아이디>` → 이 브랜치에서 계속 커밋·푸시한다.
 - **분리 원칙:** `build.bat`·`sync-prs` 가 `main` 을 자동으로 덮어쓰지 않는다.
-- **골라 가져오기:** `main` 이나 다른 버전에서 원하는 커밋만 가져올 때는 `git cherry-pick <커밋>` (전체 반영은 `git merge origin/main`).
+- **좋은 부분만 `main` 으로:** `ver/*` 에서 쓸 만한 변경은 작은 `feat/` PR 로 다시 올리거나 `git cherry-pick <커밋>` 으로 `main` 에 옮긴다.
+- **`main` 쪽 변경 받기:** `ver/*` 에 `main` 의 변경을 반영할 때만 `git merge origin/main` (또는 원하는 커밋만 `git cherry-pick`).
 - **버전별 exe 비교:** 푸시할 때마다 Releases 의 `ver-<아이디>` 에 `DeskMoss-<아이디>.exe` 가 따로 빌드된다.
 
 ---
 
 ## 6. 자동으로 돌아가는 GitHub 워크플로
 
-- **`build.yml`:** 모든 브랜치·PR 빌드·테스트. `main` → `latest`, `ver/<아이디>` → `ver-<아이디>` exe 업로드.
+- **`build.yml`:** `main`·`ver/**` 푸시와 모든 PR 에서 빌드·테스트. `main` → `latest`, `ver/<아이디>` → `ver-<아이디>` exe 업로드. `build/_deps`(raylib)를 캐시하고, 같은 브랜치의 이전 실행은 새 커밋 시 취소하며, PR 빌드는 `DeskMoss-pr` 아티팩트로 7일간 받을 수 있다.
+  - **CI·토큰 절감:** 로컬 테스트를 한 번 돌린 뒤 푸시하고, 사소한 WIP 커밋을 매번 푸시하지 않는다. 빌드·테스트 로그는 `--output-on-failure` 로 마지막 실패 줄만 확인한다.
 - **`release.yml`:** `vX.Y.Z` 태그 푸시 시 빌드·테스트·체크섬 포함 정식 릴리스 발행.
 - **`pr-check.yml`:** PR 제목·브랜치·비밀키·충돌 표시·`src/` 400줄 제한 검사 및 수정된 작업 영역 요약.
 - **`sync-prs.yml`:** `main` 갱신 시 열린 PR 자동 반영, 충돌 시 `충돌` 라벨·안내 댓글 (`ver/*` 제외).
@@ -105,4 +115,5 @@ PR 을 열면 `.github/CODEOWNERS` 가 영역 담당자에게 자동으로 리�
 - 기획안(`docs/desk-moss-기획안.md`)과 다르게 하면 이유를 `NOTES.md` 에 적는다.
 - `src/` 파일 하나는 400줄을 넘기지 않는다.
 - 키 입력은 **횟수만** 센다. 어떤 키인지 저장·전송하는 코드는 절대 넣지 않는다.
-- 비밀값(Steam 키, 인증서, 토큰)은 절대 커밋하지 않는다.
+- 비밀값(Steam 키·계정 정보·`config.vdf`, 인증서, 토큰)은 절대 커밋하지 않는다.
+- AI 세션은 `CLAUDE.md` 빠른 참조만 읽고 바로 시작한다 (`CONTRIBUTING.md` 전체를 매번 읽지 않는다).

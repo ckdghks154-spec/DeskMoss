@@ -12,3 +12,5 @@
 *.ico binary
 *.exe binary
 *.wav binary
+*.aseprite binary
+*.ase binary

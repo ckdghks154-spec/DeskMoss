@@ -1,13 +1,13 @@
 #!/bin/sh
 # Desk Moss pre-commit 게이트:
-#   1) 민감 파일(.env, .pem, .key 등) 및 10MB 초과 파일 차단
+#   1) 민감 파일(.env, .pem, .key, Steam config.vdf 등) 및 10MB 초과 파일 차단
 #   2) 비밀키/토큰 패턴 및 병합 충돌 표시(<<<<<<< 등) 차단
 #   3) main 에서 커밋하면 자동으로 work/<이름>-<월일-시분> 브랜치로 이동 (main 보호)
 
 staged=$(git diff --cached --name-only --diff-filter=ACMR)
 if [ -n "$staged" ]; then
   # 1. 민감 파일명 차단
-  bad_files=$(printf '%s\n' "$staged" | grep -Ei '(^|/)\.env(\.|$)|\.(pem|key|pfx|p12|jks|keystore)$|(^|/)id_rsa($|\.)|(^|/)secrets\.(json|ya?ml|txt)$' || true)
+  bad_files=$(printf '%s\n' "$staged" | grep -Ei '(^|/)\.env(\.|$)|\.(pem|key|pfx|p12|jks|keystore)$|(^|/)id_rsa($|\.)|(^|/)secrets\.(json|ya?ml|txt)$|config\.vdf$' || true)
   if [ -n "$bad_files" ]; then
     echo "[desk-moss] 차단: 민감 파일은 커밋할 수 없습니다:" >&2
     printf '  %s\n' $bad_files >&2
