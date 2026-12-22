@@ -1,6 +1,25 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:39:41+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/decor-kit",
+  "n": 3,
+  "areas": {
+   "코드": 9,
+   "문서": 1,
+   "대시보드": 2,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(kit): 꾸미기 키트 — 색 테마 4종과 모스링 액세서리 6종",
+   "docs: 인수인계 — MAX·장식 효과·꾸미기 키트 검증 범위",
+   "fix(kit): 액세서리를 머리 밖(목·몸통)으로 — 종류별 머리 장식과 겹침 방지"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/708b41780649...932e21cd13f1",
+  "summary": "marvelousjerry 님이 feat/decor-kit 에 커밋 3개 — 파일 13개 (코드 9 · 대시보드 2 · 문서 1 · 테스트 1). feat(kit): 꾸미기 키트 — 색 테마 4종과 모스링 액세서리 6종 / docs: 인수인계 — MAX·장식 효과·꾸미기 키트 검증 범위 / fix(kit): 액세서리를 머리 밖(목·몸통)으로 — 종류별 머리 장식과 겹침 방지"
+ },
+ {
   "at": "2026-12-22T13:39:19+09:00",
   "who": "marvelousjerry",
   "branch": "main",
