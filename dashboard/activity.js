@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T16:14:47+09:00",
+  "who": "marvelousjerry",
+  "branch": "docs/store-page-gacha",
+  "n": 1,
+  "areas": {
+   "문서": 1
+  },
+  "titles": [
+   "docs(store): 상점 설명에 희귀 생물·씨앗 연출·도감 데려오기 반영"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/5afb3c0ded40",
+  "summary": "marvelousjerry 님이 docs/store-page-gacha 에 커밋 1개 — 파일 1개 (문서 1). docs(store): 상점 설명에 희귀 생물·씨앗 연출·도감 데려오기 반영"
+ },
+ {
   "at": "2026-12-22T16:14:04+09:00",
   "who": "marvelousjerry",
   "branch": "test/gacha-balance",
