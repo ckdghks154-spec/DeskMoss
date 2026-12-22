@@ -41,7 +41,12 @@ jobs:
               progressed=1
               case "$head" in ver/*) echo "#$n ($head) 개인 버전 — 자동 반영 건너뜀"; continue ;; esac
               if gh pr update-branch "$n" >/dev/null 2>&1; then
-                after=$(gh pr view "$n" --json headRefOid --jq .headRefOid)
+                # 반영 직후엔 GitHub 가 잠깐 옛 커밋을 돌려준다 → 바뀔 때까지 최대 15초 확인
+                for i in 1 2 3 4 5; do
+                  after=$(gh pr view "$n" --json headRefOid --jq .headRefOid)
+                  [ "$after" != "$before" ] && break
+                  sleep 3
+                done
                 if [ "$after" != "$before" ]; then
                   echo "#$n ($head) ← $base 반영"
                   echo "$n $head" >> updated.txt
