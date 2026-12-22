@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T09:01:34+09:00",
+  "who": "marvelousjerry",
+  "branch": "chore/collab-and-token-efficiency",
+  "n": 1,
+  "areas": {
+   "빌드·자동화": 2
+  },
+  "titles": [
+   "chore(ci): 빌드 트리거·캐시·PR 아티팩트 및 config.vdf 검사 추가"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/3199609eb5a4...b2ff04f4a7fe",
+  "summary": "marvelousjerry 님이 chore/collab-and-token-efficiency 에 커밋 1개 — 파일 2개 (빌드·자동화 2). chore(ci): 빌드 트리거·캐시·PR 아티팩트 및 config.vdf 검사 추가"
+ },
+ {
   "at": "2026-12-22T08:42:04+09:00",
   "who": "marvelousjerry",
   "branch": "chore/collab-and-token-efficiency",
