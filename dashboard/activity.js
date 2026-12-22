@@ -1,6 +1,22 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T15:23:53+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "문서": 3,
+   "대시보드": 2,
+   "기타": 1
+  },
+  "titles": [
+   "docs: 결정 반영 — 메모리 목표 80MB, 뽑기 40종 출시와 아트 마감 제안 (#52)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/885e457efeda...ab6b92897952",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 6개 (문서 3 · 대시보드 2 · 기타 1). docs: 결정 반영 — 메모리 목표 80MB, 뽑기 40종 출시와 아트 마감 제안 (#52)"
+ },
+ {
   "at": "2026-12-22T15:22:04+09:00",
   "who": "marvelousjerry",
   "branch": "docs/decisions-memory-gacha",
