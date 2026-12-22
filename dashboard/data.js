@@ -58,9 +58,9 @@ window.DESKMOSS_DATA = {
    "goal": "Coming Soon 상점 페이지를 1월 Fest 전에 공개",
    "done": "상점 페이지 심사 제출 완료 (늦어도 01-04)",
    "tasks": [
-    "캡슐 이미지 세트",
-    "스크린샷 5장 이상 (M2 화면)",
-    "짧은·긴 설명 (한/영) — 초안 docs/business/steam-store-page.md",
+    "캡슐 이미지 세트 — 초안 7종 docs/art/capsules (#60·#62), 아트 확정 대기",
+    "스크린샷 5장 이상 — 초안 docs/art/store-shots (#61, CI 가 매 빌드 다시 찍음). 제출본은 실제 바탕화면 캡처 권장",
+    "짧은·긴 설명 (한/영) — 초안 docs/business/steam-store-page.md (뽑기·도감 반영 #59)",
     "✅ \"관리자 창 입력은 수집하지 않음\" 문구 (README · 상점 초안)",
     "태그: Desktop Companion, Idle, Casual, Relaxing",
     "Desktop Companion Fest opt-in (Coming Soon 트랙)",
@@ -114,7 +114,7 @@ window.DESKMOSS_DATA = {
     "✅ 시작 프로그램 등록 (HKCU Run)",
     "✅ 한글 고유 코드포인트만 LoadFontEx (shop.cpp)",
     "✅ 띠 가로 위치 드래그 손잡이 (PR #31). 위치 저장은 M5",
-    "✅ MAX 표시 (#36) · 장식 효과 (#38) · 꾸미기 키트 (#40) · 모스링 뽑기 (#43) · 함께 자라기 (#47) — 기획안 범위 밖 추가",
+    "✅ MAX 표시 (#36) · 장식 효과 (#38) · 꾸미기 키트 (#40) · 모스링 뽑기 (#43) · 함께 자라기 (#47) · 일반 13~20 장식 (#57) · 밸런스 회귀 테스트 (#58) — 기획안 범위 밖 추가",
     "사람 확인: 메뉴·상점·툴팁·배치·드래그 화면 동작 (README 인수인계 목록)"
    ]
   },
@@ -126,9 +126,9 @@ window.DESKMOSS_DATA = {
    "goal": "저장·불러오기·백업·손상 복구, 업적 로직, Steam 어댑터",
    "done": "강제 종료 뒤 다시 켜도 진행이 남아 있다. 세이브를 깨뜨려도 .bak 으로 복구된다",
    "tasks": [
-    "save.json / settings.local.json 분리 — 진행 중 feat/m5-save (sik8h)",
-    "손상 시 .bak 복구 — 진행 중 feat/m5-save (sik8h)",
-    "업적 (누적 이슬 1만, 쓰다듬기 100회 등)",
+    "✅ save.json / settings.local.json 분리 (PR #23, sik8h) — 뽑기·키트·장식·성장·띠 위치까지 저장",
+    "✅ 손상 시 .bak 복구, 깨진 파일은 save.corrupt-<시각>.json 보관 (PR #23). 미검증: 실제 강제 종료",
+    "업적 10개 — 진행 중 PR #27 (sik8h)",
     "✅ Steam 어댑터 (PR #46, STEAM=ON 빌드는 SDK 받은 뒤 확인). Auto-Cloud 패턴은 save.json 단일",
     "DisableOverlay: Yes"
    ]
@@ -142,10 +142,10 @@ window.DESKMOSS_DATA = {
    "done": "2장 표의 모든 목표를 실측값과 함께 README에 기록",
    "tasks": [
     "전체화면 감지 (Progman/WorkerW/TrayWnd 제외, 같은 모니터, DWM 프레임, 캡션 없음)",
-    "자동 숨김 작업표시줄 4px 이격",
+    "✅ 자동 숨김 작업표시줄 4px 이격 (window_win32.cpp dm_strip_rect)",
     "잠금·RDP 시 0 FPS (WTSRegisterSessionNotification)",
     "자원 목표 실측 → 자원 목표 탭 기록",
-    "README에 \"관리자 창 입력은 수집하지 않음\" 명시"
+    "✅ README에 \"관리자 창 입력은 수집하지 않음\" 명시"
    ]
   }
  ],
@@ -419,6 +419,13 @@ window.DESKMOSS_DATA = {
    "s": "doing"
   },
   {
+   "d": "2026-12-22",
+   "who": "CI",
+   "t": "실제 게임 렌더를 CI 에서 확인 가능 (Mesa 소프트웨어 OpenGL)",
+   "next": "PR 마다 store-shots 아티팩트(1920×1080 5장). 화면 바꾼 PR 은 아티팩트로 전후 확인",
+   "s": "done"
+  },
+  {
    "d": "2026-12-21",
    "who": "실행 확인",
    "t": "전체화면 게임(메이플스토리) 스킬바 위에 띠가 겹침",
@@ -447,5 +454,5 @@ window.DESKMOSS_DATA = {
    "s": "doing"
   }
  ],
- "updated": "2026-12-22T01:50"
+ "updated": "2026-12-22T22:45"
 };
