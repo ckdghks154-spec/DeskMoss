@@ -13,7 +13,7 @@ struct Mossling {
     int timer = 16;     // 현재 상태가 남은 틱
     int variant = 0;    // 이끼 색 0~3
     int species = 0;    // 종류 (gacha.h) — 0 새싹
-    double togetherSec = 0; // 깨어 함께한 시간 (growth.h). 저장은 M5
+    double togetherSec = 0; // 깨어 함께한 시간 (growth.h)
     int badgeT = 0;     // NEW·★ 표시 남은 틱
     bool badgeNew = false;
     int badgeStars = 0;

@@ -95,18 +95,22 @@ Next Fest(6월)를 기다리지 않고 바로 출시한다.
 - **출시 홍보 조사 (2026-12-22):** `docs/research/2026-12-22-성공작-출시홍보-장기유지.md` — 성공작 7개의 찜 모으기·장기 유지 방법과
   Coming Soon 15일 일정에 맞춘 할 일 표. 미검증: Ropuka 출시 때 팔로워 수(인터뷰 본문 접속 실패), 각 게임 출시 때 찜 수 대부분.
 - **M4 드래그 손잡이 (PR #31, 2026-12-22):** 정원 왼쪽 끝 4px 를 잡고 끌면 띠가 가로로 이동, 화면 밖으로 안 나감, 배율 바꿔도 유지.
-  검증: CI 빌드·`test_strip_drag` 통과. 미검증: 실제 화면에서 끌기·놓기(회사 PC 에 C++ 빌드 도구 없음 — PR 아티팩트 `DeskMoss-pr` 로 확인). 위치 저장은 M5(#23).
+  검증: CI 빌드·`test_strip_drag` 통과. 미검증: 실제 화면에서 끌기·놓기(회사 PC 에 C++ 빌드 도구 없음 — PR 아티팩트 `DeskMoss-pr` 로 확인). 위치 저장은 #23 에 넣음(`stripX`).
   깨지면: 커서가 안 바뀜/안 잡힘 → `main.cpp` onHandle, 놓아도 따라옴 → GLFW 마우스 캡처(IsMouseButtonDown).
+- **M5-1 저장 (PR #23 `feat/m5-save`, sik8h):** `%APPDATA%\DeskMoss\save.json`·`settings.local.json`, 60초·구매·종료 때 저장, 깨지면 `.bak` 복구.
+  **검증:** `ctest` 통과(`test_save`), `build.bat` exe 빌드. 결정 이유는 `NOTES.md` 「M5-1 저장」.
+  **미검증:** 실제 exe 로 재시작·강제 종료 후 남는지, 설정·뽑은 모스링·도감·테마·액세서리 유지(사람이 확인). 개발용 인자로 띄우면 저장 안 함.
+  **다음:** 업적(M5-2)·Steam 연결은 다음 PR. 깨지면 `src/save.cpp` 의 `load_slot`·`store_text` 부터.
 - **상점·장식·꾸미기 (2026-12-22, PR #36 · #38 · #40):** 다 산 품목은 가격 대신 MAX(#36).
   장식 8종은 클릭 반응 + 정원에 놓여 있을 때만 켜지는 효과(#38, 표는 PR 본문). 우클릭 → 꾸미기: 색 테마 4종·모스링 액세서리 6종, 누적 이슬로 해금(#40).
   검증: CI 빌드 · `test_decor` · `test_kit`. 전부 사는 날 16일 → 14일(Python 재현 시뮬). 미검증: 화면 전부(이 PC 에 C++ 빌드 도구 없음).
-  저장(#23)에 새 상태 추가 필요: `lanternLit`, `puddle`·`puddleAcc`·`lastMushroom`, `Kit{theme, accessory}`.
+  저장은 #23 에 넣음(`lanternLit`·`puddle`·`puddleAcc`·`theme`·`accessory`, 뽑기는 `stars`·`moss`·`sinceRare`·`rng`).
   깨지면: 테마 색 이상 → `palette.h` themed, 액세서리 위치 → `art_kit.cpp` neckY(-4), 장식 클릭 안 됨 → `decor_fx.cpp` decor_at.
   깨지면: 테마 색 이상 → `palette.h` themed, 액세서리 위치 → `art_kit.cpp` headTop(-12), 장식 클릭 안 됨 → `decor_fx.cpp` decor_at.
 - **모스링 뽑기 (2026-12-22, PR #43, 기획 `docs/design/mossling-gacha-growth.md`):** 40종(일반 20 · 희귀 10 · 전설 5 · 히든 5).
   입양 = 뽑기, 12마리 뒤 입양 칸 → 씨앗 주머니(250). 확률 80/16/4 + 일반 4연속이면 희귀 이상. 중복은 ★(최대 3) 뒤 이슬 100. 우클릭 → 도감.
   외형: 일반 1~12 시안 기반·13~20 임시 머리 장식(코드), 희귀 이상은 임시 표식 — **아트 대기**. 검증: CI `test_gacha`. 미검증: 화면 전부.
   깨지면: 머리 장식 위치 → `art_species.cpp` bodyTop(-12+sq), 교체 규칙 → `world.cpp` world_receive.
-- **함께 자라기 (2026-12-22):** 모스링이 깨어 있던 시간 5시간 → 발밑 새잎, 20시간 → 꽃 (`growth.h`). 저장 전이라 재시작하면 0부터. 미검증: 화면.
-- **다음:** M5 (저장·불러오기·백업·손상 복구, 업적 로직, Steam 어댑터). M4 에서 산 것·장식 배치·설정은 아직 저장되지 않는다(재시작하면 처음 상태).
+- **함께 자라기 (2026-12-22):** 모스링이 깨어 있던 시간 5시간 → 발밑 새잎, 20시간 → 꽃 (`growth.h`). 저장은 #23 에 넣음(`mossSec`). 미검증: 화면.
+- **다음:** M5 나머지 (업적 로직, Steam 앱 ID).
   메모리 목표 80MB·가격 $3.99 는 확정(대시보드 결정 탭). 디자인 다듬기는 "어디가 아쉬운지" 구체화 대기.

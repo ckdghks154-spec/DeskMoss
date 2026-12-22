@@ -1,7 +1,7 @@
 #pragma once
 // 꾸미기 키트 (2026-12-22 결정: 색 테마 + 모스링 꾸미기). 순수 로직 — tests/test_kit.cpp 가 검사한다.
 // 고르는 곳은 우클릭 메뉴 '꾸미기' (window_win32.cpp), 그리기는 art::set_theme · art::draw_accessory.
-// 해금은 누적 이슬(econ::State::totalDew). 저장은 M5.
+// 해금은 누적 이슬(econ::State::totalDew). 저장은 save.h (MossState).
 #include <cstdint>
 
 constexpr int kThemeCount = 4; // 0 초록(기본) · 1 가을 단풍 · 2 벚꽃 · 3 겨울 눈

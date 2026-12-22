@@ -58,6 +58,9 @@ bool dm_set_run_at_startup(bool on);
 // OS 표시 언어가 한국어인지 (툴팁 언어 선택, 기획안 6장)
 bool dm_os_is_korean();
 
+// 저장이 안 되고 있다고 알리는 경고 창. wait 면 닫을 때까지 멈추고, 아니면 창만 띄우고 게임은 계속 돈다
+void dm_warn_save(bool ko, bool wait);
+
 // 커서 위치를 창 안 좌표로. 창 밖이면 false. 클릭 통과 중에도 동작한다.
 bool dm_cursor_in_window(void* hwnd, int* x, int* y);
 

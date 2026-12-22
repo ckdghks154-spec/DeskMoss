@@ -122,12 +122,12 @@ window.DESKMOSS_DATA = {
    "id": "M5",
    "title": "저장과 Steam",
    "due": "2027-01-12",
-   "status": "todo",
+   "status": "doing",
    "goal": "저장·불러오기·백업·손상 복구, 업적 로직, Steam 어댑터",
    "done": "강제 종료 뒤 다시 켜도 진행이 남아 있다. 세이브를 깨뜨려도 .bak 으로 복구된다",
    "tasks": [
-    "save.json / settings.local.json 분리",
-    "손상 시 .bak 복구",
+    "save.json / settings.local.json 분리 — 진행 중 feat/m5-save (sik8h)",
+    "손상 시 .bak 복구 — 진행 중 feat/m5-save (sik8h)",
     "업적 (누적 이슬 1만, 쓰다듬기 100회 등)",
     "✅ Steam 어댑터 (PR #46, STEAM=ON 빌드는 SDK 받은 뒤 확인). Auto-Cloud 패턴은 save.json 단일",
     "DisableOverlay: Yes"
@@ -404,6 +404,10 @@ window.DESKMOSS_DATA = {
   "M3:4": true,
   "M3:5": true,
   "M3:6": true,
+  "M4:0": true,
+  "M4:1": true,
+  "M4:2": true,
+  "M4:3": true,
   "A:6": true
  },
  "feedback": [
@@ -443,5 +447,5 @@ window.DESKMOSS_DATA = {
    "s": "doing"
   }
  ],
- "updated": "2026-12-22T00:10"
+ "updated": "2026-12-22T01:50"
 };

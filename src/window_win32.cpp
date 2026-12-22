@@ -6,6 +6,7 @@
 #include <winreg.h>
 
 #include <cwchar>
+#include <thread>
 
 #include "gacha.h"
 #include "kit.h"
@@ -197,6 +198,22 @@ DmMenuCmd dm_show_context_menu(void* h, const DmMenuState& st) {
 bool dm_os_is_korean() {
     const LANGID lang = GetUserDefaultUILanguage();
     return PRIMARYLANGID(lang) == LANG_KOREAN;
+}
+
+void dm_warn_save(bool ko, bool wait) {
+    // 따로 띄워야 자리를 비운 사이에도 이슬이 쌓이고 저장을 다시 시도한다. 주인 창이 없어 닫으면 쓰던 창으로 포커스가 돌아간다
+    std::thread box([ko] {
+        MessageBoxW(nullptr,
+                    ko ? L"진행 상황을 저장하지 못하고 있어요.\n지금 끄면 새로 얻은 것이 사라질 수 있어요.\n\n"
+                         L"디스크 공간을 확인하고, 다른 프로그램이 %APPDATA%\\DeskMoss 폴더를 쓰고 있다면 닫은 뒤 다시 켜 주세요.\n"
+                         L"다른 PC 에서 더 새로운 버전으로 저장했다면 게임을 업데이트해 주세요."
+                       : L"Your progress is not being saved.\nAnything new may be lost when you quit.\n\n"
+                         L"Check your disk space, close any program using the %APPDATA%\\DeskMoss folder, then restart.\n"
+                         L"If you saved with a newer version on another PC, please update the game.",
+                    L"Desk Moss", MB_OK | MB_ICONWARNING | MB_TOPMOST);
+    });
+    if (wait) box.join();
+    else box.detach();
 }
 
 bool dm_is_run_at_startup() {

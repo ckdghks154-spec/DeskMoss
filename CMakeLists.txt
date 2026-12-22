@@ -60,6 +60,7 @@ add_executable(DeskMoss WIN32
   src/world.cpp
   src/econ.cpp
   src/garden.cpp
+  src/save.cpp
   src/decor_fx.cpp
   src/art_kit.cpp
   src/art_ui.cpp
@@ -109,6 +110,11 @@ if(MSVC)
   target_compile_options(test_garden PRIVATE /W4 /utf-8)
 endif()
 add_test(NAME garden COMMAND test_garden)
+add_executable(test_save tests/test_save.cpp src/save.cpp src/garden.cpp src/econ.cpp)
+if(MSVC)
+  target_compile_options(test_save PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME save COMMAND test_save)
 add_executable(test_strip_drag tests/test_strip_drag.cpp)
 if(MSVC)
   target_compile_options(test_strip_drag PRIVATE /W4 /utf-8)

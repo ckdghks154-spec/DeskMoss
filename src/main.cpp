@@ -1,18 +1,7 @@
 // 루프와 프레임 단계 전환. raylib 만 쓴다 — Win32 는 window_win32.cpp · input_counter.cpp 에서만 (기획안 3장 R3).
-//
-// 개발용 인자: --garden=N (정원 폭 64~320) --night / --day (낮밤 고정) --sleep (잠든 모습) --mosslings=N
-//             --demo (2초마다 이슬 1방울 — 화면 확인용) --grow=시간 (함께 자라기 시작 시간, 5·20 이면 새잎·꽃)
-//             --gacha-demo (4초마다 씨앗 주머니 1번 — 뽑기 연출 확인용, 이슬 안 씀)
-//             --species=20,30,35 (그 종류를 --mosslings 위에 더해 등장 연출과 함께 — 희귀 이상 그림 확인용, 최대 12마리)
-//             --snapshot=파일.png [--seed=N --ticks=N] (숨김 창으로 장면을 PNG 로 — 화면에 안 뜸)
-//               + --species --grow --decor --theme=N --acc=N --shop --scale=N (상점 스크린샷용, tools/store-shots.ps1)
-//             --hidden (실제 루프를 숨김 창으로 — CPU 측정용, 화면에 안 뜸)
-//             --count-test=초 (화면 없이 입력 횟수만 세서 %TEMP%\deskmoss-count.txt 에 기록)
 #include <cstdint>
-#include <cstdlib>
-#include <cstring>
-#include <ctime>
 
+#include "args.h"
 #include "art.h"
 #include "decor_fx.h"
 #include "econ.h"
@@ -21,6 +10,7 @@
 #include "input_counter.h"
 #include "kit.h"
 #include "raylib.h"
+#include "save.h"
 #include "scene.h"
 #include "shop.h"
 #include "sound.h"
@@ -45,71 +35,6 @@ bool OpaqueAt(int wx, int wy) {
     return gMask[y * art::W + x] != 0;
 }
 
-struct Args {
-    int garden = 64; // 기획안 5.3: 처음 64px
-    int force = 0;   // 1 밤, -1 낮
-    bool sleep = false;
-    int mosslings = 1;
-    int countTest = 0;
-    bool demo = false;
-    const char* snapshot = nullptr;
-    uint32_t seed = 1;
-    int ticks = 60;
-    bool hidden = false;
-    double growHours = 0;
-    bool gachaDemo = false;
-    const char* species = nullptr;
-    bool decor = false, shopShot = false; // 스냅샷 전용
-    int theme = 0, acc = -1, scale = 3;
-};
-
-Args ParseArgs(int argc, char** argv) {
-    Args a;
-    for (int i = 1; i < argc; ++i) {
-        if (!std::strncmp(argv[i], "--garden=", 9)) a.garden = std::atoi(argv[i] + 9);
-        else if (!std::strcmp(argv[i], "--night")) a.force = 1;
-        else if (!std::strcmp(argv[i], "--day")) a.force = -1;
-        else if (!std::strcmp(argv[i], "--sleep")) a.sleep = true;
-        else if (!std::strncmp(argv[i], "--mosslings=", 12)) a.mosslings = std::atoi(argv[i] + 12);
-        else if (!std::strcmp(argv[i], "--demo")) a.demo = true;
-        else if (!std::strcmp(argv[i], "--hidden")) a.hidden = true;
-        else if (!std::strncmp(argv[i], "--grow=", 7)) a.growHours = std::atof(argv[i] + 7);
-        else if (!std::strcmp(argv[i], "--gacha-demo")) a.gachaDemo = true;
-        else if (!std::strncmp(argv[i], "--species=", 10)) a.species = argv[i] + 10;
-        else if (!std::strncmp(argv[i], "--snapshot=", 11)) a.snapshot = argv[i] + 11;
-        else if (!std::strncmp(argv[i], "--seed=", 7)) a.seed = static_cast<uint32_t>(std::atoi(argv[i] + 7));
-        else if (!std::strncmp(argv[i], "--ticks=", 8)) a.ticks = std::atoi(argv[i] + 8);
-        else if (!std::strncmp(argv[i], "--count-test=", 13)) a.countTest = std::atoi(argv[i] + 13);
-        else if (!std::strcmp(argv[i], "--decor")) a.decor = true;
-        else if (!std::strcmp(argv[i], "--shop")) a.shopShot = true;
-        else if (!std::strncmp(argv[i], "--theme=", 8)) a.theme = std::atoi(argv[i] + 8);
-        else if (!std::strncmp(argv[i], "--acc=", 6)) a.acc = std::atoi(argv[i] + 6);
-        else if (!std::strncmp(argv[i], "--scale=", 8)) a.scale = std::atoi(argv[i] + 8);
-    }
-    if (a.garden < 64) a.garden = 64;
-    if (a.garden > art::W) a.garden = art::W;
-    if (a.mosslings < 1) a.mosslings = 1;
-    if (a.mosslings > econ::kMaxMosslings) a.mosslings = econ::kMaxMosslings;
-    return a;
-}
-
-std::tm LocalNow() {
-    std::time_t t = std::time(nullptr);
-    std::tm lt{};
-    localtime_s(&lt, &t);
-    return lt;
-}
-
-bool IsNightNow(const Args& a) {
-    if (a.force) return a.force > 0;
-    std::tm lt = LocalNow();
-    return lt.tm_hour >= 19 || lt.tm_hour < 6; // 기획안 5.3
-}
-
-int DayKey() {
-    std::tm lt = LocalNow();
-    return (lt.tm_year + 1900) * 10000 + (lt.tm_mon + 1) * 100 + lt.tm_mday;
-}
 } // namespace
 
 int main(int argc, char** argv) {
@@ -134,6 +59,19 @@ int main(int argc, char** argv) {
         return snapshot_run(sa);
     }
 
+    // 저장 (M5). 개발용 인자로 띄운 실행은 진짜 세이브를 읽지도 쓰지도 않는다 (--demo 는 공짜 이슬)
+    const bool devRun = args.dev;
+    if (!devRun && !save_single_instance()) return 0; // 이미 켜져 있으면 조용히 끝낸다
+    SaveSlot gameSlot, setSlot;
+    if (!devRun) {
+        gameSlot = save_slot(L"save.json");
+        setSlot = save_slot(L"settings.local.json");
+    }
+    Settings cfg;
+    slot_load_settings(setSlot, cfg);
+    gScale = cfg.scale;
+    bool topmost = cfg.topmost; // 항상 위 (기획안 4장, 메뉴에서 바꾼다)
+
     SetTraceLogLevel(LOG_WARNING);
     unsigned flags = FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_TRANSPARENT | FLAG_WINDOW_TOPMOST |
                      FLAG_WINDOW_UNFOCUSED | FLAG_WINDOW_MOUSE_PASSTHROUGH;
@@ -141,36 +79,48 @@ int main(int argc, char** argv) {
     SetConfigFlags(flags);
     InitWindow(art::W * gScale, art::H * gScale, "Desk Moss");
     void* hwnd = GetWindowHandle();
-    StripDrag drag; // 띠 가로 위치 (기획안 4장 R4). 저장은 M5
+    StripDrag drag; // 띠 가로 위치 (기획안 4장 R4)
+    drag.offset = cfg.stripX;
     if (!args.hidden) {
         dm_make_tool_window(hwnd);
-        dm_move_window(hwnd, dm_strip_rect(art::W * gScale, art::H * gScale, &drag.offset));
+        dm_move_window(hwnd, dm_strip_rect(art::W * gScale, art::H * gScale, &drag.offset), topmost);
     }
     dm_input_start(hwnd); // 실패해도 게임은 돈다 (기본 흐름 이슬만 생김)
+    if (cfg.sound) sound::set_enabled(true);
+
+    econ::State eco;
+    Garden garden;
+    garden_init(garden);
+    MossState ms; // 꾸미기 키트(우클릭 메뉴 '꾸미기') · 뽑기 도감 (docs/design/mossling-gacha-growth.md) · 모스링 종류
+    Kit& kit = ms.kit;
+    gacha::Collection& dex = ms.dex;
+    dex.rng = static_cast<uint32_t>(std::time(nullptr)) | 1u;
+    slot_load_game(gameSlot, eco, garden, ms); // 없거나 깨졌으면 .bak, 둘 다 안 되면 새로 시작
     if (!steam_init()) TraceLog(LOG_INFO, "Steam 없이 실행"); // Steam 빌드가 아니거나 Steam 이 꺼져 있음
 
     RenderTexture2D canvas = LoadRenderTexture(art::W, art::H);
     SetTextureFilter(canvas.texture, TEXTURE_FILTER_POINT);
     bool night = IsNightNow(args);
-    art::init(args.garden, night);
+    art::init(devRun ? args.garden : garden.width(), night);
+    art::set_theme(kit.theme);
 
     World world;
-    world_init(world, args.mosslings, static_cast<uint32_t>(std::time(nullptr)));
-    for (Mossling& m : world.moss) m.togetherSec = args.growHours * 3600; // 개발용 --grow
+    world_init(world, args.mosslings + garden.boughtAdopt, static_cast<uint32_t>(std::time(nullptr)));
     for (const char* p = args.species; p && *p;) { // 개발용 --species=20,30,35
         const int sp = std::atoi(p);
         if (sp >= 0 && sp < gacha::kSpecies) world_receive(world, sp, true, true, 1);
         p = std::strchr(p, ',');
         if (p) ++p;
     }
-    econ::State eco; // 저장·불러오기는 M5
-    Garden garden;   // 구매·장식 배치도 M5 에서 저장한다
-    garden_init(garden);
+    const int baseMoss = static_cast<int>(world.moss.size()) - garden.boughtAdopt; // 입양할 때마다 +1 (--species 로 더한 것 포함)
+    for (size_t i = 0; i < world.moss.size(); ++i) {
+        Mossling& m = world.moss[i];
+        if (ms.species[i] >= 0) m.species = ms.species[i]; // 저장된 종류. 없으면 world_init 이 준 종류 그대로
+        m.togetherSec = ms.togetherSec[i] + args.growHours * 3600; // 저장된 시간 + 개발용 --grow
+        m.variant = gacha::moss_variant(m.species);
+        if (!dex.stars[m.species]) dex.stars[m.species] = 1; // 정원에 있으면 도감에도 있다 (처음 모스링 = 새싹)
+    }
     DecorFx fx; // 장식 클릭 반응
-    Kit kit;    // 꾸미기 키트 — 우클릭 메뉴 '꾸미기'. 저장은 M5
-    gacha::Collection dex; // 모스링 뽑기·도감 (docs/design/mossling-gacha-growth.md). 저장은 M5
-    dex.rng = static_cast<uint32_t>(std::time(nullptr)) | 1u;
-    for (const Mossling& m : world.moss) dex.stars[m.species] = 1; // 처음 모스링(새싹)
     auto drawSeed = [&](bool adopt) { // 입양 또는 씨앗 주머니 한 번
         gacha::Context ctx;
         ctx.hour = LocalNow().tm_hour;
@@ -184,11 +134,25 @@ int main(int argc, char** argv) {
     };
     ShopState shop;
     shop_init(shop, dm_os_is_korean());
-    const int baseMoss = static_cast<int>(world.moss.size()); // 입양할 때마다 +1 (--species 로 더한 것 포함)
+    double lastSave = GetTime();
+    int saveFails = 0;
+    bool quitting = false;
+    auto saveGame = [&] { // 처음 실패하면 10초 뒤 다시, 계속 실패하면 1분마다 (교체 재시도가 0.5초 화면을 멈춘다)
+        for (size_t i = 0; i < world.moss.size(); ++i) {
+            ms.species[i] = static_cast<int8_t>(world.moss[i].species);
+            ms.togetherSec[i] = static_cast<int>(world.moss[i].togetherSec);
+        }
+        saveFails = slot_store_game(gameSlot, eco, garden, ms) ? 0 : saveFails + 1;
+        lastSave = GetTime() - (saveFails == 1 ? 50 : 0);
+        if (saveFails == 2 && !devRun) dm_warn_save(dm_os_is_korean(), quitting); // 연속 실패마다 한 번만
+    };
+    if (!devRun && (gameSlot.path.empty() || !gameSlot.writable)) { // 이번 실행 내내 저장이 막혔다 → 바로 알린다
+        dm_warn_save(dm_os_is_korean(), false);
+        saveFails = 2;
+    }
 
     bool passthrough = true, hovering = false, resizeCursor = false;
     int bringSpecies = -1; // 도감에서 고른 종류 — 정원 모스링을 누르면 그 자리로
-    bool topmost = true; // 항상 위 (기획안 4장, 메뉴에서 바꾼다)
     int fps = kIdleFps;
     SetTargetFPS(fps);
     double acc = 0;
@@ -217,6 +181,10 @@ int main(int argc, char** argv) {
             int sx = 0;
             if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
                 strip_drag_end(drag);
+                if (cfg.stripX != drag.offset) {
+                    cfg.stripX = drag.offset;
+                    slot_store_settings(setSlot, cfg);
+                }
             } else if (dm_cursor_screen_x(&sx)) {
                 const int before = drag.offset;
                 strip_drag_update(drag, sx);
@@ -234,6 +202,7 @@ int main(int argc, char** argv) {
                     if (i >= 0) {
                         world_set_species(world, i, bringSpecies);
                         bringSpecies = -1;
+                        saveGame();
                         sound::play_pick();
                     }
                 } else if (shop.armedDecor >= 0) {
@@ -241,14 +210,16 @@ int main(int argc, char** argv) {
                     if (shop.hoverCell >= 0 && garden_place(garden, shop.armedDecor, shop.hoverCell)) {
                         shop.armedDecor = -1;
                         sound::play_pick();
+                        saveGame();
                     }
                 } else if (shop.open) {
-                    shop_click(shop, eco, garden, ix, iy);
+                    const bool changed = shop_click(shop, eco, garden, ix, iy);
                     art::set_garden_width(garden.width()); // 넓히기를 샀으면 이끼 바닥을 다시 굽는다
                     while (static_cast<int>(world.moss.size()) < baseMoss + garden.boughtAdopt &&
                            static_cast<int>(world.moss.size()) < econ::kMaxMosslings)
                         drawSeed(true); // 입양했으면 뽑아서 1마리 추가
                     for (; shop.seedBags > 0; --shop.seedBags) drawSeed(false); // 씨앗 주머니
+                    if (changed) saveGame(); // 구매 직후 저장 (기획안 7장). 뽑은 뒤여야 값만 치르고 모스링을 잃지 않는다
                 } else if (onHandle) {
                     int sx = 0;
                     if (dm_cursor_screen_x(&sx)) strip_drag_begin(drag, sx); // 손잡이 → 가로 위치 옮기기
@@ -274,22 +245,23 @@ int main(int argc, char** argv) {
                 shop.armedDecor = -1;
                 bringSpecies = -1; // 데려오기 취소
             } else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-                DmMenuState ms;
-                ms.scale = gScale;
-                ms.topmost = topmost;
-                ms.sound = sound::enabled();
-                ms.startup = dm_is_run_at_startup();
-                ms.theme = kit.theme;
-                ms.accessory = kit.accessory;
-                ms.totalDew = eco.totalDew;
-                ms.stars = dex.stars;
-                const DmMenuCmd cmd = dm_show_context_menu(hwnd, ms);
+                DmMenuState menu;
+                menu.scale = gScale;
+                menu.topmost = topmost;
+                menu.sound = sound::enabled();
+                menu.startup = dm_is_run_at_startup();
+                menu.theme = kit.theme;
+                menu.accessory = kit.accessory;
+                menu.totalDew = eco.totalDew;
+                menu.stars = dex.stars;
+                const DmMenuCmd cmd = dm_show_context_menu(hwnd, menu);
                 if (cmd == DM_MENU_QUIT) break;
                 if (cmd == DM_MENU_SCALE_2 || cmd == DM_MENU_SCALE_3 || cmd == DM_MENU_SCALE_4) {
                     const int ns = cmd == DM_MENU_SCALE_2 ? 2 : (cmd == DM_MENU_SCALE_3 ? 3 : 4);
                     if (ns != gScale) {
                         gScale = ns;
                         dm_move_window(hwnd, dm_strip_rect(art::W * gScale, art::H * gScale, &drag.offset), topmost);
+                        cfg.stripX = drag.offset;
                     }
                 } else if (cmd == DM_MENU_TOPMOST) {
                     topmost = !topmost;
@@ -297,14 +269,23 @@ int main(int argc, char** argv) {
                 } else if (cmd == DM_MENU_SOUND) {
                     sound::set_enabled(!sound::enabled());
                 } else if (cmd == DM_MENU_STARTUP) {
-                    dm_set_run_at_startup(!dm_is_run_at_startup());
+                    dm_set_run_at_startup(!dm_is_run_at_startup()); // 레지스트리가 기준이라 파일에 따로 안 남긴다
                 } else if (cmd >= DM_MENU_THEME_0 && cmd < DM_MENU_THEME_0 + kThemeCount) {
                     kit.theme = cmd - DM_MENU_THEME_0; // 잠긴 항목은 메뉴에서 회색이라 고를 수 없다
                     art::set_theme(kit.theme);
+                    saveGame();
                 } else if (cmd >= DM_MENU_DEX_0 && cmd < DM_MENU_DEX_0 + gacha::kSpecies) {
                     bringSpecies = cmd - DM_MENU_DEX_0; // 이제 정원의 모스링을 누르면 바뀐다 (우클릭 취소)
                 } else if (cmd >= DM_MENU_ACC_NONE && cmd <= DM_MENU_ACC_0 + kAccMixed) {
                     kit.accessory = cmd == DM_MENU_ACC_NONE ? kAccNone : cmd - DM_MENU_ACC_0;
+                    saveGame();
+                }
+                if (cmd == DM_MENU_SCALE_2 || cmd == DM_MENU_SCALE_3 || cmd == DM_MENU_SCALE_4 || cmd == DM_MENU_TOPMOST ||
+                    cmd == DM_MENU_SOUND) {
+                    cfg.scale = gScale;
+                    cfg.topmost = topmost;
+                    cfg.sound = sound::enabled();
+                    slot_store_settings(setSlot, cfg); // stripX 는 끌거나 배율을 바꿀 때만 — 작은 화면에서 잘린 값으로 덮지 않는다
                 }
             }
         }
@@ -329,6 +310,7 @@ int main(int argc, char** argv) {
             if (tick % 8 == 0) steam_tick();
             if (tick % 80 == 0) art::set_night(night = IsNightNow(args)); // 10초마다 시계 확인
         }
+        if (GetTime() - lastSave >= 60) saveGame(); // 60초마다 — 강제 종료돼도 1분 안쪽만 잃는다
 
         // 3) 그리기 (320×48 → 정수배 확대)
         BeginTextureMode(canvas);
@@ -350,6 +332,14 @@ int main(int argc, char** argv) {
                        Vector2{0, 0}, 0, WHITE);
         if (shop.open) shop_draw_tooltip(shop, gScale, art::W * gScale, art::H * gScale);
         EndDrawing();
+    }
+    // shortcut: Windows 종료·로그오프(WM_ENDSESSION)는 따로 잡지 않아 최대 60초를 잃는다, 불만이 나오면 창 프로시저에서 저장
+    quitting = true;
+    saveGame();
+    if (saveFails > 0 && gameSlot.writable) { // 마지막 저장: 한 번 더 → 또 실패하면 경고 창 → 닫으면 한 번 더
+        saveFails = 1;
+        saveGame();
+        if (saveFails > 0) saveGame();
     }
     steam_shutdown();
     shop_shutdown();
