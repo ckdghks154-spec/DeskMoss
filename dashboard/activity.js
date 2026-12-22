@@ -1,6 +1,28 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T14:59:47+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-flower-density",
+  "n": 7,
+  "areas": {
+   "문서": 1,
+   "코드": 5,
+   "테스트": 1
+  },
+  "titles": [
+   "fix(save): never overwrite a save from a newer version; reject files missing version or dew; retry the last save on quit",
+   "fix(save): warning box no longer stops the game; warn and retry on quit; keep strip position when other settings change",
+   "feat: merge feat/m5-save; save fixes from the second review",
+   "feat: merge feat/m5-achievements; save fixes from the second review",
+   "feat: merge feat/m5-petting; save fixes from the second review",
+   "feat: merge feat/m5-mossling-gaze; save fixes from the second review",
+   "feat: merge feat/m5-garden-grow; save fixes from the second review"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/1d1ba8c9f54d...b2f6eac357f5",
+  "summary": "sik8h 님이 feat/art-flower-density 에 커밋 7개 — 파일 7개 (코드 5 · 문서 1 · 테스트 1). fix(save): never overwrite a save from a newer version; reject files missing version or dew; retry the last save on quit / fix(save): warning box no longer stops the game; warn and retry on quit; keep strip position when other settings change / feat: merge feat/m5-save; save fixes from the second review / feat: merge feat/m5-achievements; save fixes from the second review / feat: merge feat/m5-petting; save fixes from the second review 외 2개"
+ },
+ {
   "at": "2026-12-22T14:58:13+09:00",
   "who": "sik8h",
   "branch": "feat/m5-achievements",
