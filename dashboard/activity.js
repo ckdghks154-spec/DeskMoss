@@ -1,6 +1,24 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:28:38+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/decor-effects",
+  "n": 2,
+  "areas": {
+   "코드": 9,
+   "문서": 1,
+   "대시보드": 2,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(decor): 장식 8종 클릭 반응과 놓으면 켜지는 효과",
+   "fix(art): draw_decor 매개변수 이름 겹침 경고(C4457) 정리"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/0422fdbd952f...4ba65689f3ed",
+  "summary": "marvelousjerry 님이 feat/decor-effects 에 커밋 2개 — 파일 13개 (코드 9 · 대시보드 2 · 문서 1 · 테스트 1). feat(decor): 장식 8종 클릭 반응과 놓으면 켜지는 효과 / fix(art): draw_decor 매개변수 이름 겹침 경고(C4457) 정리"
+ },
+ {
   "at": "2026-12-22T13:28:22+09:00",
   "who": "marvelousjerry",
   "branch": "main",
