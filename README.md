@@ -18,6 +18,7 @@ C++17 + raylib 5.5 + Win32. 타이핑·클릭으로 이슬을 모아 정원을 �
 | `NOTES.md` | 명세와 다르게 한 결정과 이유 |
 | `CONTRIBUTING.md` | **같이 작업하는 법 — 작업 영역 분리, 안전 게이트, 버전관리·릴리스** |
 | `docs/business/steam-onboarding.md` | Steam 판매자 등록 체크리스트 (계정 주인이 직접) |
+| `docs/business/steam-store-page.md` | 상점 페이지 문구 초안 (한/영, 태그, 사양) |
 | `CHANGELOG.md` | 버전별 변경 이력 (`VERSION` 파일이 현재 버전 기준) |
 
 ## 받아서 실행 (설치 필요 없음)

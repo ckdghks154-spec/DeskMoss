@@ -60,8 +60,8 @@ window.DESKMOSS_DATA = {
    "tasks": [
     "캡슐 이미지 세트",
     "스크린샷 5장 이상 (M2 화면)",
-    "짧은·긴 설명 (한/영)",
-    "\"관리자 창 입력은 수집하지 않음\" 문구",
+    "짧은·긴 설명 (한/영) — 초안 docs/business/steam-store-page.md",
+    "✅ \"관리자 창 입력은 수집하지 않음\" 문구 (README · 상점 초안)",
     "태그: Desktop Companion, Idle, Casual, Relaxing",
     "Desktop Companion Fest opt-in (Coming Soon 트랙)",
     "가격 $3.99 입력 + 출시 할인 25% 설정 (출시 전에만 가능) · 원화는 권장가"
@@ -104,7 +104,7 @@ window.DESKMOSS_DATA = {
    "id": "M4",
    "title": "상점과 메뉴",
    "due": "2027-01-07",
-   "status": "doing",
+   "status": "done",
    "goal": "상점 UI, 구매, 장식 배치, 우클릭 메뉴, 시작 프로그램 등록",
    "done": "모든 품목을 살 수 있고 가격 공식대로 오른다",
    "tasks": [
@@ -113,7 +113,8 @@ window.DESKMOSS_DATA = {
     "✅ 우클릭 메뉴 (PR #8, ckdghks154-spec) — 배율·항상 위·소리·종료",
     "✅ 시작 프로그램 등록 (HKCU Run)",
     "✅ 한글 고유 코드포인트만 LoadFontEx (shop.cpp)",
-    "띠 가로 위치 드래그 손잡이 — feat/m4-strip-drag (marvelousjerry). 위치 저장은 M5",
+    "✅ 띠 가로 위치 드래그 손잡이 (PR #31). 위치 저장은 M5",
+    "✅ MAX 표시 (#36) · 장식 효과 (#38) · 꾸미기 키트 (#40) · 모스링 뽑기 (#43) · 함께 자라기 (#47) — 기획안 범위 밖 추가",
     "사람 확인: 메뉴·상점·툴팁·배치·드래그 화면 동작 (README 인수인계 목록)"
    ]
   },
@@ -128,7 +129,7 @@ window.DESKMOSS_DATA = {
     "save.json / settings.local.json 분리",
     "손상 시 .bak 복구",
     "업적 (누적 이슬 1만, 쓰다듬기 100회 등)",
-    "Steam 어댑터, Auto-Cloud 패턴은 save.json 단일",
+    "✅ Steam 어댑터 (PR #46, STEAM=ON 빌드는 SDK 받은 뒤 확인). Auto-Cloud 패턴은 save.json 단일",
     "DisableOverlay: Yes"
    ]
   },
