@@ -7,7 +7,7 @@
 - `ver/<GitHub아이디>` 는 독립 비교·실험 전용이다. **통째로 `main` 에 합치지 않는다.** 좋은 변경은 작은 `feat/` PR 이나 `git cherry-pick` 으로 `main` 에 올린다.
 - `main` 에 직접 커밋·푸시 금지 (pre-commit 이 새 브랜치로 옮기고, pre-push 가 차단). 작업이 끝나면 묻지 말고 커밋하고 `git push` 까지 (feature/ver 브랜치에서).
 - 시작 시 `gh pr list` 로 겹치는 작업 확인 → Draft PR 로 어느 영역인지 공유. `build`·`pr-check` 가 초록이고 리뷰를 받으면 Squash merge.
-- 리뷰: 작성자 외 1명 승인 · Reviewers 직접 지정 (Pro 전환 전까지 CODEOWNERS 자동 요청 미동작) · 1영업일 내 응답.
+- 리뷰: 작성자 외 1명 승인 · 리뷰어는 `review-assign` 이 CODEOWNERS 대로 자동 지정 (Draft 는 Ready 로 바꿀 때) · 1영업일 내 응답.
 
 ## 작업 영역
 - 맡은 영역의 파일만 수정한다. 공용 허브(`src/main.cpp`, `CMakeLists.txt`)는 연결용 1~10줄만 최소 수정.

@@ -4,7 +4,7 @@
 
 파일을 5개 영역과 **공용 허브 파일**로 나눈다. 각자 맡은 영역의 전용 모듈에서 작업하고,
 허브 파일(`src/main.cpp`, `CMakeLists.txt`)은 모듈 연결용 1~10줄만 최소 수정한다.
-PR 을 열면 `.github/CODEOWNERS` 가 영역 담당자에게 자동으로 리뷰를 요청하고, `pr-check` 가 수정된 영역을 요약한다.
+PR 을 열면 `review-assign` 워크플로가 `.github/CODEOWNERS` 의 영역 담당자를 리뷰어로 자동 지정하고, `pr-check` 가 수정된 영역을 요약한다.
 
 | 작업 영역 | 담당 경로 | 작업 원칙 |
 |---|---|---|
@@ -32,7 +32,7 @@ PR 을 열면 `.github/CODEOWNERS` 가 영역 담당자에게 자동으로 리�
 
 **리뷰 약속 (3줄):**
 - 작성자 외 **1명 승인**을 목표로 한다.
-- 리뷰 요청은 **Reviewers 를 직접 지정**한다 (GitHub Pro 전환 전까지 private 저장소에서는 CODEOWNERS 자동 요청이 동작하지 않는다).
+- 리뷰어는 `review-assign` 워크플로가 CODEOWNERS 대로 **자동 지정**한다 (무료 private 저장소라 GitHub 기본 기능 대신 워크플로로 처리). 담당자가 작성자 본인뿐이면 지정되지 않으니 직접 지정한다.
 - 리뷰는 **1영업일 내 응답**하고, PR 은 **400줄 이내**를 목표로 한다.
 
 | 접두어 | 용도 | 예 |
@@ -106,6 +106,8 @@ PR 을 열면 `.github/CODEOWNERS` 가 영역 담당자에게 자동으로 리�
 - **`build.yml`:** `main`·`ver/**` 푸시와 모든 PR 에서 빌드·테스트. `main` → `latest`, `ver/<아이디>` → `ver-<아이디>` exe 업로드. `build/_deps`(raylib)를 캐시하고, 같은 브랜치의 이전 실행은 새 커밋 시 취소하며, PR 빌드는 `DeskMoss-pr` 아티팩트로 7일간 받을 수 있다.
   - **CI·토큰 절감:** 로컬 테스트를 한 번 돌린 뒤 푸시하고, 사소한 WIP 커밋을 매번 푸시하지 않는다. 빌드·테스트 로그는 `--output-on-failure` 로 마지막 실패 줄만 확인한다.
 - **`release.yml`:** `vX.Y.Z` 태그 푸시 시 빌드·테스트·체크섬 포함 정식 릴리스 발행.
+- **`review-assign.yml`:** PR 을 열거나 Draft 를 Ready 로 바꾸면 CODEOWNERS 영역 담당자(작성자 제외)를 리뷰어로 지정.
+- **`main-guard.yml`:** `main` 에 PR 을 거치지 않은 커밋이나 강제 푸시가 들어오면 이슈를 만들어 알린다 (서버에서 막지는 못함 — 활동 기록 봇 커밋은 제외).
 - **`pr-check.yml`:** PR 제목·브랜치·비밀키·충돌 표시·`src/` 400줄 제한 검사 및 수정된 작업 영역 요약.
 - **`sync-prs.yml`:** `main` 갱신 시 열린 PR 자동 반영, 충돌 시 `충돌` 라벨·안내 댓글 (`ver/*` 제외).
 - **`activity.yml`:** 모든 푸시 요약을 `dashboard/activity.js` 에 기록 → 대시보드 "작업 내역" 탭에서 작업자별 조회.

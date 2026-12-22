@@ -1,0 +1,35 @@
+# PR 이 리뷰 가능한 상태가 되면 CODEOWNERS 의 영역 담당자를 리뷰어로 자동 지정한다.
+# (무료 계정 private 저장소에서는 GitHub 의 CODEOWNERS 자동 요청이 동작하지 않아 대신한다.)
+# Draft PR 은 건너뛰고, Ready for review 로 바꿀 때 지정한다. 새 커밋마다 다시 요청하지 않는다.
+name: review-assign
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  assign:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 담당자 규칙 자체 검사
+        run: python3 -m doctest tools/codeowners_reviewers.py
+      - name: 영역 담당자를 리뷰어로 지정
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          set -euo pipefail
+          REVIEWERS=$(gh pr diff "$PR" --name-only | python3 tools/codeowners_reviewers.py "$AUTHOR")
+          if [ -z "$REVIEWERS" ]; then
+            echo "지정할 리뷰어가 없습니다 (작성자 본인만 담당)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh pr edit "$PR" --add-reviewer "$REVIEWERS"
+          echo "리뷰어 자동 지정: \`$REVIEWERS\`" >> "$GITHUB_STEP_SUMMARY"

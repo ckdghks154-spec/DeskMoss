@@ -7,3 +7,4 @@ steam_appid.txt
 sdk/
 .vs/
 .vscode/
+__pycache__/

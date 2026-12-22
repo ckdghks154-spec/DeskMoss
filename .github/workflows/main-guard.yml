@@ -1,0 +1,49 @@
+# main 에 PR 을 거치지 않은 커밋이나 강제 푸시가 들어오면 이슈로 알린다.
+# (무료 계정 private 저장소는 서버에서 main 보호를 못 하므로, 막는 대신 바로 알아채게 한다.)
+# 활동 기록 봇(github-actions[bot])의 [skip ci] 커밋은 정상이므로 제외한다.
+name: main-guard
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: PR 없이 들어온 커밋 찾기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+          FORCED: ${{ github.event.forced }}
+          PUSHER: ${{ github.event.pusher.name }}
+          COMMITS: ${{ toJSON(github.event.commits) }}
+        run: |
+          set -euo pipefail
+          DIRECT=""
+          for row in $(printf '%s' "$COMMITS" | jq -r '.[] | select(.author.username != "github-actions[bot]" and .author.name != "github-actions[bot]") | .id'); do
+            # 병합된 PR 에 속한 커밋이면 정상 (Squash merge 커밋 포함)
+            Q='[.[] | select(.merged_at != null)] | length'
+            N=$(gh api "repos/$REPO/commits/$row/pulls" --jq "$Q")
+            # 병합 직후엔 커밋-PR 연결이 몇 초 늦게 보일 수 있어 한 번 더 확인한다
+            if [ "$N" = "0" ]; then sleep 15; N=$(gh api "repos/$REPO/commits/$row/pulls" --jq "$Q"); fi
+            if [ "$N" = "0" ]; then
+              DIRECT="$DIRECT- $row\n"
+            fi
+          done
+
+          if [ -z "$DIRECT" ] && [ "$FORCED" != "true" ]; then
+            echo "main 푸시 정상: 모든 커밋이 PR 을 거쳤습니다." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          BODY=$(printf '`main` 에 PR 을 거치지 않은 변경이 들어왔습니다.\n\n- 푸시한 사람: @%s\n- 강제 푸시: %s\n- 범위: %s...%s\n\nPR 없이 들어온 커밋:\n%b\n확인 후 문제없으면 이 이슈를 닫고, 잘못 들어왔으면 되돌리는 PR 을 올려 주세요.\n(로컬 훅이 꺼진 PC 일 수 있습니다: `git config core.hooksPath .githooks`)' \
+            "$PUSHER" "$FORCED" "${BEFORE:0:7}" "${AFTER:0:7}" "${DIRECT:-  (없음 — 강제 푸시만 감지)\n}")
+          gh issue create -R "$REPO" --title "main 직접 변경 감지: ${AFTER:0:7}" --body "$BODY" --assignee marvelousjerry
+          echo "::warning::main 에 PR 을 거치지 않은 변경이 들어와 이슈를 만들었습니다."
