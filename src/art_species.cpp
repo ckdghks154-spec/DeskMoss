@@ -64,7 +64,11 @@ const char* const kMarkRare[] = {".t.", "tTt", ".t."};
 const char* const kMarkLegend[] = {"..y..", ".yYy.", "yyYyy", ".y.y."};
 const char* const kMarkHidden[] = {"f.f", ".f.", "f.f"};
 
-Spr gHead[gacha::kCommon], gMark[3];
+// 함께 자라기 표시 (발밑, 몸 뒤쪽): 1 새잎 · 2 꽃
+const char* const kGrowLeaf[] = {".G", "Gg", ".d"};
+const char* const kGrowFlower[] = {".P.", "PcP", ".d."};
+
+Spr gHead[gacha::kCommon], gMark[3], gGrow[2];
 bool gBaked = false, gUploaded = false, gUploadedNight = false;
 
 void ensure() {
@@ -74,11 +78,13 @@ void ensure() {
         gMark[0].pix = bake(kMarkRare, 3, kKeys, nk, pal::uiOl);
         gMark[1].pix = bake(kMarkLegend, 4, kKeys, nk, pal::uiOl);
         gMark[2].pix = bake(kMarkHidden, 3, kKeys, nk, pal::uiOl);
+        gGrow[0].pix = bake(kGrowLeaf, 3, kKeys, nk, pal::bOl);
+        gGrow[1].pix = bake(kGrowFlower, 3, kKeys, nk, pal::bOl);
         gBaked = true;
     }
     if (gUploaded && gUploadedNight == night()) return;
-    for (Spr* arr : {gHead, gMark}) {
-        const int n = arr == gHead ? gacha::kCommon : 3;
+    for (Spr* arr : {gHead, gMark, gGrow}) {
+        const int n = arr == gHead ? gacha::kCommon : (arr == gMark ? 3 : 2);
         for (int i = 0; i < n; ++i) {
             if (gUploaded) unload(arr[i]);
             arr[i].tex = upload(arr[i].pix, true);
@@ -107,10 +113,19 @@ void draw_species_head(int species, int mossX, int lift, int sq, bool flip, int 
     blit(m, cx - m.pix.w / 2, bodyTop - m.pix.h - 3, false);
 }
 
+void draw_growth(int stage, int mossX, bool flip) {
+    if (stage <= 0 || stage > 2) return;
+    ensure();
+    const Spr& s = gGrow[stage - 1];
+    const int x = mossX + 10 + (flip ? 6 : -6) - s.pix.w / 2; // 걷는 방향의 뒤쪽 발치
+    blit(s, x, surface_y(mossX + 10) - s.pix.h + 1, false);
+}
+
 void species_unload() {
     if (!gUploaded) return;
     for (Spr& s : gHead) unload(s);
     for (Spr& s : gMark) unload(s);
+    for (Spr& s : gGrow) unload(s);
     gUploaded = false;
 }
 } // namespace art

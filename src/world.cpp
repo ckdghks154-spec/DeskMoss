@@ -1,6 +1,7 @@
 #include "world.h"
 
 #include "gacha.h"
+#include "growth.h"
 #include "kit.h"
 
 #include <cstdlib>
@@ -85,7 +86,10 @@ void world_add_drops(World& w, int n) {
 
 int world_tick(World& w, bool sleepy) {
     int picked = 0;
-    for (Mossling& m : w.moss) mossling_tick(m, minX(), maxX(), sleepy, w.rng);
+    for (Mossling& m : w.moss) {
+        mossling_tick(m, minX(), maxX(), sleepy, w.rng);
+        if (!sleepy) m.togetherSec += 1.0 / 8; // 8Hz 틱 — 깨어 있을 때만 자란다
+    }
 
     // 주운 이슬 처리
     for (size_t k = 0; k < w.moss.size(); ++k) {
@@ -136,6 +140,7 @@ void world_draw(const World& w, int tick, const Kit* kit, long long totalDew) {
         look.sprout = !art::species_has_head(m.species);
         art::draw_mossling(look, m.x, lift, m.dir < 0);
         art::draw_species_head(m.species, m.x, lift, look.sq, m.dir < 0, tick);
+        art::draw_growth(growth_stage(m.togetherSec), m.x, m.dir < 0);
         if (kit) art::draw_accessory(kit_acc_for(*kit, static_cast<int>(i), totalDew), m.x, lift, m.dir < 0);
         if (m.st == MState::Sleep)
             for (int k = 0; k < 2; ++k) { // Zz 2개를 8px 띄워 겹치지 않게 (Q9)
@@ -196,6 +201,7 @@ void world_receive(World& w, int species, bool isNew, bool adopt) {
         const bool fits = low >= 0 && gacha::tier_of(species) >= gacha::tier_of(w.moss[low].species);
         if (rarer || (isNew && fits)) {
             w.moss[low].species = species;
+            w.moss[low].togetherSec = 0; // 새로 온 모스링
             w.moss[low].variant = gacha::moss_variant(species);
             at = low;
         } else {

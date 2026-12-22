@@ -1,7 +1,7 @@
 // 루프와 프레임 단계 전환. raylib 만 쓴다 — Win32 는 window_win32.cpp · input_counter.cpp 에서만 (기획안 3장 R3).
 //
 // 개발용 인자: --garden=N (정원 폭 64~320) --night / --day (낮밤 고정) --sleep (잠든 모습) --mosslings=N
-//             --demo (2초마다 이슬 1방울 — 화면 확인용)
+//             --demo (2초마다 이슬 1방울 — 화면 확인용) --grow=시간 (함께 자라기 시작 시간, 5·20 이면 새잎·꽃)
 //             --snapshot=파일.png [--seed=N --ticks=N] (숨김 창으로 장면을 PNG 로 — 화면에 안 뜸)
 //             --hidden (실제 루프를 숨김 창으로 — CPU 측정용, 화면에 안 뜸)
 //             --count-test=초 (화면 없이 입력 횟수만 세서 %TEMP%\deskmoss-count.txt 에 기록)
@@ -53,6 +53,7 @@ struct Args {
     uint32_t seed = 1;
     int ticks = 60;
     bool hidden = false;
+    double growHours = 0;
 };
 
 Args ParseArgs(int argc, char** argv) {
@@ -65,6 +66,7 @@ Args ParseArgs(int argc, char** argv) {
         else if (!std::strncmp(argv[i], "--mosslings=", 12)) a.mosslings = std::atoi(argv[i] + 12);
         else if (!std::strcmp(argv[i], "--demo")) a.demo = true;
         else if (!std::strcmp(argv[i], "--hidden")) a.hidden = true;
+        else if (!std::strncmp(argv[i], "--grow=", 7)) a.growHours = std::atof(argv[i] + 7);
         else if (!std::strncmp(argv[i], "--snapshot=", 11)) a.snapshot = argv[i] + 11;
         else if (!std::strncmp(argv[i], "--seed=", 7)) a.seed = static_cast<uint32_t>(std::atoi(argv[i] + 7));
         else if (!std::strncmp(argv[i], "--ticks=", 8)) a.ticks = std::atoi(argv[i] + 8);
@@ -133,6 +135,7 @@ int main(int argc, char** argv) {
 
     World world;
     world_init(world, args.mosslings, static_cast<uint32_t>(std::time(nullptr)));
+    for (Mossling& m : world.moss) m.togetherSec = args.growHours * 3600; // 개발용 --grow
     econ::State eco; // 저장·불러오기는 M5
     Garden garden;   // 구매·장식 배치도 M5 에서 저장한다
     garden_init(garden);

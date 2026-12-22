@@ -54,6 +54,7 @@ void accessories_unload();
 bool species_has_head(int species);
 void draw_species_head(int species, int mossX, int lift, int sq, bool flip, int tick);
 void species_unload();
+void draw_growth(int stage, int mossX, bool flip); // 함께 자라기 1 새잎 · 2 꽃, 발밑 뒤쪽 (growth.h)
 
 // 상점·장식 (M4). 아이콘 순서 = 상점 품목 순서(넓히기·입양·장식 8종) + 버튼·체크·닫기
 enum Icon {

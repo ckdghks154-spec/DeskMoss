@@ -2,6 +2,7 @@
 #include <cstdio>
 
 #include "../src/gacha.h"
+#include "../src/growth.h"
 
 static int gFail = 0, gPass = 0;
 #define CHECK(cond)                                                              \
@@ -109,6 +110,12 @@ int main() {
         CHECK(d.stars[0] == kMaxStars);
         CHECK(other > 0);
     }
+
+    // 함께 자라기: 5시간 · 20시간 경계
+    CHECK(growth_stage(0) == 0);
+    CHECK(growth_stage(kGrowStage1Sec - 1) == 0 && growth_stage(kGrowStage1Sec) == 1);
+    CHECK(growth_stage(kGrowStage2Sec - 1) == 1 && growth_stage(kGrowStage2Sec) == 2);
+    CHECK(growth_stage(1e9) == 2);
 
     std::printf("gacha: %d 통과, %d 실패\n", gPass, gFail);
     return gFail ? 1 : 0;
