@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T09:23:24+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-achievements",
+  "n": 1,
+  "areas": {
+   "코드": 7,
+   "문서": 2,
+   "대시보드": 1,
+   "테스트": 2
+  },
+  "titles": [
+   "feat(achievements): 업적 10개 판정과 진행 저장 (M5-2)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/c80ce6486d4b",
+  "summary": "sik8h 님이 feat/m5-achievements 에 커밋 1개 — 파일 12개 (코드 7 · 문서 2 · 테스트 2 · 대시보드 1). feat(achievements): 업적 10개 판정과 진행 저장 (M5-2)"
+ },
+ {
   "at": "2026-12-22T09:15:53+09:00",
   "who": "sik8h",
   "branch": "feat/m5-save",
