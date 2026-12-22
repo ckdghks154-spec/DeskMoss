@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T16:55:33+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/store-snapshots",
+  "n": 1,
+  "areas": {
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "fix(snapshot): 배율 변수 이름 충돌 ($S 와 $s)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/88da8e41eab9...dc9b00781c70",
+  "summary": "marvelousjerry 님이 feat/store-snapshots 에 커밋 1개 — 파일 1개 (빌드·자동화 1). fix(snapshot): 배율 변수 이름 충돌 ($S 와 $s)"
+ },
+ {
   "at": "2026-12-22T16:53:43+09:00",
   "who": "marvelousjerry",
   "branch": "feat/store-snapshots",
