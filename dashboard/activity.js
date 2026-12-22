@@ -1,6 +1,22 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T22:56:04+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/m5-m6-integration",
+  "n": 1,
+  "areas": {
+   "문서": 1,
+   "코드": 1,
+   "빌드·자동화": 1
+  },
+  "titles": [
+   "fix(window): 누르기만 해도 띠 위치가 덮이던 문제·끄는 중 잠금 처리, 실제 실행 검사 오류를 실패로 집계"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/51266346c115...eea13e146517",
+  "summary": "marvelousjerry 님이 feat/m5-m6-integration 에 커밋 1개 — 파일 3개 (문서 1 · 코드 1 · 빌드·자동화 1). fix(window): 누르기만 해도 띠 위치가 덮이던 문제·끄는 중 잠금 처리, 실제 실행 검사 오류를 실패로 집계"
+ },
+ {
   "at": "2026-12-22T22:52:48+09:00",
   "who": "marvelousjerry",
   "branch": "feat/m5-m6-integration",
