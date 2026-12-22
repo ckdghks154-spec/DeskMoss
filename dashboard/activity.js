@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T15:02:18+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-save",
+  "n": 1,
+  "areas": {
+   "코드": 2
+  },
+  "titles": [
+   "refactor(main): move argument parsing and clock helpers to args.h (400-line limit)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/84dce15948dc...078028a40c30",
+  "summary": "sik8h 님이 feat/m5-save 에 커밋 1개 — 파일 2개 (코드 2). refactor(main): move argument parsing and clock helpers to args.h (400-line limit)"
+ },
+ {
   "at": "2026-12-22T14:59:47+09:00",
   "who": "sik8h",
   "branch": "feat/art-flower-density",
