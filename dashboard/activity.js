@@ -1,6 +1,33 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T14:14:01+09:00",
+  "who": "sik8h",
+  "branch": "feat/m5-achievements",
+  "n": 10,
+  "areas": {
+   "코드": 34,
+   "문서": 4,
+   "대시보드": 1,
+   "아트": 1,
+   "테스트": 5
+  },
+  "titles": [
+   "feat(gacha): 모스링 뽑기 — 40종 등급·확률·히든·별, 씨앗 주머니·도감 (#43)",
+   "refactor(art): 숫자·상점 UI 그리기를 art_ui.cpp 로 분리 — art.cpp 400 → 324줄 (#44)",
+   "feat(save): merge new main; save gacha, kit and decor state",
+   "feat(achievements): merge feat/m5-save; a lantern switched off no longer counts",
+   "docs: Steam 판매자 등록 체크리스트, 관리자 창 입력 안내 (#45)",
+   "feat(steam): Steam 어댑터 — 기본 빌드는 빈 동작, -DSTEAM=ON 일 때 Steamworks (#46)",
+   "feat(growth): 함께 자라기 — 깨어 있던 시간 5·20시간에 발밑 새잎·꽃 (#47)",
+   "fix(save): warn when saving is blocked; detect an elevated running copy",
+   "feat(save): merge main (#46, #47); save time spent together",
+   "chore: merge feat/m5-save (main #46, #47, save review fixes)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/f65ca50aa8ca...dff51a654729",
+  "summary": "sik8h 님이 feat/m5-achievements 에 커밋 10개 — 파일 45개 (코드 34 · 테스트 5 · 문서 4 · 대시보드 1 · 아트 1). feat(gacha): 모스링 뽑기 — 40종 등급·확률·히든·별, 씨앗 주머니·도감 (#43) / refactor(art): 숫자·상점 UI 그리기를 art_ui.cpp 로 분리 — art.cpp 400 → 324줄 (#44) / feat(save): merge new main; save gacha, kit and decor state / feat(achievements): merge feat/m5-save; a lantern switched off no longer counts / docs: Steam 판매자 등록 체크리스트, 관리자 창 입력 안내 (#45) 외 5개"
+ },
+ {
   "at": "2026-12-22T14:15:43+09:00",
   "who": "marvelousjerry",
   "branch": "main",
