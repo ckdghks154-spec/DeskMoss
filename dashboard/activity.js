@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:54:13+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/mossling-growth",
+  "n": 1,
+  "areas": {
+   "문서": 1,
+   "코드": 1
+  },
+  "titles": [
+   "feat(growth): 개발용 --grow=시간 인자 — 새잎·꽃 화면 확인"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/16a31bad3542...229ebcbc0449",
+  "summary": "marvelousjerry 님이 feat/mossling-growth 에 커밋 1개 — 파일 2개 (문서 1 · 코드 1). feat(growth): 개발용 --grow=시간 인자 — 새잎·꽃 화면 확인"
+ },
+ {
   "at": "2026-12-22T13:53:54+09:00",
   "who": "marvelousjerry",
   "branch": "feat/mossling-growth",
