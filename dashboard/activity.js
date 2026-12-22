@@ -1,6 +1,34 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T22:52:48+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/m5-m6-integration",
+  "n": 11,
+  "areas": {
+   "문서": 5,
+   "코드": 31,
+   "대시보드": 1,
+   "기타": 3,
+   "테스트": 8,
+   "빌드·자동화": 2
+  },
+  "titles": [
+   "Merge remote-tracking branch 'origin/feat/m6-fullscreen' into feat/m5-m6-integration",
+   "Merge remote-tracking branch 'origin/feat/m5-achievements' into feat/m5-m6-integration",
+   "Merge remote-tracking branch 'origin/feat/m5-petting' into feat/m5-m6-integration",
+   "Merge remote-tracking branch 'origin/feat/m5-mossling-gaze' into feat/m5-m6-integration",
+   "Merge remote-tracking branch 'origin/feat/m5-garden-grow' into feat/m5-m6-integration",
+   "Merge remote-tracking branch 'origin/feat/art-flower-density' into feat/m5-m6-integration",
+   "Merge remote-tracking branch 'origin/feat/art-decor-motion' into feat/m5-m6-integration",
+   "Merge remote-tracking branch 'origin/fix/idle-cpu' into feat/m5-m6-integration",
+   "Merge remote-tracking branch 'origin/feat/econ-decor-price' into feat/m5-m6-integration",
+   "fix(window): 출시 막는 문제 정리 — 런타임 내장·영어 메뉴·띠 자리 복구·Steam 업적 알림·종료 저장·아이콘"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/64720e2143a4^...51266346c115",
+  "summary": "marvelousjerry 님이 feat/m5-m6-integration 에 커밋 11개 — 파일 50개 (코드 31 · 테스트 8 · 문서 5 · 기타 3 · 빌드·자동화 2 · 대시보드 1). Merge remote-tracking branch 'origin/feat/m6-fullscreen' into feat/m5-m6-integration / Merge remote-tracking branch 'origin/feat/m5-achievements' into feat/m5-m6-integration / Merge remote-tracking branch 'origin/feat/m5-petting' into feat/m5-m6-integration / Merge remote-tracking branch 'origin/feat/m5-mossling-gaze' into feat/m5-m6-integration / Merge remote-tracking branch 'origin/feat/m5-garden-grow' into feat/m5-m6-integration 외 6개"
+ },
+ {
   "at": "2026-12-22T22:43:24+09:00",
   "who": "marvelousjerry",
   "branch": "main",
