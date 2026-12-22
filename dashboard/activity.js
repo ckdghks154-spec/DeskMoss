@@ -1,6 +1,24 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:06:40+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-flower-density",
+  "n": 2,
+  "areas": {
+   "코드": 23,
+   "문서": 2,
+   "대시보드": 1,
+   "테스트": 7
+  },
+  "titles": [
+   "art: 넓힐수록 늘어나는 꽃 4종 그림과 색",
+   "feat(garden): 정원이 넓어질수록 꽃이 촘촘하고 다채로워지게"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/1d75bd0f2d8f^...09baca8f30ec",
+  "summary": "sik8h 님이 feat/art-flower-density 에 커밋 2개 — 파일 33개 (코드 23 · 테스트 7 · 문서 2 · 대시보드 1). art: 넓힐수록 늘어나는 꽃 4종 그림과 색 / feat(garden): 정원이 넓어질수록 꽃이 촘촘하고 다채로워지게"
+ },
+ {
   "at": "2026-12-22T13:05:50+09:00",
   "who": "marvelousjerry",
   "branch": "feat/decor-effects",
