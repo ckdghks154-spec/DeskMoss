@@ -28,7 +28,7 @@ void FormatVersionLabel(wchar_t* out, size_t cap) {
 }
 } // namespace
 
-DmRect dm_strip_rect(int width, int height) {
+DmRect dm_strip_rect(int width, int height, int* offsetX) {
     APPBARDATA abd = {};
     abd.cbSize = sizeof(abd);
     bool autoHide = (SHAppBarMessage(ABM_GETSTATE, &abd) & ABS_AUTOHIDE) != 0;
@@ -50,7 +50,20 @@ DmRect dm_strip_rect(int width, int height) {
     r.h = height;
     r.x = mi.rcWork.right - 16 - width;
     r.y = bottom - height;
+    if (offsetX) {
+        const int minOff = mi.rcWork.left - r.x, maxOff = mi.rcWork.right - width - r.x;
+        if (*offsetX < minOff) *offsetX = minOff;
+        if (*offsetX > maxOff) *offsetX = maxOff;
+        r.x += *offsetX;
+    }
     return r;
+}
+
+bool dm_cursor_screen_x(int* x) {
+    POINT p;
+    if (!GetCursorPos(&p)) return false;
+    *x = p.x;
+    return true;
 }
 
 static LRESULT CALLBACK NoActivateProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR, DWORD_PTR) {

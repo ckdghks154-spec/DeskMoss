@@ -18,6 +18,7 @@
 #include "scene.h"
 #include "shop.h"
 #include "sound.h"
+#include "strip_drag.h"
 #include "window_win32.h"
 #include "world.h"
 
@@ -113,9 +114,10 @@ int main(int argc, char** argv) {
     SetConfigFlags(flags);
     InitWindow(art::W * gScale, art::H * gScale, "Desk Moss");
     void* hwnd = GetWindowHandle();
+    StripDrag drag; // 띠 가로 위치 (기획안 4장 R4). 저장은 M5
     if (!args.hidden) {
         dm_make_tool_window(hwnd);
-        dm_move_window(hwnd, dm_strip_rect(art::W * gScale, art::H * gScale));
+        dm_move_window(hwnd, dm_strip_rect(art::W * gScale, art::H * gScale, &drag.offset));
     }
     dm_input_start(hwnd); // 실패해도 게임은 돈다 (기본 흐름 이슬만 생김)
 
@@ -132,7 +134,7 @@ int main(int argc, char** argv) {
     shop_init(shop, dm_os_is_korean());
     const int baseMoss = args.mosslings; // 입양할 때마다 +1
 
-    bool passthrough = true, hovering = false;
+    bool passthrough = true, hovering = false, resizeCursor = false;
     bool topmost = true; // 항상 위 (기획안 4장, 메뉴에서 바꾼다)
     int fps = kIdleFps;
     SetTargetFPS(fps);
@@ -146,14 +148,29 @@ int main(int argc, char** argv) {
         const int ix = inside ? cx / gScale : -1, iy = inside ? cy / gScale : -1;
         shop_update_hover(shop, garden, ix, iy);
         const bool showShopButton = inside && !shop.open && shop.armedDecor < 0; // 띠 위에 마우스를 올리면 보인다
-        bool wantPass = !(inside && (OpaqueAt(cx, cy) || (showShopButton && shop_layout::button_at(ix, iy)) ||
+        const bool onHandle = inside && !shop.open && shop.armedDecor < 0 && OpaqueAt(cx, cy) &&
+                              strip_drag_handle_at(ix, art::garden_x0());
+        bool wantPass = !drag.active && !(inside && (OpaqueAt(cx, cy) || (showShopButton && shop_layout::button_at(ix, iy)) ||
                                      (shop.armedDecor >= 0 && shop.hoverCell >= 0)));
         if (wantPass != passthrough) {
             if (wantPass) SetWindowState(FLAG_WINDOW_MOUSE_PASSTHROUGH);
             else ClearWindowState(FLAG_WINDOW_MOUSE_PASSTHROUGH);
             passthrough = wantPass;
         }
-        hovering = inside;
+        hovering = inside || drag.active;
+        const bool wantResize = onHandle || drag.active;
+        if (wantResize != resizeCursor) SetMouseCursor((resizeCursor = wantResize) ? MOUSE_CURSOR_RESIZE_EW : MOUSE_CURSOR_DEFAULT);
+        if (drag.active) {
+            int sx = 0;
+            if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+                strip_drag_end(drag);
+            } else if (dm_cursor_screen_x(&sx)) {
+                const int before = drag.offset;
+                strip_drag_update(drag, sx);
+                DmRect r = dm_strip_rect(art::W * gScale, art::H * gScale, &drag.offset);
+                if (drag.offset != before) dm_move_window(hwnd, r, topmost);
+            }
+        }
         int wantFps = hovering ? kHoverFps : (world_all_asleep(world) ? kAsleepFps : kIdleFps);
         if (wantFps != fps) SetTargetFPS(fps = wantFps);
 
@@ -171,6 +188,9 @@ int main(int argc, char** argv) {
                     while (static_cast<int>(world.moss.size()) < baseMoss + garden.boughtAdopt &&
                            static_cast<int>(world.moss.size()) < econ::kMaxMosslings)
                         world_add_mossling(world); // 입양했으면 1마리 추가
+                } else if (onHandle) {
+                    int sx = 0;
+                    if (dm_cursor_screen_x(&sx)) strip_drag_begin(drag, sx); // 손잡이 → 가로 위치 옮기기
                 } else if (showShopButton && shop_layout::button_at(ix, iy)) {
                     shop.open = true; // 상점 버튼 → 패널
                 } else {
@@ -199,7 +219,7 @@ int main(int argc, char** argv) {
                     const int ns = cmd == DM_MENU_SCALE_2 ? 2 : (cmd == DM_MENU_SCALE_3 ? 3 : 4);
                     if (ns != gScale) {
                         gScale = ns;
-                        dm_move_window(hwnd, dm_strip_rect(art::W * gScale, art::H * gScale), topmost);
+                        dm_move_window(hwnd, dm_strip_rect(art::W * gScale, art::H * gScale, &drag.offset), topmost);
                     }
                 } else if (cmd == DM_MENU_TOPMOST) {
                     topmost = !topmost;

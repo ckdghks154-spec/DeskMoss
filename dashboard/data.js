@@ -108,11 +108,13 @@ window.DESKMOSS_DATA = {
    "goal": "상점 UI, 구매, 장식 배치, 우클릭 메뉴, 시작 프로그램 등록",
    "done": "모든 품목을 살 수 있고 가격 공식대로 오른다",
    "tasks": [
-    "상점 UI·구매 — 진행 중 feat/m4-shop (ckdghks154-spec)",
-    "장식 배치",
+    "✅ 상점 구조·구매 (PR #13) · 상호작용 — 버튼·패널·툴팁 (PR #16)",
+    "✅ 장식 배치 (PR #16)",
     "✅ 우클릭 메뉴 (PR #8, ckdghks154-spec) — 배율·항상 위·소리·종료",
     "✅ 시작 프로그램 등록 (HKCU Run)",
-    "한글 고유 코드포인트만 LoadFontEx"
+    "✅ 한글 고유 코드포인트만 LoadFontEx (shop.cpp)",
+    "띠 가로 위치 드래그 손잡이 — feat/m4-strip-drag (marvelousjerry). 위치 저장은 M5",
+    "사람 확인: 메뉴·상점·툴팁·배치·드래그 화면 동작 (README 인수인계 목록)"
    ]
   },
   {

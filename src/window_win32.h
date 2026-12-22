@@ -6,7 +6,11 @@ struct DmRect { int x, y, w, h; };
 
 // 작업표시줄 바로 위 위치를 계산한다. 자동 숨김이면 화면 맨 아래에서 4px 위.
 // 작업표시줄이 옆·위에 있으면 작업 영역 하단. 가로는 오른쪽 끝에서 16px.
-DmRect dm_strip_rect(int width, int height);
+// offsetX 를 주면 그만큼 가로로 옮기고(드래그 손잡이, 기획안 4장 R4), 화면 밖으로 나가지 않게 잘라 되돌려 준다.
+DmRect dm_strip_rect(int width, int height, int* offsetX = nullptr);
+
+// 커서의 화면 x (창 밖이어도 동작 — 드래그 중 커서가 띠를 벗어날 때). 못 읽으면 false (잠금 화면 등)
+bool dm_cursor_screen_x(int* x);
 
 // 작업표시줄·Alt+Tab 에서 숨기고, 클릭해도 포커스를 뺏지 않게 만든다.
 void dm_make_tool_window(void* hwnd);
