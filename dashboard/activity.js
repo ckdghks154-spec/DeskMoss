@@ -1,6 +1,30 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T22:42:24+09:00",
+  "who": "marvelousjerry",
+  "branch": "docs/dashboard-sync",
+  "n": 5,
+  "areas": {
+   "빌드·자동화": 5,
+   "코드": 19,
+   "문서": 5,
+   "대시보드": 2,
+   "아트": 6,
+   "기타": 1,
+   "테스트": 3
+  },
+  "titles": [
+   "feat(save): M5 저장·불러오기·백업 복구 (#23)",
+   "feat(art): 모스링 12마리를 모두 다른 생김새로 (#35)",
+   "art(store): 라이브러리 히어로·로고 초안 + 스크린샷 규정 주의 (#62)",
+   "art(store): 씨앗 뽑기 연출 움짤 (상점 설명용) (#64)",
+   "docs(dashboard): main 반영(#23 저장 병합)과 M5 저장 완료 표시"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/ae1eb1198417...fe92e65b14d6",
+  "summary": "marvelousjerry 님이 docs/dashboard-sync 에 커밋 5개 — 파일 41개 (코드 19 · 아트 6 · 빌드·자동화 5 · 문서 5 · 테스트 3 · 대시보드 2 · 기타 1). feat(save): M5 저장·불러오기·백업 복구 (#23) / feat(art): 모스링 12마리를 모두 다른 생김새로 (#35) / art(store): 라이브러리 히어로·로고 초안 + 스크린샷 규정 주의 (#62) / art(store): 씨앗 뽑기 연출 움짤 (상점 설명용) (#64) / docs(dashboard): main 반영(#23 저장 병합)과 M5 저장 완료 표시"
+ },
+ {
   "at": "2026-12-22T22:41:48+09:00",
   "who": "marvelousjerry",
   "branch": "main",
