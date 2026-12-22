@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:17:17+09:00",
+  "who": "marvelousjerry",
+  "branch": "docs/mossling-gacha-plan",
+  "n": 1,
+  "areas": {
+   "아트": 1,
+   "문서": 1
+  },
+  "titles": [
+   "docs: 모스링 뽑기·성장 기획 초안과 일반 등급 외형 시안"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/6e3d882233c8",
+  "summary": "marvelousjerry 님이 docs/mossling-gacha-plan 에 커밋 1개 — 파일 2개 (아트 1 · 문서 1). docs: 모스링 뽑기·성장 기획 초안과 일반 등급 외형 시안"
+ },
+ {
   "at": "2026-12-22T13:11:25+09:00",
   "who": "marvelousjerry",
   "branch": "feat/decor-kit",
