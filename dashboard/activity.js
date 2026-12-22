@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:09:35+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-decor-motion",
+  "n": 2,
+  "areas": {
+   "코드": 7,
+   "문서": 1,
+   "테스트": 1
+  },
+  "titles": [
+   "art: 장식 8종 움직임 그림과 시간표 데이터",
+   "feat(art): 장식 8종이 저마다 조금씩 움직이게"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/9c661fe3865c^...ab25dafe0a29",
+  "summary": "sik8h 님이 feat/art-decor-motion 에 커밋 2개 — 파일 9개 (코드 7 · 문서 1 · 테스트 1). art: 장식 8종 움직임 그림과 시간표 데이터 / feat(art): 장식 8종이 저마다 조금씩 움직이게"
+ },
+ {
   "at": "2026-12-22T13:09:25+09:00",
   "who": "marvelousjerry",
   "branch": "feat/decor-kit",
