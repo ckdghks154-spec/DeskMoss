@@ -1,6 +1,34 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T13:33:35+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-flower-density",
+  "n": 12,
+  "areas": {
+   "빌드·자동화": 3,
+   "기타": 1,
+   "문서": 3,
+   "코드": 11,
+   "대시보드": 2,
+   "테스트": 2
+  },
+  "titles": [
+   "feat(window): 띠 가로 위치 드래그 손잡이 — 정원 왼쪽 끝 4px (M4) (#31)",
+   "feat(shop-ui): 다 산 품목·보유 장식은 가격 대신 MAX 표시 (#36)",
+   "Merge branch 'feat/m5-achievements' into feat/m5-petting",
+   "Merge branch 'feat/m5-save' into feat/m5-achievements",
+   "Merge branch 'feat/m5-petting' into feat/m5-mossling-gaze",
+   "Merge branch 'feat/m5-achievements' into feat/m5-petting",
+   "Merge branch 'main' into feat/m5-save",
+   "Merge branch 'feat/m5-save' into feat/m5-achievements",
+   "Merge branch 'feat/m5-achievements' into feat/m5-petting",
+   "Merge branch 'feat/m5-petting' into feat/m5-mossling-gaze"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/f356c06bd86f...60096eec66a1",
+  "summary": "sik8h 님이 feat/art-flower-density 에 커밋 12개 — 파일 22개 (코드 11 · 빌드·자동화 3 · 문서 3 · 대시보드 2 · 테스트 2 · 기타 1). feat(window): 띠 가로 위치 드래그 손잡이 — 정원 왼쪽 끝 4px (M4) (#31) / feat(shop-ui): 다 산 품목·보유 장식은 가격 대신 MAX 표시 (#36) / Merge branch 'feat/m5-achievements' into feat/m5-petting / Merge branch 'feat/m5-save' into feat/m5-achievements / Merge branch 'feat/m5-petting' into feat/m5-mossling-gaze 외 7개"
+ },
+ {
   "at": "2026-12-22T13:31:31+09:00",
   "who": "sik8h",
   "branch": "feat/m5-achievements",
