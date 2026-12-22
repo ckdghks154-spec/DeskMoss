@@ -1,6 +1,6 @@
 # Steam 상점 페이지 초안 (Coming Soon)
 
-> 상태: 초안 (2026-12-22). 대시보드 S 마일스톤 '짧은·긴 설명 (한/영)', '관리자 창 문구', '태그'.
+> 상태: 초안 (2026-12-22, 뽑기·도감 반영). 대시보드 S 마일스톤 '짧은·긴 설명 (한/영)', '관리자 창 문구', '태그'.
 > 기준: 지금 main 에 들어간 기능만 적는다. 가격은 `docs/business/pricing.md` 확정안 ($3.99, 출시 할인 25%).
 > 제출 전에 Steamworks '상점 페이지 관리' 화면의 글자 수 제한·이미지 규격을 한 번 더 확인한다.
 
@@ -24,7 +24,11 @@ Desk Moss 는 작업표시줄 바로 위에 사는 작은 이끼 정원입니다
 - 오래 함께할수록 모스링 발밑에 새잎과 꽃이 피어납니다.
 
 **모스링 40종**
-- 새싹·단풍·버섯·고양이·꿀벌… 일반부터 희귀·전설까지. 조건을 맞춰야만 만날 수 있는 히든 모스링도 있습니다.
+- 새싹·단풍·버섯·고양이·꿀벌… 일반 모스링은 머리 장식이 저마다 다릅니다.
+- 희귀부터는 생김새부터 다릅니다. 이끼거북·구름양·버들부엉이 같은 생물이 정원을 걸어 다니고, 숲의 사슴·무지개고래·달토끼 같은 전설은 저마다 움직임과 빛이 있습니다.
+- 조건을 맞춰야만 만날 수 있는 히든 모스링 5종 — 도감에는 '???'와 힌트만 보입니다.
+- 이슬로 씨앗 주머니를 열면 씨앗이 흔들리다 터지며 누가 나왔는지 보여 줍니다.
+- 도감에서 모은 모스링을 골라 정원으로 데려올 수 있습니다.
 - 확률은 게임 안에 공개되어 있고, 같은 모스링을 다시 만나면 별이 붙습니다. 유료 아이템은 없습니다 — 이슬은 일하면 저절로 모입니다.
 
 **놓아두면 쓸모 있는 장식 8종**
@@ -53,7 +57,11 @@ Desk Moss is a tiny moss garden that lives right above your taskbar.
 - The longer you spend together, the more each Mossling blooms — first a leaf, then a flower.
 
 **40 Mosslings**
-- Sprout, Maple, Mushroom, Kitty, Bee… from common to rare and legendary, plus hidden ones that only appear under special conditions.
+- Sprout, Maple, Mushroom, Kitty, Bee… every common Mossling wears its own little headpiece.
+- From rare up, they're whole new creatures — a moss turtle, a cloud sheep, a willow owl — and legendaries like the forest deer, rainbow whale and moon rabbit each move and glow in their own way.
+- 5 hidden Mosslings appear only under special conditions; the collection book shows just "???" and a hint.
+- Open a seed bag with dew and watch the seed wobble, then pop to reveal who's inside.
+- Pick any Mossling from your collection book and bring it into the garden.
 - Odds are shown in game, and meeting the same Mossling again earns it a star. No paid items — dew comes from simply working.
 
 **8 decorations that do something**
@@ -104,6 +112,7 @@ Desk Moss is a tiny moss garden that lives right above your taskbar.
 
 ## 7. 확인할 것
 
-- 희귀 이상 모스링 외형은 아직 임시 — 스크린샷에는 일반 모스링 위주로.
+- 희귀 이상 생물(20종)과 일반 13~20 머리 장식은 아직 초안 (`docs/art/creatures-sheet.png`, `docs/art/commons-sheet.png`) — 아트 확정 뒤 스크린샷에 희귀·전설을 한 장 넣는다.
+- 생물 이름은 가칭 (`src/gacha.cpp` 이름표) — 바뀌면 여기도 바꾼다.
 - 'CPU 0.1%' 문구는 M6 실측 수치로 바꾼다.
 - 뽑기 표현: 유료 재화가 없어 확률형 아이템 규제 대상은 아닐 것으로 보지만, 출시 국가별 표기 의무는 확인 필요.
