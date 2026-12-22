@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T00:46:13+09:00",
+  "who": "sik8h",
+  "branch": "fix/real-run-dpi",
+  "n": 1,
+  "areas": {
+   "문서": 1,
+   "대시보드": 1
+  },
+  "titles": [
+   "docs(dashboard): 메모리 초과 원인은 그래픽 드라이버로 확인"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/a2bdfe8ebbae...bede26b650d1",
+  "summary": "sik8h 님이 fix/real-run-dpi 에 커밋 1개 — 파일 2개 (문서 1 · 대시보드 1). docs(dashboard): 메모리 초과 원인은 그래픽 드라이버로 확인"
+ },
+ {
   "at": "2026-12-23T00:36:59+09:00",
   "who": "sik8h",
   "branch": "docs/duet-save-fuzz",
