@@ -168,8 +168,8 @@ window.DESKMOSS_DATA = {
   },
   {
    "k": "메모리",
-   "goal": "≤ 60MB (보류)",
-   "max": 60,
+   "goal": "≤ 80MB (2026-12-22 재설정)",
+   "max": 80,
    "unit": "MB",
    "how": "Private Working Set · Commit 분리",
    "v": "69"
@@ -294,8 +294,8 @@ window.DESKMOSS_DATA = {
   },
   {
    "q": "메모리 60MB 목표",
-   "a": "실측 68~69MB. 80MB 이하로 재설정 제안 — 결정 필요 (기획안 R4 15장 #7)",
-   "s": "todo"
+   "a": "확정 (2026-12-22): 80MB 이하로 재설정. 실측 68~69MB 는 OpenGL 드라이버 몸집 — 기획안 2장·15장 #7 반영",
+   "s": "done"
   },
   {
    "q": "가격",
@@ -326,7 +326,7 @@ window.DESKMOSS_DATA = {
    "s": "todo"
   },
   {
-   "r": "메모리 60MB 초과 (OpenGL ICD 60~120MB)",
+   "r": "메모리 목표 80MB 초과 (OpenGL ICD 60~120MB, 드라이버마다 다름)",
    "lv": "high",
    "m": "M0 실측, 오디오 지연 초기화, 창 크기 고정",
    "s": "todo"
@@ -425,8 +425,8 @@ window.DESKMOSS_DATA = {
    "d": "2026-12-21",
    "who": "실행 확인",
    "t": "메모리 68~69MB — 목표 60MB 초과",
-   "next": "선행조사 예상(OpenGL 드라이버 60~120MB)대로. M6 에서 목표 재설정 여부 결정",
-   "s": "hold"
+   "next": "목표를 80MB 이하로 재설정 (2026-12-22 결정). M6 에서 다른 GPU 실측",
+   "s": "done"
   },
   {
    "d": "2026-12-21",

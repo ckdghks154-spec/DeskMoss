@@ -235,7 +235,7 @@ function removeTask(m, i) {
 
 function renderRes() {
   var v = clear(document.getElementById('v-res'));
-  v.appendChild(el('div', { cls:'note', text:'메모리 60MB 는 보류 상태 — OpenGL 드라이버만으로 60~120MB 가 나올 수 있어 M0 실측 후 확정한다.' }));
+  v.appendChild(el('div', { cls:'note', text:'메모리 목표는 80MB 이하 (2026-12-22 재설정) — OpenGL 드라이버만으로 60~120MB 가 나올 수 있어 기획안 60MB 에서 올렸다.' }));
   var tb = el('tbody');
   S.resources.forEach(function (r) {
     var n = parseFloat(r.v), st = r.v === '' || isNaN(n) ? chip('todo', '미측정') : (n <= r.max ? chip('done', '통과') : chip('fail', '초과'));
