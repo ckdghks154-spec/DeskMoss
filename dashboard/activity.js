@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T10:55:37+09:00",
+  "who": "sik8h",
+  "branch": "feat/econ-decor-price",
+  "n": 1,
+  "areas": {
+   "문서": 2,
+   "기타": 1,
+   "코드": 1,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(econ): 장식 값을 벌려 새 장식이 2주에 걸쳐 나오게"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/448d3920e7ad",
+  "summary": "sik8h 님이 feat/econ-decor-price 에 커밋 1개 — 파일 5개 (문서 2 · 기타 1 · 코드 1 · 테스트 1). feat(econ): 장식 값을 벌려 새 장식이 2주에 걸쳐 나오게"
+ },
+ {
   "at": "2026-12-22T10:29:07+09:00",
   "who": "sik8h",
   "branch": "feat/m5-garden-grow",
