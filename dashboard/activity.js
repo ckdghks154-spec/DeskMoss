@@ -1,6 +1,22 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T08:50:10+09:00",
+  "who": "sik8h",
+  "branch": "chore/save-fuzz",
+  "n": 2,
+  "areas": {
+   "코드": 2,
+   "테스트": 1
+  },
+  "titles": [
+   "fix(save): 웅덩이 시간이 저장할 때 반올림돼 0 으로 돌아가던 것",
+   "test(save): 저장 파일을 무작위로 깨뜨리는 검사 추가"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/15d7ab48e74d^...1319da4e45a0",
+  "summary": "sik8h 님이 chore/save-fuzz 에 커밋 2개 — 파일 3개 (코드 2 · 테스트 1). fix(save): 웅덩이 시간이 저장할 때 반올림돼 0 으로 돌아가던 것 / test(save): 저장 파일을 무작위로 깨뜨리는 검사 추가"
+ },
+ {
   "at": "2026-12-23T00:49:48+09:00",
   "who": "sik8h",
   "branch": "fix/real-run-dpi",
