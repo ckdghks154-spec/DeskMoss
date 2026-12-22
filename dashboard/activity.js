@@ -1,6 +1,27 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-22T15:10:26+09:00",
+  "who": "sik8h",
+  "branch": "feat/art-flower-density",
+  "n": 7,
+  "areas": {
+   "문서": 3,
+   "대시보드": 2
+  },
+  "titles": [
+   "docs: 진행 현행화(CHANGELOG·대시보드 M4 완료)와 Steam 상점 페이지 초안 (#51)",
+   "Merge branch 'main' into feat/m5-save",
+   "docs: merge feat/m5-save; dashboard from main",
+   "docs: merge feat/m5-achievements; dashboard from main",
+   "docs: merge feat/m5-petting; dashboard from main",
+   "docs: merge feat/m5-mossling-gaze; dashboard from main",
+   "docs: merge feat/m5-garden-grow; dashboard from main"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/8c76f219ed1e...e5e423f3c1da",
+  "summary": "sik8h 님이 feat/art-flower-density 에 커밋 7개 — 파일 5개 (문서 3 · 대시보드 2). docs: 진행 현행화(CHANGELOG·대시보드 M4 완료)와 Steam 상점 페이지 초안 (#51) / Merge branch 'main' into feat/m5-save / docs: merge feat/m5-save; dashboard from main / docs: merge feat/m5-achievements; dashboard from main / docs: merge feat/m5-petting; dashboard from main 외 2개"
+ },
+ {
   "at": "2026-12-22T15:10:04+09:00",
   "who": "sik8h",
   "branch": "feat/m5-garden-grow",
