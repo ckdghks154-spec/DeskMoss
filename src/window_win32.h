@@ -31,6 +31,9 @@ enum DmMenuCmd : int {
     DM_MENU_SOUND = 1011,
     DM_MENU_STARTUP = 1012,
     DM_MENU_QUIT = 1020,
+    DM_MENU_THEME_0 = 1100,  // 꾸미기 키트 색 테마 1100~1103 (kit.h)
+    DM_MENU_ACC_NONE = 1200, // 액세서리 없음, 1201~1206 = 0~5, 1207 = 골고루
+    DM_MENU_ACC_0 = 1201,
 };
 
 struct DmMenuState {
@@ -38,6 +41,9 @@ struct DmMenuState {
     bool topmost = true;
     bool sound = false;
     bool startup = false;
+    int theme = 0;           // 꾸미기 키트 (kit.h)
+    int accessory = -1;      // kAccNone · 0~5 · kAccMixed
+    long long totalDew = 0;  // 해금 판정
 };
 
 // 커서 자리에 메뉴를 띄우고 고른 명령을 돌려준다. 취소하면 DM_MENU_NONE

@@ -15,6 +15,7 @@
 #include "econ.h"
 #include "garden.h"
 #include "input_counter.h"
+#include "kit.h"
 #include "raylib.h"
 #include "scene.h"
 #include "shop.h"
@@ -133,6 +134,7 @@ int main(int argc, char** argv) {
     Garden garden;   // 구매·장식 배치도 M5 에서 저장한다
     garden_init(garden);
     DecorFx fx; // 장식 클릭 반응
+    Kit kit;    // 꾸미기 키트 — 우클릭 메뉴 '꾸미기'. 저장은 M5
     ShopState shop;
     shop_init(shop, dm_os_is_korean());
     const int baseMoss = args.mosslings; // 입양할 때마다 +1
@@ -220,6 +222,9 @@ int main(int argc, char** argv) {
                 ms.topmost = topmost;
                 ms.sound = sound::enabled();
                 ms.startup = dm_is_run_at_startup();
+                ms.theme = kit.theme;
+                ms.accessory = kit.accessory;
+                ms.totalDew = eco.totalDew;
                 const DmMenuCmd cmd = dm_show_context_menu(hwnd, ms);
                 if (cmd == DM_MENU_QUIT) break;
                 if (cmd == DM_MENU_SCALE_2 || cmd == DM_MENU_SCALE_3 || cmd == DM_MENU_SCALE_4) {
@@ -235,6 +240,11 @@ int main(int argc, char** argv) {
                     sound::set_enabled(!sound::enabled());
                 } else if (cmd == DM_MENU_STARTUP) {
                     dm_set_run_at_startup(!dm_is_run_at_startup());
+                } else if (cmd >= DM_MENU_THEME_0 && cmd < DM_MENU_THEME_0 + kThemeCount) {
+                    kit.theme = cmd - DM_MENU_THEME_0; // 잠긴 항목은 메뉴에서 회색이라 고를 수 없다
+                    art::set_theme(kit.theme);
+                } else if (cmd >= DM_MENU_ACC_NONE && cmd <= DM_MENU_ACC_0 + kAccMixed) {
+                    kit.accessory = cmd == DM_MENU_ACC_NONE ? kAccNone : cmd - DM_MENU_ACC_0;
                 }
             }
         }
@@ -261,7 +271,7 @@ int main(int argc, char** argv) {
         // 3) 그리기 (320×48 → 정수배 확대)
         BeginTextureMode(canvas);
         ClearBackground(BLANK);
-        scene_draw(world, eco.dew, tick, gMask, &garden, &fx, eco.puddle);
+        scene_draw(world, eco.dew, tick, gMask, &garden, &fx, eco.puddle, &kit, eco.totalDew);
         if (shop.open) shop_draw(shop, eco, garden);
         else if (shop.armedDecor >= 0) shop_draw_placement(shop, garden, tick);
         else if (showShopButton) shop_draw_button();
@@ -276,6 +286,7 @@ int main(int argc, char** argv) {
         EndDrawing();
     }
     shop_shutdown();
+    art::accessories_unload();
     art::shutdown();
     sound::shutdown();
     UnloadRenderTexture(canvas);

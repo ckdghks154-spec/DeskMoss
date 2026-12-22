@@ -5,7 +5,7 @@
 #include "raylib.h"
 
 void scene_draw(const World& world, long long dew, int tick, uint8_t* mask, const Garden* garden, const DecorFx* fx,
-                int puddle) {
+                int puddle, const Kit* kit, long long totalDew) {
     art::begin_scene(mask);
     art::draw_props(tick);
     if (garden) {
@@ -18,7 +18,7 @@ void scene_draw(const World& world, long long dew, int tick, uint8_t* mask, cons
             if (d == kPuddle && puddle > 0) art::draw(art::DEW, cx + 5, art::surface_y(cx + 8) - 12 - (tick / 4) % 2);
         }
     }
-    world_draw(world, tick);
+    world_draw(world, tick, kit, totalDew);
     art::draw_ambient(tick);
     art::draw_dew_counter(dew);
 }

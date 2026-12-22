@@ -61,6 +61,7 @@ add_executable(DeskMoss WIN32
   src/econ.cpp
   src/garden.cpp
   src/decor_fx.cpp
+  src/art_kit.cpp
   src/shop.cpp
   src/input_counter.cpp
   src/scene.cpp
@@ -100,3 +101,8 @@ if(MSVC)
   target_compile_options(test_decor PRIVATE /W4 /utf-8)
 endif()
 add_test(NAME decor COMMAND test_decor)
+add_executable(test_kit tests/test_kit.cpp)
+if(MSVC)
+  target_compile_options(test_kit PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME kit COMMAND test_kit)

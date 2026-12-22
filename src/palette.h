@@ -82,6 +82,21 @@ inline Color nightSoft(Color c) {
     return Color{f(c.r, 0.68f, 6), f(c.g, 0.7f, 12), f(c.b, 0.78f, 34), 255};
 }
 
+// 꾸미기 키트 색 테마 (kit.h): 바닥 이끼·뒤 풀·클로버 9색만 바꾼다. 모스링 몸 색은 그대로.
+// 순서: mHi mLi mMid mDk mDeep mOl bk bkTip clover. 흰색은 eyeHi(ffffff)와 겹치면 밤에 안 어두워져 fdfdfd
+inline constexpr Color themeBase[9] = {mHi, mLi, mMid, mDk, mDeep, mOl, bk, bkTip, clover};
+inline constexpr Color themes[3][9] = {
+    {rgb(0xffd27a), rgb(0xf2a14b), rgb(0xd2703a), rgb(0x9c4a2c), rgb(0x6a3324), rgb(0x3a1c14), rgb(0x8a4a2c), rgb(0xb8733c), rgb(0xe8913f)}, // 가을 단풍
+    {rgb(0xffe0ec), rgb(0xf8b4cd), rgb(0xe283a6), rgb(0xb45a7c), rgb(0x7d3c5a), rgb(0x40202f), rgb(0x9a5c78), rgb(0xc987a4), rgb(0xf0a0c0)}, // 벚꽃
+    {rgb(0xfdfdfd), rgb(0xe6f0f7), rgb(0xc2d6e4), rgb(0x8fa9bf), rgb(0x5d7890), rgb(0x2a3a4a), rgb(0x6f8aa0), rgb(0xa6bfd2), rgb(0xd0e2ee)}, // 겨울 눈
+};
+inline Color themed(Color c, int theme) {
+    if (theme <= 0 || theme > 3) return c;
+    for (int i = 0; i < 9; ++i)
+        if (same(c, themeBase[i])) return themes[theme - 1][i];
+    return c;
+}
+
 inline Color darken(Color c, float k) {
     return Color{static_cast<unsigned char>(c.r * k), static_cast<unsigned char>(c.g * k),
                  static_cast<unsigned char>(c.b * k), 255};

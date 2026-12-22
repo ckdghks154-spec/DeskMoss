@@ -30,7 +30,9 @@ void world_init(World& w, int mosslings, uint32_t seed);
 void world_add_mossling(World& w); // 입양: 정원에 1마리 추가 (최대 12마리). 이끼 색은 입양 순서
 void world_add_drops(World& w, int n);
 int world_tick(World& w, bool sleepy); // 반환: 이번 틱에 모스링이 주운 이슬 수
-void world_draw(const World& w, int tick);
+struct Kit;
+// kit 이 있으면 모스링마다 액세서리를 씌운다 (해금은 totalDew 기준)
+void world_draw(const World& w, int tick, const Kit* kit = nullptr, long long totalDew = 0);
 bool world_all_asleep(const World& w);
 
 // 클릭 판정: (x, y) 내부 좌표에 있는 이슬 번호, 없으면 -1

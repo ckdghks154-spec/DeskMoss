@@ -27,6 +27,7 @@ enum Sprite {
 void init(int gardenWidth, bool night);
 void shutdown();
 void set_night(bool night);           // 바뀔 때만 다시 굽는다
+void set_theme(int theme);            // 꾸미기 키트 색 테마 0~3 (kit.h). 바뀔 때만 다시 굽는다
 void set_garden_width(int gardenWidth);
 
 int garden_x0();                      // 정원 왼쪽 끝 (오른쪽에 붙어서 왼쪽으로 넓어진다)
@@ -43,6 +44,10 @@ void draw_number(long long n, int x, int y); // 3×5 숫자 + 외곽선, 글자 
 void draw_max(int x, int y);                 // 'MAX' 3글자 (폭 11px), draw_number 와 같은 모양
 void draw_dew_counter(long long dew);        // 정원 왼쪽 위: 이슬 아이콘 + 개수
 int mossling_size();                  // 모스링 칸 크기 (20)
+
+// 꾸미기 키트 액세서리 0~5 (kit.h) — 모스링 머리 위. art_kit.cpp
+void draw_accessory(int acc, int mossX, int lift, bool flip);
+void accessories_unload();
 
 // 상점·장식 (M4). 아이콘 순서 = 상점 품목 순서(넓히기·입양·장식 8종) + 버튼·체크·닫기
 enum Icon {

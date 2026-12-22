@@ -1,5 +1,7 @@
 #include "world.h"
 
+#include "kit.h"
+
 #include <cstdlib>
 
 #include "art.h"
@@ -119,15 +121,17 @@ int world_tick(World& w, bool sleepy) {
     return picked;
 }
 
-void world_draw(const World& w, int tick) {
+void world_draw(const World& w, int tick, const Kit* kit, long long totalDew) {
     for (const Dew& d : w.dews) {
         bool twinkle = d.lift == 0 && ((tick + d.x) % 12) < 2;
         art::draw_on_ground(twinkle ? art::DEW_T : art::DEW, d.x, d.lift);
     }
-    for (const Mossling& m : w.moss) {
+    for (size_t i = 0; i < w.moss.size(); ++i) {
+        const Mossling& m = w.moss[i];
         int lift = 0;
         art::MossLook look = mossling_look(m, tick, &lift);
         art::draw_mossling(look, m.x, lift, m.dir < 0);
+        if (kit) art::draw_accessory(kit_acc_for(*kit, static_cast<int>(i), totalDew), m.x, lift, m.dir < 0);
         if (m.st == MState::Sleep)
             for (int k = 0; k < 2; ++k) { // Zz 2개를 8px 띄워 겹치지 않게 (Q9)
                 int q = (m.zzPhase + k * 8) % 16;

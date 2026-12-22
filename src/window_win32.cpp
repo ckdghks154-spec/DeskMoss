@@ -7,6 +7,7 @@
 
 #include <cwchar>
 
+#include "kit.h"
 #include "window_win32.h"
 
 #ifndef DM_VERSION
@@ -25,6 +26,29 @@ void FormatVersionLabel(wchar_t* out, size_t cap) {
     MultiByteToWideChar(CP_UTF8, 0, DM_VERSION, -1, ver, 32);
     MultiByteToWideChar(CP_UTF8, 0, DM_GIT_SHA, -1, sha, 32);
     std::swprintf(out, cap, L"Desk Moss v%ls (%ls)", ver, sha);
+}
+// 꾸미기 하위 메뉴: 잠긴 항목은 회색 + 조건
+void AppendKitItem(HMENU m, int id, const wchar_t* name, bool unlocked, long long need, bool checked) {
+    wchar_t label[64];
+    if (unlocked) std::swprintf(label, 64, L"%ls", name);
+    else std::swprintf(label, 64, L"%ls — 이슬 %lld 모으면", name, need);
+    AppendMenuW(m, MF_STRING | (unlocked ? 0 : MF_GRAYED) | (checked ? MF_CHECKED : 0), id, label);
+}
+
+HMENU BuildKitMenu(const DmMenuState& st) {
+    static const wchar_t* const kThemes[kThemeCount] = {L"초록 (기본)", L"가을 단풍", L"벚꽃", L"겨울 눈"};
+    static const wchar_t* const kAccs[kAccCount] = {L"목도리", L"나비넥타이", L"꽃목걸이", L"방울", L"별 배지", L"작은 가방"};
+    HMENU kit = CreatePopupMenu(), theme = CreatePopupMenu(), acc = CreatePopupMenu();
+    for (int t = 0; t < kThemeCount; ++t)
+        AppendKitItem(theme, DM_MENU_THEME_0 + t, kThemes[t], kit_theme_unlocked(t, st.totalDew), kThemeUnlock[t], st.theme == t);
+    AppendKitItem(acc, DM_MENU_ACC_NONE, L"없음", true, 0, st.accessory == kAccNone);
+    for (int a = 0; a < kAccCount; ++a)
+        AppendKitItem(acc, DM_MENU_ACC_0 + a, kAccs[a], kit_acc_unlocked(a, st.totalDew), kAccUnlock[a], st.accessory == a);
+    AppendKitItem(acc, DM_MENU_ACC_0 + kAccMixed, L"골고루 (모스링마다 다르게)", kit_acc_unlocked(0, st.totalDew), kAccUnlock[0],
+                  st.accessory == kAccMixed);
+    AppendMenuW(kit, MF_POPUP, reinterpret_cast<UINT_PTR>(theme), L"색 테마");
+    AppendMenuW(kit, MF_POPUP, reinterpret_cast<UINT_PTR>(acc), L"모스링 꾸미기");
+    return kit; // 상위 메뉴를 DestroyMenu 하면 하위도 함께 지워진다
 }
 } // namespace
 
@@ -109,6 +133,8 @@ DmMenuCmd dm_show_context_menu(void* h, const DmMenuState& st) {
     const int scaleId = st.scale <= 2 ? DM_MENU_SCALE_2 : (st.scale == 3 ? DM_MENU_SCALE_3 : DM_MENU_SCALE_4);
     CheckMenuRadioItem(menu, DM_MENU_SCALE_2, DM_MENU_SCALE_4, scaleId, MF_BYCOMMAND);
 
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(BuildKitMenu(st)), L"꾸미기");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, DM_MENU_TOPMOST, L"항상 위");
     CheckMenuItem(menu, DM_MENU_TOPMOST, MF_BYCOMMAND | (st.topmost ? MF_CHECKED : MF_UNCHECKED));

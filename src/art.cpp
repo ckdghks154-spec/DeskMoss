@@ -14,6 +14,7 @@ namespace art {
 using namespace detail;
 namespace {
 bool gNight = false;
+int gTheme = 0; // 꾸미기 키트 색 테마
 int gGardenW = 64;
 int gSurf[W];
 Spr gStatic[SPRITE_COUNT];
@@ -195,6 +196,7 @@ bool night() { return gNight; }
 
 Texture2D upload(const Pix& p, bool softNight) {
     std::vector<Color> px = p.px;
+    for (Color& c : px) c = pal::themed(c, gTheme);
     if (gNight)
         for (Color& c : px) c = softNight ? pal::nightSoft(c) : pal::night(c);
     Image img{px.data(), p.w, p.h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
@@ -248,6 +250,8 @@ void init(int gardenWidth, bool isNight) {
 
 void shutdown() { unloadAll(); }
 
+void set_theme(int theme) { if (theme != gTheme) { gTheme = theme; unloadAll(); uploadAll(); } }
+
 void set_night(bool isNight) {
     if (isNight == gNight) return;
     gNight = isNight;
@@ -299,7 +303,8 @@ void draw_mossling(const MossLook& look, int x, int lift, bool flip) {
     // 접지 그림자 (Q5): 발밑 이끼 윗면 2줄을 어둡게. 점프하면 작아진다
     int cx = x + S / 2, sy = surface_y(cx);
     int half = lift >= 3 ? 3 : 5;
-    Color sh = gNight ? pal::night(pal::mDk) : pal::mDk, sh2 = gNight ? pal::night(pal::mMid) : pal::mMid;
+    const Color dk = pal::themed(pal::mDk, gTheme), mid = pal::themed(pal::mMid, gTheme);
+    Color sh = gNight ? pal::night(dk) : dk, sh2 = gNight ? pal::night(mid) : mid;
     DrawRectangle(cx - half, sy, half * 2, 1, sh);
     DrawRectangle(cx - half + 1, sy + 1, half * 2 - 2, 1, sh2);
     const Spr& sp = it->second;
