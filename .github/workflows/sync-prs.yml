@@ -1,6 +1,7 @@
 # main 이 바뀔 때마다 열린 PR 브랜치에 main 을 자동으로 반영한다.
 # 반영이 안 되면(충돌) PR 에 "충돌" 라벨과 안내 댓글을 단다 → 작업자가 일찍 알아챈다.
-# GITHUB_TOKEN 으로 만든 커밋은 빌드를 다시 돌리지 않으므로, 반영한 브랜치는 build 를 직접 다시 돌린다.
+# 봇(GITHUB_TOKEN)이 반영한 커밋의 PR 검사(build·pr-check)는 GitHub 가 '승인 필요(action_required)'로 멈춰 둔다.
+# → 반영 직후 그 커밋의 멈춘 실행을 승인해서 PR 검사가 정상으로 돌게 한다. 승인이 안 되면 build 만 직접 돌린다.
 name: sync-prs
 
 on:
@@ -25,6 +26,20 @@ jobs:
     steps:
       - name: 열린 PR 에 main 반영
         run: |
+          # 반영 커밋에서 '승인 필요'로 멈춘 실행(build·pr-check)을 찾아 승인한다. 하나라도 승인하면 0
+          approve_runs() {
+            local sha ids approved=0
+            for i in 1 2 3 4 5 6; do # update-branch 직후엔 새 커밋·실행이 몇 초 늦게 보인다
+              sleep 10
+              sha=$(gh pr view "$1" --json headRefOid --jq .headRefOid)
+              ids=$(gh api "repos/$GH_REPO/actions/runs?head_sha=$sha&status=action_required" --jq '.workflow_runs[].id')
+              for id in $ids; do
+                gh api -X POST "repos/$GH_REPO/actions/runs/$id/approve" >/dev/null 2>&1 && approved=$((approved + 1)) && echo "  실행 $id 승인"
+              done
+              [ "$approved" -ge 2 ] && break # build · pr-check
+            done
+            [ "$approved" -gt 0 ]
+          }
           gh label create "충돌" --color d93f0b --description "main 과 충돌 — 직접 반영 필요" --force >/dev/null
           gh pr list --state open --json number,headRefName,baseRefName,labels \
             --jq '.[] | "\(.number) \(.headRefName) \(.baseRefName) \([.labels[].name] | index("충돌") != null)"' |
@@ -38,7 +53,7 @@ jobs:
             if gh pr update-branch "$n" >/dev/null 2>&1; then
               echo "#$n ($head) ← $base 반영"
               [ "$flagged" = true ] && gh pr edit "$n" --remove-label "충돌" >/dev/null
-              gh workflow run build.yml --ref "$head" >/dev/null || true
+              approve_runs "$n" || gh workflow run build.yml --ref "$head" >/dev/null || true
             else
               # main 이 막 바뀌면 GitHub 가 충돌 여부를 계산하는 동안 UNKNOWN 이 나온다 → 잠깐 기다렸다 다시 본다
               for i in 1 2 3 4 5 6; do
