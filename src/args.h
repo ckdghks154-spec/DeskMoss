@@ -7,7 +7,7 @@
 //             --gacha-demo (4초마다 씨앗 주머니 1번 — 뽑기 연출 확인용, 이슬 안 씀)
 //             --species=20,30,35 (그 종류를 --mosslings 위에 더해 등장 연출과 함께 — 희귀 이상 그림 확인용, 최대 12마리)
 //             --snapshot=파일.png [--seed=N --ticks=N] (숨김 창으로 장면을 PNG 로 — 화면에 안 뜸)
-//               + --species --grow --decor --theme=N --acc=N --shop[=N] --scale=N (상점 스크린샷용, tools/store-shots.ps1)
+//               + --species --grow --decor --theme=N --acc=N --shop[=N] --pulls=N --scale=N (상점 스크린샷용, tools/store-shots.ps1)
 //             --hidden (실제 루프를 숨김 창으로 — CPU 측정용, 화면에 안 뜸)
 //             --count-test=초 (화면 없이 입력 횟수만 세서 %TEMP%\deskmoss-count.txt 에 기록)
 #include <cstdint>
@@ -17,6 +17,8 @@
 
 #include "art.h"
 #include "econ.h"
+#include "kit.h"
+#include "scene.h"
 
 struct Args {
     int garden = 64; // 기획안 5.3: 처음 64px
@@ -36,6 +38,7 @@ struct Args {
     const char* species = nullptr;
     bool decor = false; // 스냅샷 전용
     int shopShot = -2;  // 스냅샷 전용: -1 상점 열림, 0~9 그 품목을 가리킴, 10 상점 버튼
+    int pulls = 0;      // 스냅샷 전용: 씨앗 주머니를 N번 뽑은 결과 줄
     int theme = 0, acc = -1, scale = 3;
 };
 
@@ -59,6 +62,7 @@ inline Args ParseArgs(int argc, char** argv) {
         else if (!std::strcmp(argv[i], "--decor")) a.decor = true;
         else if (!std::strcmp(argv[i], "--shop")) a.shopShot = -1;
         else if (!std::strncmp(argv[i], "--shop=", 7)) a.shopShot = std::atoi(argv[i] + 7);
+        else if (!std::strncmp(argv[i], "--pulls=", 8)) a.pulls = std::atoi(argv[i] + 8);
         else if (!std::strcmp(argv[i], "--rich")) a.rich = true;
         else if (!std::strcmp(argv[i], "--en")) a.english = true; // 스냅샷 설명 글자를 영어로
         else if (!std::strncmp(argv[i], "--theme=", 8)) a.theme = std::atoi(argv[i] + 8);
@@ -95,4 +99,25 @@ inline bool IsNightNow(const Args& a) {
 inline int DayKey() {
     std::tm lt = LocalNow();
     return (lt.tm_year + 1900) * 10000 + (lt.tm_mon + 1) * 100 + lt.tm_mday;
+}
+
+inline SnapshotArgs ToSnapshotArgs(const Args& a) {
+    SnapshotArgs sa;
+    sa.path = a.snapshot;
+    sa.garden = a.garden;
+    sa.mosslings = a.mosslings;
+    sa.night = a.force > 0;
+    sa.sleep = a.sleep;
+    sa.ticks = a.ticks;
+    sa.seed = a.seed;
+    sa.species = a.species;
+    sa.growHours = a.growHours;
+    sa.decor = a.decor;
+    sa.theme = a.theme >= 0 && a.theme < kThemeCount ? a.theme : 0;
+    sa.accessory = a.acc >= kAccNone && a.acc <= kAccMixed ? a.acc : kAccNone;
+    sa.shop = a.shopShot;
+    sa.pulls = a.pulls;
+    sa.korean = !a.english;
+    sa.scale = a.scale >= 1 && a.scale <= 8 ? a.scale : 3;
+    return sa;
 }

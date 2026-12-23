@@ -72,6 +72,9 @@ int snapshot_run(const SnapshotArgs& a) {
     shop_init(shop, a.korean);
     shop.open = a.shop >= -1 && a.shop < 10;
     shop.hoverItem = shop.open ? a.shop : -1;
+    gacha::Collection dex;
+    dex.rng = a.seed;
+    for (int i = 0; i < a.pulls; ++i) shop_note_draw(shop, gacha::roll(dex, gacha::Context{}));
     if (shop.open) shop_draw(shop, eco, garden);
     else if (a.shop == 10) shop_draw_button(shop);
     EndTextureMode();

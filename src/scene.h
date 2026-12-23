@@ -30,6 +30,7 @@ struct SnapshotArgs {
     int theme = 0;                 // 꾸미기 색 테마 0~3
     int accessory = -1;            // kAccNone(-1) · 0~5 · kAccMixed
     int shop = -2;                // -1 상점을 연 모습, 0~9 그 품목을 가리킴, 10 상점 버튼
+    int pulls = 0;                // 상점에서 씨앗 주머니를 N번 뽑은 결과 줄
     bool korean = true;           // 설명 글자 언어
 };
 

@@ -8,7 +8,6 @@
 #include "art.h"
 #include "gacha.h"
 #include "raylib.h"
-#include "sound.h"
 #include "strings.h"
 
 static_assert(shop_layout::kItems == str::kItemCount, "상점 품목 수와 이름 표 수가 같아야 한다");
@@ -20,6 +19,9 @@ namespace {
 bool gKo = true;
 int gFontSize = 0; // 불러온 글꼴 크기 (px). 배율이 바뀌면 다시 불러온다
 Font gFont{};
+
+// 뽑기 결과 글자 색: 일반 연두 · 희귀 청록 · 전설 금 · 히든 분홍 (정원에서 터지는 색과 같은 계열)
+constexpr Color kTierText[4] = {{190, 232, 150, 255}, {112, 224, 214, 255}, {255, 214, 92, 255}, {255, 168, 212, 255}};
 
 struct ItemInfo {
     long long price = 0;
@@ -63,6 +65,9 @@ void ensure_font(int size) {
         texts.push_back(str::item(i, gKo));
         texts.push_back(str::desc(i, gKo));
     }
+    texts.push_back(str::draw_glyphs(gKo)); // 뽑기 결과 줄: 숫자·등급·종류 이름
+    for (int t = 0; t < 4; ++t) texts.push_back(str::tier(t, gKo));
+    for (int sp = 0; sp < gacha::kSpecies; ++sp) texts.push_back(gacha::name(sp, gKo));
     for (const char* text : texts) { // 툴팁에 쓰는 글자만
         const unsigned char* p = reinterpret_cast<const unsigned char*>(text);
         while (*p) {
@@ -138,6 +143,23 @@ void shop_draw_placement(const ShopState& s, const Garden& g, int tick) {
     art::draw_placement_cursor(cellX, tick, garden_can_place(g, s.armedDecor, s.hoverCell));
 }
 
+// 뽑기 결과 한 줄. 하나면 "희귀 · 이슬여우 · 새로 만남!", 여럿이면 "12번 · 일반 9 · 희귀 3 · 이슬여우"
+static void draw_result_line(const DrawLog& log, char* out, size_t size) {
+    const gacha::Result& r = log.best;
+    const char* name = gacha::name(r.species, gKo);
+    if (log.count == 1) {
+        const char* tier = str::tier(gacha::tier_of(r.species), gKo);
+        if (r.isNew) std::snprintf(out, size, "%s · %s · %s", tier, name, gKo ? "새로 만남!" : "New!");
+        else if (r.refund) std::snprintf(out, size, gKo ? "%s · %s · 이슬 +%d" : "%s · %s · +%d dew", tier, name, r.refund);
+        else std::snprintf(out, size, gKo ? "%s · %s · 별 %d개" : "%s · %s · %d stars", tier, name, r.stars);
+        return;
+    }
+    int n = std::snprintf(out, size, gKo ? "%d번" : "%d pulls", log.count);
+    for (int t = 0; t < 4; ++t)
+        if (log.tiers[t]) n += std::snprintf(out + n, size - n, " · %s %d", str::tier(t, gKo), log.tiers[t]);
+    std::snprintf(out + n, size - n, " · %s", name);
+}
+
 void shop_draw_text(const ShopState& s, int scale) {
     if (!s.open) return;
     const int size = 9 * scale;
@@ -145,70 +167,17 @@ void shop_draw_text(const ShopState& s, int scale) {
     if (gFont.texture.id == 0) return; // 글꼴이 없으면 설명만 생략 (아이콘·가격은 그대로)
     const int i = s.hoverItem;
     const bool seed = i == 1 && s.seedMode;
+    const bool result = i == 1 && s.log.count > 0;
     char line[256];
-    if (i < 0) std::snprintf(line, sizeof line, "%s", str::shop_hint(gKo));
+    if (result) draw_result_line(s.log, line, sizeof line);
+    else if (i < 0) std::snprintf(line, sizeof line, "%s", str::shop_hint(gKo));
     else std::snprintf(line, sizeof line, "%s · %s", seed ? str::seed_name(gKo) : str::item(i, gKo), seed ? str::seed_desc(gKo) : str::desc(i, gKo));
     const Vector2 tw = MeasureTextEx(gFont, line, static_cast<float>(size), 0);
     // 정수 좌표에 찍어야 글자가 또렷하다
     const int x = (art::W * scale - static_cast<int>(tw.x)) / 2;
     const int y = shop_layout::kBarY * scale + (shop_layout::kBarH * scale - static_cast<int>(tw.y)) / 2;
     DrawTextEx(gFont, line, Vector2{static_cast<float>(x), static_cast<float>(y)}, static_cast<float>(size), 0,
-               i < 0 ? Color{140, 168, 148, 255} : Color{255, 253, 242, 255});
-}
-
-void shop_update_hover(ShopState& s, const Garden& g, int x, int y) {
-    s.hoverItem = -1;
-    s.hoverCell = -1;
-    s.hoverClose = s.open && shop_layout::close_at(x, y);
-    s.hoverButton = !s.open && shop_layout::button_at(x, y);
-    s.seedMode = g.boughtAdopt >= econ::kMaxAdopt;
-    if (x < 0 || y < 0) return;
-    if (s.open) {
-        s.hoverItem = shop_layout::item_at(x, y);
-        return;
-    }
-    if (s.armedDecor >= 0) {
-        int x0 = art::garden_x0();
-        if (x >= x0 && x < art::W) {
-            int c = (x - x0) / kCellW;
-            if (c >= 0 && c < g.cells()) s.hoverCell = c;
-        }
-    }
-}
-
-bool shop_click(ShopState& s, econ::State& eco, Garden& g, int x, int y) {
-    if (!s.open) return false;
-    if (shop_layout::close_at(x, y)) {
-        s.open = false;
-        s.hoverItem = -1;
-        return true;
-    }
-    const int item = shop_layout::item_at(x, y);
-    if (item < 0) return true; // 패널 안 빈 곳 클릭은 소비
-    if (item == 0) {
-        if (garden_buy_expand(eco, g) == Buy::Ok) sound::play_pick();
-    } else if (item == 1 && g.boughtAdopt >= econ::kMaxAdopt) {
-        if (eco.dew >= gacha::kSeedBagPrice) { // 씨앗 주머니 — 뽑기는 main 이 (gacha · world)
-            eco.dew -= gacha::kSeedBagPrice;
-            ++s.seedBags;
-            sound::play_pick();
-        }
-    } else if (item == 1) {
-        if (garden_buy_adopt(eco, g) == Buy::Ok) sound::play_pick();
-    } else {
-        const int kind = item - 2;
-        if (g.has_decor(kind)) {
-            // 이미 가진 장식: 놓여 있으면 집어서, 아니면 그대로 배치 대기
-            for (int c = 0; c < g.cells(); ++c)
-                if (g.placed[c] == kind) { garden_pickup(g, c); break; }
-            if (garden_free_cell(g) < 0) return true;
-            s.armedDecor = kind;
-            s.open = false;
-        } else if (garden_buy_decor(eco, g, kind) == Buy::Ok) {
-            s.armedDecor = kind;
-            s.open = false;
-            sound::play_pick();
-        }
-    }
-    return true;
+               result  ? kTierText[gacha::tier_of(s.log.best.species)]
+               : i < 0 ? Color{140, 168, 148, 255}
+                       : Color{255, 253, 242, 255});
 }

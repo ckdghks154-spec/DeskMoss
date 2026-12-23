@@ -42,25 +42,7 @@ bool OpaqueAt(int wx, int wy) {
 int main(int argc, char** argv) {
     Args args = ParseArgs(argc, argv);
     if (args.countTest > 0) return dm_input_selftest(args.countTest);
-    if (args.snapshot) {
-        SnapshotArgs sa;
-        sa.path = args.snapshot;
-        sa.garden = args.garden;
-        sa.mosslings = args.mosslings;
-        sa.night = args.force > 0;
-        sa.sleep = args.sleep;
-        sa.ticks = args.ticks;
-        sa.seed = args.seed;
-        sa.species = args.species;
-        sa.growHours = args.growHours;
-        sa.decor = args.decor;
-        sa.theme = args.theme >= 0 && args.theme < kThemeCount ? args.theme : 0;
-        sa.accessory = args.acc >= kAccNone && args.acc <= kAccMixed ? args.acc : kAccNone;
-        sa.shop = args.shopShot;
-        sa.korean = !args.english;
-        sa.scale = args.scale >= 1 && args.scale <= 8 ? args.scale : 3;
-        return snapshot_run(sa);
-    }
+    if (args.snapshot) return snapshot_run(ToSnapshotArgs(args));
 
     // 저장 (M5). 개발용 인자로 띄운 실행은 진짜 세이브를 읽지도 쓰지도 않는다 (--demo 는 공짜 이슬)
     const bool devRun = args.dev;
@@ -130,6 +112,7 @@ int main(int argc, char** argv) {
         if (!dex.stars[m.species]) dex.stars[m.species] = 1; // 정원에 있으면 도감에도 있다 (처음 모스링 = 새싹)
     }
     DecorFx fx; // 장식 클릭 반응
+    ShopState shop;
     auto drawSeed = [&](bool adopt) { // 입양 또는 씨앗 주머니 한 번
         gacha::Context ctx;
         ctx.hour = LocalNow().tm_hour;
@@ -140,8 +123,8 @@ int main(int argc, char** argv) {
         eco.dew += r.refund; // ★3 뒤 중복은 이슬 환급
         eco.totalDew += r.refund;
         world_receive(world, r.species, r.isNew, adopt, r.stars);
+        shop_note_draw(shop, r);
     };
-    ShopState shop;
     Petting petting;
     shop_init(shop, dm_os_is_korean());
     double lastSave = GetTime();
@@ -213,7 +196,16 @@ int main(int argc, char** argv) {
         if (wantFps != fps) SetTargetFPS(fps = wantFps);
 
         if (!passthrough) {
-            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            const bool pressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+            if (shop.open) {
+                if (shop_input(shop, eco, garden, ix, iy, pressed, IsMouseButtonDown(MOUSE_BUTTON_LEFT), GetTime())) {
+                    art::set_garden_width(garden.width()); // 넓히기를 샀으면 이끼 바닥을 다시 굽는다
+                    while (static_cast<int>(world.moss.size()) < baseMoss + garden.boughtAdopt &&
+                           static_cast<int>(world.moss.size()) < econ::kMaxMosslings)
+                        drawSeed(true); // 입양했으면 뽑아서 1마리 추가
+                    for (; shop.seedBags > 0; --shop.seedBags) drawSeed(false); // 씨앗 주머니
+                }
+            } else if (pressed) {
                 if (bringSpecies >= 0) {
                     const int i = world_moss_at(world, ix, iy);
                     if (i >= 0) {
@@ -229,14 +221,6 @@ int main(int argc, char** argv) {
                         sound::play_pick();
                         saveGame();
                     }
-                } else if (shop.open) {
-                    const bool changed = shop_click(shop, eco, garden, ix, iy);
-                    art::set_garden_width(garden.width()); // 넓히기를 샀으면 이끼 바닥을 다시 굽는다
-                    while (static_cast<int>(world.moss.size()) < baseMoss + garden.boughtAdopt &&
-                           static_cast<int>(world.moss.size()) < econ::kMaxMosslings)
-                        drawSeed(true); // 입양했으면 뽑아서 1마리 추가
-                    for (; shop.seedBags > 0; --shop.seedBags) drawSeed(false); // 씨앗 주머니
-                    if (changed) saveGame(); // 구매 직후 저장 (기획안 7장). 뽑은 뒤여야 값만 치르고 모스링을 잃지 않는다
                 } else if (onHandle) {
                     int sx = 0;
                     if (dm_cursor_screen_x(&sx)) strip_drag_begin(drag, sx); // 손잡이 → 가로 위치 옮기기
@@ -305,6 +289,11 @@ int main(int argc, char** argv) {
                     slot_store_settings(setSlot, cfg); // stripX 는 끌거나 배율을 바꿀 때만 — 작은 화면에서 잘린 값으로 덮지 않는다
                 }
             }
+        }
+
+        if (shop.unsaved && shop.hold.item < 0) { // 구매 직후 저장 (기획안 7장). 꾹 누르는 동안은 떼거나 멈춘 뒤 한 번만
+            shop.unsaved = false;
+            saveGame();
         }
 
         // 쓰다듬기: 모스링 위에서 좌우로 움직이면 하트 (기획안 5.4). 상점·배치·데려오기 중에는 안 한다.

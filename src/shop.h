@@ -3,7 +3,9 @@
 // 누르면 48px 띠 안에 품목 10종(넓히기·입양·장식 8종)이 아이콘 + 가격으로 펼쳐진다.
 // 구매·배치 계산은 garden.cpp(순수 로직), 여기서는 그리기와 클릭 판정만 한다.
 #include "econ.h"
+#include "gacha.h"
 #include "garden.h"
+#include "shop_hold.h"
 
 namespace shop_layout {
 // 가로 320: 가진 이슬 3~43 | 품목 10칸 46~305 | 닫기 307~317.  세로 48: 칸 3~32 | 설명 줄 35~45
@@ -29,6 +31,13 @@ inline bool button_at(int x, int y) { // 우상단 상점 버튼
 }
 } // namespace shop_layout
 
+// 한 번 누르는 동안 뽑은 결과 — 패널이 정원을 덮어 연출이 안 보이므로 설명 줄에 등급과 이름을 보여 준다
+struct DrawLog {
+    int count = 0;
+    int tiers[4] = {};   // 등급별 개수 (gacha::Tier)
+    gacha::Result best;  // 가장 높은 등급 (같으면 마지막 것)
+};
+
 struct ShopState {
     bool open = false;
     int armedDecor = -1; // 배치 대기 중인 장식 번호 (-1 없음)
@@ -37,6 +46,9 @@ struct ShopState {
     bool hoverClose = false, hoverButton = false;
     bool seedMode = false; // 입양을 다 해서 입양 칸이 씨앗 주머니
     int seedBags = 0;      // 산 씨앗 주머니 — main 이 뽑기로 처리하고 0 으로
+    ShopHold hold;         // 꾹 눌러 연속 구매
+    DrawLog log;
+    bool unsaved = false;  // 샀는데 아직 저장 안 함 — main 이 연속 구매가 끝나면 저장하고 false 로
 };
 
 void shop_init(ShopState& s, bool korean);
@@ -52,5 +64,8 @@ void shop_draw_text(const ShopState& s, int scale);
 // 마우스 위치(내부 좌표)로 hover 갱신. 밖이면 x = -1
 void shop_update_hover(ShopState& s, const Garden& g, int x, int y);
 
-// 왼쪽 클릭 처리. 반환: true 면 클릭을 소비했다 (이슬 클릭으로 넘기지 않음)
-bool shop_click(ShopState& s, econ::State& eco, Garden& g, int x, int y);
+// 상점이 열려 있을 때 매 프레임. pressed: 왼쪽 버튼을 방금 눌렀다, down: 누르고 있다, now: 초
+// 넓히기·입양·씨앗 주머니는 꾹 누르면 계속 산다 (이슬이 모자라거나 다 사면 멈춤). 뭔가 했으면 true
+bool shop_input(ShopState& s, econ::State& eco, Garden& g, int x, int y, bool pressed, bool down, double now);
+// 뽑은 결과를 설명 줄에 남긴다
+void shop_note_draw(ShopState& s, const gacha::Result& r);

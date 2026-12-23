@@ -83,6 +83,7 @@ add_executable(DeskMoss WIN32
   src/gacha.cpp
   src/steam_adapter.cpp
   src/shop.cpp
+  src/shop_input.cpp
   src/input_counter.cpp
   src/scene.cpp
   src/sound.cpp
@@ -188,3 +189,8 @@ if(MSVC)
   target_compile_options(test_gacha PRIVATE /W4 /utf-8)
 endif()
 add_test(NAME gacha COMMAND test_gacha)
+add_executable(test_shop tests/test_shop.cpp src/shop_input.cpp src/garden.cpp src/econ.cpp src/gacha.cpp)
+if(MSVC)
+  target_compile_options(test_shop PRIVATE /W4 /utf-8)
+endif()
+add_test(NAME shop COMMAND test_shop)
