@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T22:32:29+09:00",
+  "who": "marvelousjerry",
+  "branch": "main",
+  "n": 1,
+  "areas": {
+   "문서": 3,
+   "코드": 10,
+   "대시보드": 1,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(shop): 꾹 눌러 연속 구매, 뽑기 결과를 등급 색으로 표시 (#74)"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/8e433b68b607...2f3f990edacc",
+  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 15개 (코드 10 · 문서 3 · 대시보드 1 · 테스트 1). feat(shop): 꾹 눌러 연속 구매, 뽑기 결과를 등급 색으로 표시 (#74)"
+ },
+ {
   "at": "2026-12-23T22:29:59+09:00",
   "who": "marvelousjerry",
   "branch": "feat/shop-hold-buy",
@@ -3343,20 +3360,5 @@ window.DESKMOSS_ACTIVITY = [
   ],
   "url": "https://github.com/marvelousjerry/desk-moss/commit/7e1d95bbc30c",
   "summary": "marvelousjerry 님이 docs/pricing 에 커밋 1개 — 파일 1개 (문서 1). docs: 가격 산정 근거 — 기준점·한 장 순수익·판매량 시나리오·Steam 가격 규칙"
- },
- {
-  "at": "2026-12-21T23:27:49+09:00",
-  "who": "marvelousjerry",
-  "branch": "main",
-  "n": 1,
-  "areas": {
-   "대시보드": 1,
-   "기타": 1
-  },
-  "titles": [
-   "docs: BM 결정 — 소액 유료(기본안 $3.99), 게임 안 결제·DLC 없음 (#5)"
-  ],
-  "url": "https://github.com/marvelousjerry/desk-moss/compare/0f006895dd8c...d6f3c113e57a",
-  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 2개 (대시보드 1 · 기타 1). docs: BM 결정 — 소액 유료(기본안 $3.99), 게임 안 결제·DLC 없음 (#5)"
  }
 ];
