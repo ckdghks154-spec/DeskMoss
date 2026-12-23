@@ -64,11 +64,12 @@ void draw_max(int x, int y) {
     for (int i = 0; i < 3; ++i) blit(gMax[i], x + i * 4, y, false, pal::check);
 }
 
-void draw_dew_counter(long long dew, long long stardust) {
+void draw_dew_counter(long long dew, long long stardust, int x) {
     // 받침 판 (Q7): 모서리를 깎은 어두운 판 위에 아이콘 + 숫자. 별가루가 있으면 같은 판에 이어서 별 + 개수
     auto digits = [](long long v) { int n = 1; for (; v >= 10; v /= 10) ++n; return n; };
     const int dw = 10 + digits(dew) * 4 + 1, sw = stardust > 0 ? 9 + digits(stardust) * 4 : 0;
-    int x = garden_x0() + 2, y = 1, h = 9;
+    if (x < 0) x = garden_x0() + 2;
+    int y = 1, h = 9;
     draw_plate(x, y, dw + sw, h, PLATE_COUNTER);
     draw(DEW, x + 1, y + 1);
     draw_number(dew, x + 8, y + 2);

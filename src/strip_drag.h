@@ -4,6 +4,14 @@
 // tests/test_strip_drag.cpp 가 검사한다.
 
 constexpr int kStripHandleW = 4; // 손잡이 폭 (320×48 캔버스 픽셀)
+constexpr int kStripMargin = 16; // 기본 위치: 오른쪽 끝에서 16px 띄움 (화면 픽셀)
+constexpr int kStripSnap = 12;   // 화면 끝에 이만큼 가까우면 착 붙는다 (화면 픽셀)
+
+// 위치 조정 모드의 '조정 종료' 버튼 (320×48 캔버스 좌표). 좌클릭으로만 끝낸다.
+constexpr int kMoveDoneX = 260, kMoveDoneY = 3, kMoveDoneW = 56, kMoveDoneH = 16;
+
+// 화면 가장자리 붙임 상태. 왼쪽 끝에 붙으면 좌우 반전처럼 그려서 왼쪽 화면 끝에 딱 붙여 보인다.
+enum StripAttach : int { STRIP_ATTACH_NONE = 0, STRIP_ATTACH_LEFT = 1, STRIP_ATTACH_RIGHT = 2 };
 
 struct StripDrag {
     bool active = false;
@@ -11,6 +19,24 @@ struct StripDrag {
     int startCursorX = 0; // 잡은 순간의 커서 화면 x
     int startOffset = 0;
 };
+
+// 띠 창 왼쪽 끝 x 를 화면 작업 영역 안으로 자르고, 가장자리 가까이면 착 붙인다
+inline int strip_place_x(int wantX, int workLeft, int workRight, int width) {
+    const int maxX = workRight - width;
+    if (maxX <= workLeft) return workLeft;
+    if (wantX <= workLeft + kStripSnap) return workLeft;
+    if (wantX >= maxX - kStripSnap) return maxX;
+    if (wantX < workLeft) return workLeft;
+    if (wantX > maxX) return maxX;
+    return wantX;
+}
+
+// 창 왼쪽 x 로 화면 가장자리 붙임 상태를 고른다
+inline int strip_attach_at(int windowX, int workLeft, int workRight, int width) {
+    if (windowX <= workLeft) return STRIP_ATTACH_LEFT;
+    if (windowX + width >= workRight) return STRIP_ATTACH_RIGHT;
+    return STRIP_ATTACH_NONE;
+}
 
 // 캔버스 x 가 정원 왼쪽 끝 손잡이 안인가
 inline bool strip_drag_handle_at(int canvasX, int gardenX0) {
@@ -22,6 +48,12 @@ inline bool strip_drag_handle_at(int canvasX, int gardenX0) {
 inline bool strip_drag_grab_at(bool moveMode, bool inside, bool opaque, int canvasX, int gardenX0) {
     if (!inside) return false;
     return moveMode || (opaque && strip_drag_handle_at(canvasX, gardenX0));
+}
+
+// 위치 조정 모드 '조정 종료' 버튼 위인가 (캔버스 좌표, 반전과 무관하게 화면 그대로)
+inline bool strip_move_done_at(int canvasX, int canvasY) {
+    return canvasX >= kMoveDoneX && canvasX < kMoveDoneX + kMoveDoneW && canvasY >= kMoveDoneY &&
+           canvasY < kMoveDoneY + kMoveDoneH;
 }
 
 inline void strip_drag_begin(StripDrag& d, int cursorScreenX) {

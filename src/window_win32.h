@@ -9,8 +9,12 @@ struct DmRect { int x, y, w, h; };
 
 // 작업표시줄 바로 위 위치를 계산한다. 자동 숨김이면 화면 맨 아래에서 4px 위.
 // 작업표시줄이 옆·위에 있으면 작업 영역 하단. 가로는 오른쪽 끝에서 16px.
-// offsetX 를 주면 그만큼 가로로 옮기고(드래그 손잡이, 기획안 4장 R4), 화면 밖으로 나가지 않게 잘라 되돌려 준다.
+// offsetX 를 주면 그만큼 가로로 옮기고(드래그 손잡이, 기획안 4장 R4), 화면 밖으로 나가지 않게 자른다.
+// 화면 끝 가까이(kStripSnap)면 왼쪽·오른쪽 끝에 착 붙이고, 잘린 offset 을 되돌려 준다.
 DmRect dm_strip_rect(int width, int height, int* offsetX = nullptr);
+
+// 지금 offset 에서 띠가 화면 왼쪽/오른쪽 끝에 붙었나 (StripAttach: strip_drag.h)
+int dm_strip_attach(int width, int height, int offsetX);
 
 // 커서의 화면 x (창 밖이어도 동작 — 드래그 중 커서가 띠를 벗어날 때). 못 읽으면 false (잠금 화면 등)
 bool dm_cursor_screen_x(int* x);
@@ -33,7 +37,7 @@ enum DmMenuCmd : int {
     DM_MENU_TOPMOST = 1010,
     DM_MENU_SOUND = 1011,
     DM_MENU_STARTUP = 1012,
-    DM_MENU_MOVE = 1013,   // 위치 조정 모드: 띠를 좌우로 끌어 옮기고 우클릭으로 끝낸다
+    DM_MENU_MOVE = 1013,   // 위치 조정 모드: 띠를 좌우로 끌어 옮기고 '조정 종료' 버튼(좌클릭)으로 끝낸다
     DM_MENU_QUIT = 1020,
     DM_MENU_THEME_0 = 1100,  // 꾸미기 키트 색 테마 1100~1107 (kit.h)
     DM_MENU_ACC_NONE = 1200, // 액세서리 없음, 1201~1210 = 0~9, 1211 = 골고루

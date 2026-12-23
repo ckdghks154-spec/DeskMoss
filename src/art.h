@@ -31,6 +31,7 @@ void shutdown();
 void set_night(bool night);           // 바뀔 때만 다시 굽는다
 void set_theme(int theme);            // 꾸미기 키트 색 테마 0~3 (kit.h). 바뀔 때만 다시 굽는다
 void set_garden_width(int gardenWidth);
+void set_garden_right_round(bool round); // 화면 끝에 안 붙었을 때 오른쪽 끝을 둥글게 닫는다 (기본 false = 오른쪽 잘림)
 void grow_tick();                     // 성장 애니메이션 8Hz 로직 틱 (넓히기 직후에만 동작)
 
 int garden_x0();                      // 정원 왼쪽 끝 (오른쪽에 붙어서 왼쪽으로 넓어진다)
@@ -47,7 +48,7 @@ void draw_number(long long n, int x, int y, bool dim = false); // 3×5 숫자, �
 void draw_sparkle(int x, int y, int age);     // 줍기 반짝임: 0~3틱 동안 퍼지는 점 4개
 void draw_new(int x, int y);
 void draw_max(int x, int y);                 // 'MAX' 3글자 (폭 11px), draw_number 와 같은 모양
-void draw_dew_counter(long long dew, long long stardust = 0); // 정원 왼쪽 위: 이슬 아이콘 + 개수 (별가루가 있으면 옆에 별 + 개수)
+void draw_dew_counter(long long dew, long long stardust = 0, int x = -1); // x < 0 이면 정원 왼쪽 위
 int mossling_size();                  // 모스링 칸 크기 (20)
 
 // 꾸미기 키트 액세서리 0~5 (kit.h) — 모스링 머리 위. art_kit.cpp

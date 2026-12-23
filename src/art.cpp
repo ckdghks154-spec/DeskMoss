@@ -16,6 +16,7 @@ namespace {
 bool gNight = false;
 int gTheme = 0; // 꾸미기 키트 색 테마
 int gGardenW = 64;
+bool gRightRound = false; // 화면 끝에 붙지 않은 띠: 오른쪽 끝도 둥글게 닫는다
 int gSurf[W];
 Spr gStatic[SPRITE_COUNT];
 Spr gIcons[ICON_COUNT];
@@ -195,7 +196,7 @@ void init(int gardenWidth, bool isNight) {
     gGardenW = gardenWidth;
     gNight = isNight;
     buildStatic();
-    env_build(garden_x0(), gSurf, false);
+    env_build(garden_x0(), gSurf, false, gRightRound);
     buildIcons();
     uploadAll();
 }
@@ -218,7 +219,15 @@ void set_garden_width(int gardenWidth) {
     if (gardenWidth == gGardenW) return;
     gGardenW = gardenWidth;
     env_unload();
-    env_build(garden_x0(), gSurf, true);
+    env_build(garden_x0(), gSurf, true, gRightRound);
+    env_upload();
+}
+
+void set_garden_right_round(bool round) {
+    if (round == gRightRound) return;
+    gRightRound = round;
+    env_unload();
+    env_build(garden_x0(), gSurf, false, gRightRound);
     env_upload();
 }
 

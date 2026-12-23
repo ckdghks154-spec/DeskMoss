@@ -9,6 +9,7 @@
 #include "art.h"
 #include "gacha.h"
 #include "raylib.h"
+#include "strip_drag.h"
 #include "strings.h"
 #include "window_win32.h"
 
@@ -95,7 +96,7 @@ void ensure_font(int size) {
     gFontSize = size;
     // 품목 이름에 쓰이는 글자 코드포인트만 모아 온다 (한글 전체를 불러오면 메모리를 많이 쓴다)
     std::vector<int> cps;
-    std::vector<const char*> texts = {" · ", str::shop_hint(gKo), str::seed_name(gKo), str::seed_desc(gKo), str::in_use(gKo),
+    std::vector<const char*> texts = {" · ", "조정 종료", "Done", str::shop_hint(gKo), str::seed_name(gKo), str::seed_desc(gKo), str::in_use(gKo),
                                       str::tap_to_use(gKo), str::level_fmt(gKo), str::buy_to_use(gKo)};
     for (int i = 0; i < str::kItemCount; ++i) {
         texts.push_back(str::item(i, gKo));
@@ -157,10 +158,10 @@ void shop_shutdown() {
     gFontSize = 0;
 }
 
-void shop_draw_button(const ShopState& s) {
+void shop_draw_button(const ShopState& s, int dx) {
     using namespace shop_layout;
-    art::draw_plate(kButtonX, kButtonY, kButtonW, kButtonH, s.hoverButton ? art::PLATE_BUTTON_HOVER : art::PLATE_BUTTON);
-    art::draw_icon(art::ICON_SHOP, kButtonX + kButtonW / 2, kButtonY + kButtonH / 2);
+    art::draw_plate(kButtonX + dx, kButtonY, kButtonW, kButtonH, s.hoverButton ? art::PLATE_BUTTON_HOVER : art::PLATE_BUTTON);
+    art::draw_icon(art::ICON_SHOP, kButtonX + dx + kButtonW / 2, kButtonY + kButtonH / 2);
 }
 
 // 숫자를 cx 가운데에 (3×5, 간격 4)
@@ -211,12 +212,12 @@ void shop_draw(const ShopState& s, const econ::State& eco, const Garden& g, cons
     art::draw_plate(kWalletX, kBarY, art::W - kWalletX * 2, kBarH, art::PLATE_BAR);
 }
 
-void shop_draw_nudge(const econ::State& eco, const Garden& g, int tick) {
+void shop_draw_nudge(const econ::State& eco, const Garden& g, int tick, int dx) {
     if (!shop_has_deal(eco, g) || tick % 16 >= 10) return; // 2초 중 1.25초 켜짐
     using namespace shop_layout;
     // 클릭 마스크는 건드리지 않는다 (불빛 때문에 클릭이 막히지 않게)
-    DrawRectangle(kButtonX + kButtonW - 4, kButtonY + 1, 3, 3, Color{27, 29, 34, 255});
-    DrawRectangle(kButtonX + kButtonW - 3, kButtonY + 2, 1, 1, Color{150, 236, 120, 255});
+    DrawRectangle(kButtonX + dx + kButtonW - 4, kButtonY + 1, 3, 3, Color{27, 29, 34, 255});
+    DrawRectangle(kButtonX + dx + kButtonW - 3, kButtonY + 2, 1, 1, Color{150, 236, 120, 255});
 }
 
 void shop_draw_placement(const ShopState& s, const Garden& g, int tick) {
@@ -291,4 +292,22 @@ void shop_draw_text(const ShopState& s, const econ::State& eco, const Kit& kit, 
                result                    ? kTierText[gacha::tier_of(s.log.best.species)]
                : (i < 0 && s.hoverTab < 0) ? Color{140, 168, 148, 255}
                                            : Color{255, 253, 242, 255});
+}
+
+void shop_draw_move_done(bool hover, int scale) {
+    const int x = kMoveDoneX * scale, y = kMoveDoneY * scale, w = kMoveDoneW * scale, h = kMoveDoneH * scale;
+    const int b = scale > 0 ? scale : 1;
+    const Color border{255, 214, 102, 255};
+    const Color fill = hover ? Color{58, 62, 50, 245} : Color{27, 29, 34, 240};
+    DrawRectangle(x, y, w, h, border);
+    DrawRectangle(x + b, y + b, w - 2 * b, h - 2 * b, fill);
+    const int size = 10 * scale;
+    ensure_font(size);
+    if (gFont.texture.id == 0) return;
+    const char* line = gKo ? "조정 종료" : "Done";
+    const Vector2 tw = MeasureTextEx(gFont, line, static_cast<float>(size), 0);
+    const int tx = x + (w - static_cast<int>(tw.x)) / 2;
+    const int ty = y + (h - static_cast<int>(tw.y)) / 2;
+    DrawTextEx(gFont, line, Vector2{static_cast<float>(tx), static_cast<float>(ty)}, static_cast<float>(size), 0,
+               hover ? Color{255, 253, 220, 255} : Color{255, 253, 242, 255});
 }

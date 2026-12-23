@@ -26,23 +26,28 @@ struct Prop {
 };
 std::vector<Prop> gProps;
 
-// 윗면 높이: 긴 주기 부드러운 노이즈(언덕) + 짧은 혹. 반복 무늬가 없다 (Q2)
-int surfaceAt(int x, int x0) {
+// 윗면 높이: 긴 주기 부드러운 노이즈(언덕) + 짧은 혹. 반복 무늬가 없다 (Q2).
+// roundRight: 화면 끝에 붙지 않았을 때 오른쪽 끝도 왼쪽처럼 둥근 언덕으로 닫는다 (잘린 그림처럼 보이지 않게).
+int surfaceAt(int x, int x0, bool roundRight) {
     float big = noise1(x * 0.045f) * 3.2f;          // 22px 주기 언덕
     float small = noise1(x * 0.23f + 50) * 1.4f;     // 4px 혹
     int s = 35 + static_cast<int>(std::lround(big + small));
     int dx = x - x0;
     if (dx < 12) s += (12 - dx) * (12 - dx) / 14;    // 왼쪽 끝: 둥근 언덕 (Q3)
+    if (roundRight) {
+        int dr = (W - 1) - x;
+        if (dr < 12) s += (12 - dr) * (12 - dr) / 14; // 오른쪽 끝: 같은 둥근 언덕
+    }
     return s;
 }
 
-Pix makeBed(int x0, int* surf) {
+Pix makeBed(int x0, int* surf, bool roundRight) {
     Pix p;
     p.w = W;
     p.h = H;
     p.px.assign(W * H, kClear);
     for (int x = 0; x < W; ++x) surf[x] = H;
-    for (int x = x0; x < W; ++x) surf[x] = surfaceAt(x, x0);
+    for (int x = x0; x < W; ++x) surf[x] = surfaceAt(x, x0, roundRight);
 
     // 1) 뒤층: 앞 이끼 뒤로 삐죽 솟은 풀 실루엣 — 더 어둡고 차갑게 (Q1)
     // 군집으로 모이고(빈 곳도 있게), 높이는 노이즈로, 끝은 좌우로 기울게 — 울타리처럼 보이지 않게
@@ -108,7 +113,7 @@ void placeProps(int x0, const std::vector<Prop>& old, bool grow) {
 } // namespace
 
 namespace detail {
-void env_build(int x0, int* surf, bool grow) {
+void env_build(int x0, int* surf, bool grow, bool roundRight) {
     int old[W] = {};
     std::vector<Prop> oldProps;
     bool oldRunning = gGrowT >= 0;
@@ -119,7 +124,7 @@ void env_build(int x0, int* surf, bool grow) {
             p.fresh = oldRunning && p.fresh && prop_lift(p) < 0;
     }
     gSurfPtr = surf;
-    gBed.pix = makeBed(x0, gTarget);
+    gBed.pix = makeBed(x0, gTarget, roundRight);
     placeProps(x0, oldProps, grow);
     if (!grow) {
         for (int x = 0; x < W; ++x) {

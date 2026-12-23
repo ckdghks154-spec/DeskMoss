@@ -1,4 +1,5 @@
 // 루프와 프레임 단계 전환. raylib 만 쓴다 — Win32 는 window_win32.cpp · input_counter.cpp 에서만 (기획안 3장 R3).
+#include <algorithm>
 #include <cstdint>
 #include <utility>
 
@@ -96,9 +97,12 @@ int main(int argc, char** argv) {
 
     RenderTexture2D canvas = LoadRenderTexture(art::W, art::H);
     SetTextureFilter(canvas.texture, TEXTURE_FILTER_POINT);
+    RenderTexture2D worldRt = LoadRenderTexture(art::W, art::H); // 장면(반전 가능)과 UI 를 따로 그려 합친다
+    SetTextureFilter(worldRt.texture, TEXTURE_FILTER_POINT);
     bool night = IsNightNow(args);
     art::init(devRun ? args.garden : garden.width(), night);
     art::set_theme(kit.theme);
+    art::set_garden_right_round(dm_strip_attach(art::W * gScale, art::H * gScale, drag.offset) == STRIP_ATTACH_NONE);
 
     World world;
     world_init(world, args.mosslings + garden.boughtAdopt, static_cast<uint32_t>(std::time(nullptr)));
@@ -153,7 +157,17 @@ int main(int argc, char** argv) {
     dm_on_session_end([&] { saveGame(); }); // Windows 종료·로그오프: 60초를 기다리지 않고 바로 저장
 
     bool passthrough = true, hovering = false, resizeCursor = false;
-    bool moveMode = false; // 우클릭 메뉴 '위치 조정': 띠 전체를 끌어 가로로 옮기고 우클릭으로 끝낸다
+    bool moveMode = false; // 우클릭 메뉴 '위치 조정': 띠 전체를 끌어 가로로 옮기고 '조정 종료' 버튼(좌클릭)으로 끝낸다
+    auto finishMove = [&] { // 위치 조정 끝: 끄는 중이었으면 그 자리에서 저장
+        if (drag.active) {
+            strip_drag_end(drag);
+            if (drag.offset != drag.startOffset) {
+                cfg.stripX = drag.offset;
+                slot_store_settings(setSlot, cfg);
+            }
+        }
+        moveMode = false;
+    };
     int bringSpecies = -1; // 도감에서 고른 종류 — 정원 모스링을 누르면 그 자리로
     int fps = kIdleFps;
     SetTargetFPS(fps);
@@ -164,17 +178,29 @@ int main(int argc, char** argv) {
     while (!WindowShouldClose()) {
         const bool paused = !args.hidden && strip_window_update(strip, hwnd, GetTime(), art::W * gScale, art::H * gScale, // 전체화면·잠김이면 쉰다 (기획안 2장)
                                                                 drag, cfg.stripX, topmost);
+        int attach = dm_strip_attach(art::W * gScale, art::H * gScale, drag.offset);
+        bool mirror = attach == STRIP_ATTACH_LEFT; // 왼쪽 끝에 붙으면 장면을 좌우 반전해 그린다
 
         // 1) 클릭 통과: 커서 아래가 불투명할 때만 끈다. 상태가 바뀔 때만 호출
         int cx = 0, cy = 0;
         bool inside = !paused && dm_cursor_in_window(hwnd, &cx, &cy);
         const int ix = inside ? cx / gScale : -1, iy = inside ? cy / gScale : -1;
-        shop_update_hover(shop, garden, ix, iy);
+        int wx = mirror && ix >= 0 ? art::W - 1 - ix : ix; // 반전 렌더에서는 화면 x ↔ 장면 x
+        const int uiX = (!shop.open && mirror && ix >= 0) ? ix + art::garden_x0() : ix; // 반전 중 닫힌 상점 버튼은 정원 오른쪽에 붙어 보인다
+        shop_update_hover(shop, garden, uiX, iy);
+        if (mirror && !shop.open && shop.armedDecor >= 0) { // 배치 대기 중 가리키는 칸은 반전된 장면 기준
+            shop.hoverCell = -1;
+            if (wx >= art::garden_x0() && wx < art::W) {
+                const int c = (wx - art::garden_x0()) / kCellW;
+                if (c >= 0 && c < garden.cells()) shop.hoverCell = c;
+            }
+        }
         const bool showShopButton = inside && !moveMode && !shop.open && shop.armedDecor < 0 && bringSpecies < 0; // 띠 위에 마우스를 올리면 보인다
-        const bool canGrab = !shop.open && shop.armedDecor < 0 && bringSpecies < 0 &&
-                             strip_drag_grab_at(moveMode, inside, OpaqueAt(cx, cy), ix, art::garden_x0());
+        const bool doneHit = moveMode && inside && strip_move_done_at(ix, iy);
+        const bool canGrab = !shop.open && shop.armedDecor < 0 && bringSpecies < 0 && !doneHit &&
+                             strip_drag_grab_at(moveMode, inside, OpaqueAt(cx, cy), wx, art::garden_x0());
         bool wantPass = !drag.active && !(inside && (moveMode || OpaqueAt(cx, cy) ||
-                                     (showShopButton && shop_layout::button_at(ix, iy)) ||
+                                     (showShopButton && shop_layout::button_at(uiX, iy)) ||
                                      (shop.armedDecor >= 0 && shop.hoverCell >= 0)));
         if (wantPass != passthrough) {
             if (wantPass) SetWindowState(FLAG_WINDOW_MOUSE_PASSTHROUGH);
@@ -199,6 +225,11 @@ int main(int argc, char** argv) {
                 if (drag.offset != before) dm_move_window(hwnd, r, topmost);
             }
         }
+        // 끌어서 화면 끝에 착 붙었으면 그 프레임부터 반전·둥근 끝을 맞춘다
+        attach = dm_strip_attach(art::W * gScale, art::H * gScale, drag.offset);
+        mirror = attach == STRIP_ATTACH_LEFT;
+        art::set_garden_right_round(attach == STRIP_ATTACH_NONE); // 화면 끝에 안 붙었으면 오른쪽 끝을 둥글게 닫는다
+        wx = mirror && ix >= 0 ? art::W - 1 - ix : ix;
         int wantFps = hovering ? kHoverFps : (world_all_asleep(world) ? kAsleepFps : kIdleFps);
         if (wantFps != fps) SetTargetFPS(fps = wantFps);
 
@@ -207,7 +238,9 @@ int main(int argc, char** argv) {
         if (!passthrough || trayMenu) {
             const bool pressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
             if (moveMode) {
-                if (pressed && !drag.active && canGrab) { // 위치 조정 모드: 띠 안 아무 데나 잡고 가로로 끈다
+                if (pressed && doneHit) { // '조정 종료' 버튼: 좌클릭으로 위치 조정을 끝낸다
+                    finishMove();
+                } else if (pressed && !drag.active && canGrab) { // 위치 조정 모드: 띠 안 아무 데나 잡고 가로로 끈다
                     int sx = 0;
                     if (dm_cursor_screen_x(&sx)) strip_drag_begin(drag, sx);
                 }
@@ -224,7 +257,7 @@ int main(int argc, char** argv) {
                 }
             } else if (pressed) {
                 if (bringSpecies >= 0) {
-                    const int i = world_moss_at(world, ix, iy);
+                    const int i = world_moss_at(world, wx, iy);
                     if (i >= 0) {
                         world_set_species(world, i, bringSpecies);
                         bringSpecies = -1;
@@ -241,12 +274,12 @@ int main(int argc, char** argv) {
                 } else if (canGrab) {
                     int sx = 0;
                     if (dm_cursor_screen_x(&sx)) strip_drag_begin(drag, sx); // 손잡이 → 가로 위치 옮기기
-                } else if (showShopButton && shop_layout::button_at(ix, iy)) {
+                } else if (showShopButton && shop_layout::button_at(uiX, iy)) {
                     shop.open = true; // 상점 버튼 → 패널
                 } else {
                     // 이슬 직접 클릭: +1 (쿨다운 2초)
-                    int i = world_dew_at(world, ix, iy);
-                    const int decor = i < 0 ? decor_at(garden, ix, iy) : -1;
+                    int i = world_dew_at(world, wx, iy);
+                    const int decor = i < 0 ? decor_at(garden, wx, iy) : -1;
                     if (i >= 0) {
                         bool bonus = econ::on_click_dew(eco, GetTime(), perks_now(garden, night, eco, dex, &world));
                         world_pop_dew(world, i, bonus);
@@ -257,19 +290,10 @@ int main(int argc, char** argv) {
                     }
                 }
             }
-            // 우클릭: 위치 조정 중이면 모드 끝내기(끄는 중이면 그 자리에서 저장), 상점·배치 중이면 닫기/취소,
-            // 아니면 메뉴 (M4): 배율 · 위치 조정 · 항상 위 · 소리 · 시작 프로그램 · 종료
+            // 우클릭: 위치 조정 중에는 아무것도 하지 않는다(끝내기는 '조정 종료' 버튼을 좌클릭).
+            // 상점·배치 중이면 닫기/취소, 아니면 메뉴 (M4): 배율 · 위치 조정 · 항상 위 · 소리 · 시작 프로그램 · 종료
             if (moveMode) {
-                if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) || trayMenu) {
-                    if (drag.active) { // 끄는 도중 우클릭하면 지금 위치로 끝내고 저장
-                        strip_drag_end(drag);
-                        if (drag.offset != drag.startOffset) {
-                            cfg.stripX = drag.offset;
-                            slot_store_settings(setSlot, cfg);
-                        }
-                    }
-                    moveMode = false;
-                }
+                if (trayMenu) finishMove(); // 알림 영역 메뉴를 열면 위치 조정을 끝낸다
             } else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && (shop.open || shop.armedDecor >= 0 || bringSpecies >= 0)) {
                 shop.open = false;
                 shop.armedDecor = -1;
@@ -286,7 +310,7 @@ int main(int argc, char** argv) {
                 menu.stars = dex.stars;
                 const DmMenuCmd cmd = dm_show_context_menu(hwnd, menu);
                 if (cmd == DM_MENU_QUIT) break;
-                if (cmd == DM_MENU_MOVE) { // 위치 조정 모드: 띠 전체를 끌 수 있고 우클릭으로 끝낸다
+                if (cmd == DM_MENU_MOVE) { // 위치 조정 모드: 띠 전체를 끌 수 있고 '조정 종료' 버튼(좌클릭)으로 끝낸다
                     shop.open = false;
                     shop.armedDecor = -1;
                     bringSpecies = -1;
@@ -332,9 +356,9 @@ int main(int argc, char** argv) {
 
         // 쓰다듬기: 모스링 위에서 좌우로 움직이면 하트 (기획안 5.4). 상점·배치·데려오기 중엔 안 함, 겹쳐도 획이 안 끊기게 어느 모스링인지는 안 따짐
         const int petMoss =
-            inside && !moveMode && !shop.open && shop.armedDecor < 0 && bringSpecies < 0 ? world_moss_at(world, ix, iy) : -1;
-        world.gazeX = inside && !moveMode && !shop.open ? ix : -1;
-        if (pet_update(petting, petMoss >= 0, ix, GetTime())) {
+            inside && !moveMode && !shop.open && shop.armedDecor < 0 && bringSpecies < 0 ? world_moss_at(world, wx, iy) : -1;
+        world.gazeX = inside && !moveMode && !shop.open ? wx : -1;
+        if (pet_update(petting, petMoss >= 0, wx, GetTime())) {
             world_pet(world, petMoss);
             ++eco.pets;
         }
@@ -381,34 +405,65 @@ int main(int argc, char** argv) {
             PollInputEvents(); // EndDrawing 이 하던 창 메시지 처리만 한다
             continue;
         }
+        // 장면은 따로 그린다 — 화면 왼쪽 끝에 붙으면 이 층만 좌우 반전한다 (UI·글자는 그대로)
+        BeginTextureMode(worldRt);
+        ClearBackground(BLANK);
+        scene_draw(world, eco.dew, tick, gMask, &garden, &fx, eco.puddle, &kit, eco.totalDew, dex.stars, eco.stardust, false);
+        if (kit.sparkle) art::draw_sparkles(tick); // 반짝이는 정원 (별가루)
+        EndTextureMode();
+        if (mirror) { // 클릭 마스크도 장면과 같이 좌우로 뒤집는다
+            for (int y = 0; y < art::H; ++y) {
+                uint8_t* row = gMask + y * art::W;
+                for (int x = 0; x < art::W / 2; ++x) std::swap(row[x], row[art::W - 1 - x]);
+            }
+        }
         BeginTextureMode(canvas);
         ClearBackground(BLANK);
-        scene_draw(world, eco.dew, tick, gMask, &garden, &fx, eco.puddle, &kit, eco.totalDew, dex.stars, eco.stardust);
-        if (kit.sparkle) art::draw_sparkles(tick); // 반짝이는 정원 (별가루)
+        if (!moveMode) art::draw_dew_counter(eco.dew, eco.stardust, mirror ? 2 : -1); // 반전 중에는 정원 왼쪽 위(화면 왼쪽)에 그대로 보인다
         if (!moveMode) { // 위치 조정 중에는 상점·배치·데려오기 표시를 잠시 감춘다
+            const int btnDx = mirror ? -art::garden_x0() : 0; // 반전 중 닫힌 상점 버튼은 보이는 정원 오른쪽 끝에 둔다
             if (shop.open) shop_draw(shop, eco, garden, kit);
-            else if (shop.armedDecor >= 0) shop_draw_placement(shop, garden, tick);
-            else if (bringSpecies >= 0 && inside) { // 데려오기: 가리킨 모스링에 깜빡이는 칸
-                const int i = world_moss_at(world, ix, iy);
-                if (i >= 0) art::draw_placement_cursor(world.moss[i].x + 2, tick, true);
+            else if (shop.armedDecor >= 0) {
+                const int c = shop.hoverCell;
+                if (c >= 0) {
+                    const int cellX = art::garden_x0() + c * kCellW;
+                    const int drawX = mirror ? art::W - cellX - kCellW : cellX;
+                    art::draw_placement_cursor(drawX, tick, garden_can_place(garden, shop.armedDecor, c));
+                }
             }
-            else if (showShopButton) shop_draw_button(shop);
-            else if (!inside) shop_draw_nudge(eco, garden, tick); // 살 수 있는 게 있으면 상점 자리에 작은 불빛
+            else if (bringSpecies >= 0 && inside) { // 데려오기: 가리킨 모스링에 깜빡이는 칸
+                const int i = world_moss_at(world, wx, iy);
+                if (i >= 0) {
+                    int cellX = world.moss[i].x + 2;
+                    if (mirror) cellX = art::W - cellX - kCellW;
+                    art::draw_placement_cursor(cellX, tick, true);
+                }
+            }
+            else if (showShopButton) shop_draw_button(shop, btnDx);
+            else if (!inside) shop_draw_nudge(eco, garden, tick, btnDx); // 살 수 있는 게 있으면 상점 자리에 작은 불빛
         }
         EndTextureMode();
 
+        const bool doneHover = moveMode && inside && doneHit && !drag.active;
         BeginDrawing();
         ClearBackground(BLANK);
-        DrawTexturePro(canvas.texture, Rectangle{0, 0, art::W, -art::H}, // RenderTexture 는 위아래가 뒤집혀 있음
+        // RenderTexture 는 위아래가 뒤집혀 있음. mirror 면 가로도 뒤집어 원본의 오른쪽 끝이 화면 왼쪽 끝에 닿는다
+        const Rectangle worldSrc = mirror ? Rectangle{static_cast<float>(art::W), 0, -static_cast<float>(art::W), -static_cast<float>(art::H)}
+                                         : Rectangle{0, 0, static_cast<float>(art::W), -static_cast<float>(art::H)};
+        DrawTexturePro(worldRt.texture, worldSrc,
                        Rectangle{0, 0, static_cast<float>(art::W * gScale), static_cast<float>(art::H * gScale)},
                        Vector2{0, 0}, 0, WHITE);
-        if (moveMode) { // 위치 조정 모드 표시: 노란 테두리 (좌우로 끌고 우클릭으로 끝낸다)
+        DrawTexturePro(canvas.texture, Rectangle{0, 0, art::W, -art::H},
+                       Rectangle{0, 0, static_cast<float>(art::W * gScale), static_cast<float>(art::H * gScale)},
+                       Vector2{0, 0}, 0, WHITE);
+        if (moveMode) { // 위치 조정 모드 표시: 노란 테두리 + 좌클릭 '조정 종료' 버튼
             const int bw = art::W * gScale, bh = art::H * gScale, th = gScale;
             const Color border{255, 214, 102, 255};
             DrawRectangle(0, 0, bw, th, border);
             DrawRectangle(0, bh - th, bw, th, border);
             DrawRectangle(0, 0, th, bh, border);
             DrawRectangle(bw - th, 0, th, bh, border);
+            shop_draw_move_done(doneHover, gScale);
         }
         shop_draw_text(shop, eco, kit, gScale);
         if constexpr (kDevBuild) DrawText(str::dev_label(), art::W * gScale - 64, 4, 10, Color{255, 120, 120, 220}); // 개발자 빌드 표시 (배포본엔 없음)
@@ -429,6 +484,7 @@ int main(int argc, char** argv) {
     art::species_unload();
     art::shutdown();
     sound::shutdown();
+    UnloadRenderTexture(worldRt);
     UnloadRenderTexture(canvas);
     CloseWindow();
     return 0;

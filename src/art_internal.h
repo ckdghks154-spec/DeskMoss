@@ -75,7 +75,7 @@ Pix make_mossling(const MossLook& o);
 int moss_key(const MossLook& o);
 
 // art_env.cpp
-void env_build(int gardenX0, int* surf, bool grow); // 이끼 바닥(뒤 풀 + 앞 이끼) + 소품 배치
+void env_build(int gardenX0, int* surf, bool grow, bool roundRight); // 이끼 바닥(뒤 풀 + 앞 이끼) + 소품 배치
 void env_upload();
 void env_unload();
 void env_draw_bed();

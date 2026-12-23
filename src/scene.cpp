@@ -12,7 +12,7 @@
 
 void scene_draw(const World& world, long long dew, int tick, uint8_t* mask, const Garden* garden, const DecorFx* fx,
                 int puddle, const Kit* kit, long long totalDew,
-                const unsigned char* stars, long long stardust) {
+                const unsigned char* stars, long long stardust, bool withCounter) {
     art::begin_scene(mask);
     art::draw_props(tick);
     if (garden) {
@@ -27,7 +27,7 @@ void scene_draw(const World& world, long long dew, int tick, uint8_t* mask, cons
     }
     world_draw(world, tick, kit, totalDew, stars);
     art::draw_ambient(tick);
-    art::draw_dew_counter(dew, stardust);
+    if (withCounter) art::draw_dew_counter(dew, stardust);
 }
 
 int snapshot_run(const SnapshotArgs& a) {

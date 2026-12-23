@@ -29,6 +29,30 @@ int main() {
     CHECK(strip_drag_grab_at(true, true, false, 10, 256));
     CHECK(strip_drag_grab_at(true, true, true, 319, 256));
 
+    // 화면 끝에 착 붙기: 12px 안이면 왼쪽·오른쪽 작업 영역 끝으로 스냅, 아니면 그대로 자르기만
+    CHECK(strip_place_x(1584, 0, 2560, 960) == 1584); // 기본(오른쪽 16px 띄움)은 안 붙는다
+    CHECK(strip_place_x(1587, 0, 2560, 960) == 1587);
+    CHECK(strip_place_x(1588, 0, 2560, 960) == 1600); // 오른쪽 12px 안 → 끝에 착
+    CHECK(strip_place_x(2000, 0, 2560, 960) == 1600);
+    CHECK(strip_place_x(13, 0, 2560, 960) == 13);
+    CHECK(strip_place_x(12, 0, 2560, 960) == 0);      // 왼쪽 12px 안 → 끝에 착
+    CHECK(strip_place_x(-100, 0, 2560, 960) == 0);
+    CHECK(strip_place_x(500, 0, 2560, 960) == 500);
+
+    // 붙임 상태: 창이 왼쪽 끝이면 LEFT, 오른쪽 끝에 닿으면 RIGHT, 아니면 NONE
+    CHECK(strip_attach_at(0, 0, 2560, 960) == STRIP_ATTACH_LEFT);
+    CHECK(strip_attach_at(13, 0, 2560, 960) == STRIP_ATTACH_NONE);
+    CHECK(strip_attach_at(1584, 0, 2560, 960) == STRIP_ATTACH_NONE);
+    CHECK(strip_attach_at(1600, 0, 2560, 960) == STRIP_ATTACH_RIGHT);
+
+    // 위치 조정 모드 '조정 종료' 버튼 판정 (캔버스 좌표)
+    CHECK(strip_move_done_at(kMoveDoneX, kMoveDoneY));
+    CHECK(strip_move_done_at(kMoveDoneX + kMoveDoneW - 1, kMoveDoneY + kMoveDoneH - 1));
+    CHECK(!strip_move_done_at(kMoveDoneX - 1, kMoveDoneY));
+    CHECK(!strip_move_done_at(kMoveDoneX + kMoveDoneW, kMoveDoneY));
+    CHECK(!strip_move_done_at(kMoveDoneX, kMoveDoneY + kMoveDoneH));
+    CHECK(!strip_move_done_at(10, 30));
+
     // 잡기 전에는 움직여도 offset 이 그대로
     StripDrag d;
     strip_drag_update(d, 500);

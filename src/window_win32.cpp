@@ -11,6 +11,7 @@
 #include <thread>
 #include <utility>
 
+#include "strip_drag.h"
 #include "win32_hooks.h"
 #include "window_win32.h"
 
@@ -40,18 +41,26 @@ DmRect dm_strip_rect(int width, int height, int* offsetX) {
         bool atBottom = abd.uEdge == ABE_BOTTOM;
         if (atBottom) bottom = abd.rc.top;
     }
+    const int baseX = mi.rcWork.right - kStripMargin - width;
+    const int wantX = baseX + (offsetX ? *offsetX : 0);
+    const int x = strip_place_x(wantX, mi.rcWork.left, mi.rcWork.right, width);
     DmRect r;
     r.w = width;
     r.h = height;
-    r.x = mi.rcWork.right - 16 - width;
+    r.x = x;
     r.y = bottom - height;
-    if (offsetX) {
-        const int minOff = mi.rcWork.left - r.x, maxOff = mi.rcWork.right - width - r.x;
-        if (*offsetX < minOff) *offsetX = minOff;
-        if (*offsetX > maxOff) *offsetX = maxOff;
-        r.x += *offsetX;
-    }
+    if (offsetX) *offsetX = x - baseX;
     return r;
+}
+
+int dm_strip_attach(int width, int height, int offsetX) {
+    (void)height;
+    HMONITOR mon = MonitorFromPoint(POINT{0, 0}, MONITOR_DEFAULTTOPRIMARY);
+    MONITORINFO mi = {};
+    mi.cbSize = sizeof(mi);
+    GetMonitorInfoW(mon, &mi);
+    const int baseX = mi.rcWork.right - kStripMargin - width;
+    return strip_attach_at(baseX + offsetX, mi.rcWork.left, mi.rcWork.right, width);
 }
 
 bool dm_cursor_screen_x(int* x) {

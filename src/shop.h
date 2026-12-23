@@ -71,15 +71,17 @@ struct ShopState {
 void shop_init(ShopState& s, bool korean);
 void shop_shutdown();
 
-// 상점 패널·버튼·배치 커서 — BeginTextureMode(320×48) 안에서 호출
-void shop_draw_button(const ShopState& s);
+// 상점 패널·버튼·배치 커서 — BeginTextureMode(320×48) 안에서 호출. dx: 버튼을 가로로 옮길 칸(반전 렌더에서 왼쪽 끝에 붙일 때)
+void shop_draw_button(const ShopState& s, int dx = 0);
 void shop_draw(const ShopState& s, const econ::State& eco, const Garden& g, const Kit& kit);
 // 상점이 닫혀 있을 때: 살 수 있는 효과 품목(정원·성장)이 있으면 상점 버튼 자리에 작은 불빛이 깜빡인다
-void shop_draw_nudge(const econ::State& eco, const Garden& g, int tick);
+void shop_draw_nudge(const econ::State& eco, const Garden& g, int tick, int dx = 0);
 bool shop_has_deal(const econ::State& eco, const Garden& g); // 위 불빛 조건 (테스트용)
 void shop_draw_placement(const ShopState& s, const Garden& g, int tick);
 // 아래 설명 줄의 글자 (OS 글꼴) — EndTextureMode 뒤 화면 좌표(창 픽셀)에서 호출
 void shop_draw_text(const ShopState& s, const econ::State& eco, const Kit& kit, int scale);
+// 위치 조정 모드 '조정 종료' 버튼 (화면 좌표, gScale 배율). 좌클릭으로만 끝낸다
+void shop_draw_move_done(bool hover, int scale);
 
 // 마우스 위치(내부 좌표)로 hover 갱신. 밖이면 x = -1
 void shop_update_hover(ShopState& s, const Garden& g, int x, int y);
