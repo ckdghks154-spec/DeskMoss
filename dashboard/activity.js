@@ -1,6 +1,24 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T23:04:34+09:00",
+  "who": "marvelousjerry",
+  "branch": "feat/economy-shop-v2",
+  "n": 1,
+  "areas": {
+   "기타": 2,
+   "문서": 3,
+   "코드": 25,
+   "빌드·자동화": 4,
+   "테스트": 6
+  },
+  "titles": [
+   "feat(econ): 경제 개편 — 성장 업그레이드·꾸미기 구매·상점 탭, 개발자 빌드 분리"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/0c46046d8ff4",
+  "summary": "marvelousjerry 님이 feat/economy-shop-v2 에 커밋 1개 — 파일 40개 (코드 25 · 테스트 6 · 빌드·자동화 4 · 문서 3 · 기타 2). feat(econ): 경제 개편 — 성장 업그레이드·꾸미기 구매·상점 탭, 개발자 빌드 분리"
+ },
+ {
   "at": "2026-12-23T22:43:49+09:00",
   "who": "sik8h",
   "branch": "fix/visible-bugs",
@@ -3355,21 +3373,5 @@ window.DESKMOSS_ACTIVITY = [
   ],
   "url": "https://github.com/marvelousjerry/desk-moss/compare/a9d3426be34f...a75cb7c6a790",
   "summary": "ckdghks154-spec 님이 feat/m4-menu 에 커밋 1개 — 파일 1개 (코드 1). fix: 런타임 배율을 Rectangle 좌표에 float 로 캐스팅"
- },
- {
-  "at": "2026-12-21T23:39:42+09:00",
-  "who": "ckdghks154-spec",
-  "branch": "feat/m4-menu",
-  "n": 1,
-  "areas": {
-   "빌드·자동화": 1,
-   "코드": 8,
-   "문서": 1
-  },
-  "titles": [
-   "feat: M4 우클릭 메뉴와 시작 프로그램 등록"
-  ],
-  "url": "https://github.com/marvelousjerry/desk-moss/commit/a9d3426be34f",
-  "summary": "ckdghks154-spec 님이 feat/m4-menu 에 커밋 1개 — 파일 10개 (코드 8 · 빌드·자동화 1 · 문서 1). feat: M4 우클릭 메뉴와 시작 프로그램 등록"
  }
 ];
