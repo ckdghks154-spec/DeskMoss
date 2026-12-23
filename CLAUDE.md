@@ -14,6 +14,11 @@
 - 영역: 코어 로직·테스트 / 아트·렌더링 / UI·시스템 / 문서·대시보드 / 빌드·CI·릴리스 (표: `CONTRIBUTING.md` 1장).
 - 커밋 메시지 접두어: `feat:` `fix:` `art:` `docs:` `chore:` `test:` `refactor:` `release:` (예: `feat(save): 저장 백업 추가`).
 
+## 자동 작업은 꺼져 있다
+
+**GitHub 자동 작업(Actions) 7개는 모두 꺼 두었다 (2026-12-23 결정).** 자동 빌드, PR 검사, 작업 요약·대시보드 반영, 리뷰어 지정, PR 최신화, 최신 exe 릴리스가 돌지 않는다.
+병합하기 전에 PC 에서 `build.bat` → `ctest --test-dir build` → `python tools/real_run_test.py` 를 직접 돌리고 결과를 PR 에 적는다. 이 문서들의 "CI" 는 이 과정으로 읽는다. 다시 켜기: `gh workflow enable <이름>`.
+
 ## 토큰·CI 절감
 - 할당된 영역의 파일만 읽는다. `src/`·`docs/` 전체를 훑지 않는다.
 - 빌드·테스트 실패는 `--output-on-failure` 출력의 마지막 실패 줄만 확인한다.
