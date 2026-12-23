@@ -59,11 +59,12 @@ HMENU BuildDexMenu(const unsigned char* stars, bool ko, long long stardust, int 
     static const int kFirst[5] = {0, gacha::kFirstRare, gacha::kFirstLegend, gacha::kFirstHidden, gacha::kSpecies};
     HMENU dex = CreatePopupMenu();
     wchar_t head[96];
-    std::swprintf(head, 96, ko ? L"별가루 %lld · 모든 이슬 +%d%% (도감 보너스 + 별의 축복)" : L"Stardust %lld · All dew +%d%% (collection + blessing)",
+    std::swprintf(head, 96, ko ? L"별가루 %lld · 모든 이슬 +%d%% (도감 · 별의 축복 · 정원의 희귀 이상)" : L"Stardust %lld · All dew +%d%% (collection · blessing · rare+ in garden)",
                   stardust, bonusPct);
     AppendMenuW(dex, MF_STRING | MF_GRAYED, 0, head);
     AppendMenuW(dex, MF_STRING | MF_GRAYED, 0,
-                ko ? L"중복은 별가루로 · 만난 종류마다 +0.5%, ★3마다 +0.5%" : L"Duplicates give stardust · +0.5% per species, +0.5% per ★3");
+                ko ? L"중복은 별가루로 · 만난 종류마다 +0.5%, ★3마다 +0.5% · 정원에 희귀 +1% 전설 +3% 히든 +5%"
+                   : L"Duplicates give stardust · +0.5% per species, +0.5% per ★3 · In garden: Rare +1% Legend +3% Hidden +5%");
     AppendMenuW(dex, MF_STRING | MF_GRAYED, 0,
                 ko ? L"확률: 일반 80% · 희귀 16% · 전설 4%" : L"Odds: Common 80% · Rare 16% · Legendary 4%");
     AppendMenuW(dex, MF_STRING | MF_GRAYED, 0,

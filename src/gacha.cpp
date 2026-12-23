@@ -94,6 +94,13 @@ Result roll(Collection& c, const Context& ctx) {
     return res;
 }
 
+double garden_bonus(const int* species, int n) {
+    double b = 0;
+    for (int i = 0; i < n; ++i)
+        if (species[i] >= 0 && species[i] < kSpecies) b += kGardenTierBonus[tier_of(species[i])];
+    return b;
+}
+
 double dex_bonus(const Collection& c) {
     int owned = 0, full = 0;
     for (int sp = 0; sp < kSpecies; ++sp) {

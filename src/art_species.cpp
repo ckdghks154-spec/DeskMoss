@@ -174,6 +174,52 @@ void draw_star_aura(int stars, int mossX, int lift, int tick) {
     }
 }
 
+void draw_tier_aura(int tier, int mossX, int lift, int tick, bool back) {
+    if (tier < 1) return;
+    const int cx = mossX + 10, ground = surface_y(cx), cy = ground - 9 - lift;
+    if (tier == 1) { // 희귀: 가끔 몸 옆에 청록 반짝
+        if (!back && tick % 32 < 4) {
+            DrawPixel(cx - 8, cy - 4, pal::waterHi);
+            if (tick % 32 < 2) { DrawPixel(cx - 9, cy - 4, pal::water); DrawPixel(cx - 7, cy - 4, pal::water); }
+        }
+        return;
+    }
+    static const Color kPrism[6] = {pal::heart, pal::coinHi, pal::check, pal::waterHi, pal::lav, pal::cap};
+    auto prism = [&](int k) { return kPrism[((k % 6) + 6) % 6]; };
+    if (back) { // 발밑 빛 두 줄 — 반투명은 투명 창에서 안 보이므로 촘촘한 점으로 찍는다
+        for (int dx = -9; dx <= 9; ++dx) {
+            const int ph = (tick / 2 + dx + 32) % 6;
+            if (ph == 5) continue;
+            const Color c = tier == 2 ? (ph < 2 ? pal::coinHi : pal::coin) : prism(tick / 3 + dx);
+            if (dx % 2 == 0 || ph < 2) DrawPixel(cx + dx, ground + 1, c);
+            if (dx > -7 && dx < 7 && (dx + tick / 3) % 3 == 0) DrawPixel(cx + dx, ground, c);
+        }
+        return;
+    }
+    // 머리 위 표식: 전설 = 금빛 별, 히든 = 무지개 마름모. 둥실거리고 가끔 크게 반짝인다
+    const int my = cy - 15 + ((tick / 6) % 2), flash = tick % 40 < 4;
+    const Color core = tier == 2 ? pal::coinHi : prism(tick / 4), arm = tier == 2 ? pal::coin : prism(tick / 4 + 2);
+    DrawPixel(cx, my, core);
+    DrawPixel(cx - 1, my, arm); DrawPixel(cx + 1, my, arm); DrawPixel(cx, my - 1, arm); DrawPixel(cx, my + 1, arm);
+    if (tier == 3) { DrawPixel(cx - 1, my - 1, prism(tick / 4 + 4)); DrawPixel(cx + 1, my + 1, prism(tick / 4 + 4)); }
+    if (flash) { DrawPixel(cx - 2, my, core); DrawPixel(cx + 2, my, core); DrawPixel(cx, my - 2, core); DrawPixel(cx, my + 2, core); }
+    if (tier == 2) { // 전설: 금빛 불티 네 개가 피어오른다
+        for (int k = 0; k < 4; ++k) {
+            const int t = (tick + k * 5) % 20;
+            const int x = cx - 8 + k * 5 + ((t / 4) % 2), y = cy + 4 - t;
+            if (t < 16) DrawPixel(x, y, t < 8 ? pal::coinHi : pal::coin);
+        }
+        return;
+    }
+    // 히든: 무지개 빛 점 여섯 개가 몸 둘레를 돈다 (색도 돈다)
+    static constexpr int kOrbit[12][2] = {{11, 0}, {10, -4}, {6, -8}, {0, -10}, {-6, -8}, {-10, -4},
+                                          {-11, 0}, {-10, 3}, {-6, 6}, {0, 7}, {6, 6}, {10, 3}};
+    for (int k = 0; k < 6; ++k) {
+        const auto& p = kOrbit[(tick / 2 + k * 2) % 12];
+        DrawPixel(cx + p[0], cy + p[1], prism(tick / 4 + k));
+    }
+}
+
 namespace {
 // 희귀·전설·히든 몸 (tools/creatures/creatures.py → creature_sprites.h): 종류마다 [서기·걷기] × [뜬 눈·감은 눈]
 Spr gCreature[creature::kCount][4];

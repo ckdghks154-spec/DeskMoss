@@ -12,7 +12,7 @@ struct Kit;
 // fx: 장식 클릭 흔들림, puddle: 웅덩이에 고인 이슬 수 (있으면 웅덩이 위에 이슬이 맺혀 보인다)
 void scene_draw(const World& world, long long dew, int tick, uint8_t* mask, const Garden* garden = nullptr,
                 const DecorFx* fx = nullptr, int puddle = 0, const Kit* kit = nullptr, long long totalDew = 0,
-                const unsigned char* stars = nullptr);
+                const unsigned char* stars = nullptr, long long stardust = 0);
 
 struct SnapshotArgs {
     const char* path = nullptr; // 쓸 PNG 경로
@@ -29,6 +29,7 @@ struct SnapshotArgs {
     bool decor = false;            // 장식 8종을 고르게 놓는다
     int theme = 0;                 // 꾸미기 색 테마 0~7
     int accessory = -1;            // kAccNone(-1) · 0~9 · kAccMixed
+    bool sparkle = false;         // 반짝이는 정원 (--sparkle)
     int shopTab = 0;              // 상점 탭 0 정원 · 1 성장 · 2 테마 · 3 액세서리 (--shop-tab=N)
     int shop = -2;                // -1 상점을 연 모습, 0~9 그 품목을 가리킴, 10 상점 버튼
     int pulls = 0;                // 상점에서 씨앗 주머니를 N번 뽑은 결과 줄

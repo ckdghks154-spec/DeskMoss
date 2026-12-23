@@ -8,6 +8,7 @@
 #include "gacha.h"
 #include "garden.h"
 #include "kit.h"
+#include "world.h"
 
 namespace dust {
 enum Item : int { kRareSeed, kLegendSeed, kBlessing, kLuck, kSparkle, kItems };
@@ -58,9 +59,15 @@ inline Buy buy(int item, econ::State& s, Kit& k, int (&seeds)[2]) {
 }
 } // namespace dust
 
-// 지금 효과: 놓인 장식 + 성장 업그레이드 + 별의 축복·도감 보너스
-inline econ::Perks perks_now(const Garden& g, bool night, const econ::State& s, const gacha::Collection& c) {
+// 지금 효과: 놓인 장식 + 성장 업그레이드 + 별의 축복·도감 보너스 + 정원에 나온 희귀·전설·히든
+inline econ::Perks perks_now(const Garden& g, bool night, const econ::State& s, const gacha::Collection& c, const World* w = nullptr) {
     econ::Perks p = garden_perks(g, night, &s.upg);
     p.allMult = dust::all_mult(s, c);
+    if (w) {
+        int sp[econ::kMaxMosslings], n = 0;
+        for (const Mossling& m : w->moss)
+            if (n < econ::kMaxMosslings) sp[n++] = m.species;
+        p.allMult += gacha::garden_bonus(sp, n);
+    }
     return p;
 }

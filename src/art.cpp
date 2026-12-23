@@ -273,19 +273,30 @@ void draw_icon(Icon ic, int cx, int cy) {
 }
 
 void draw_sparkles(int tick) {
-    // 정원 위 하늘에 별 7개: 자리마다 다른 박자로 반짝 (+ 모양 → 점 → 꺼짐). 클릭 마스크는 안 건드린다
-    const int x0 = garden_x0();
-    for (int i = 0; i < 7; ++i) {
-        const int x = x0 + 6 + ((i * 53 + 17) % (W - x0 - 12 > 1 ? W - x0 - 12 : 1));
-        const int y = 4 + (i * 11) % 18;
-        const int ph = (tick + i * 7) % 24;
-        if (ph < 3) {
-            DrawPixel(x, y, pal::coinHi);
-            DrawPixel(x - 1, y, pal::coin);
-            DrawPixel(x + 1, y, pal::coin);
-            DrawPixel(x, y - 1, pal::coin);
-            DrawPixel(x, y + 1, pal::coin);
-        } else if (ph < 6) DrawPixel(x, y, pal::coinHi);
+    // 반짝이는 정원 (별가루): 정원 위 하늘에 별 14개가 저마다 박자로 반짝인다 (큰 별 → 작은 별 → 점 → 잠깐 쉼).
+    // 색은 금·흰·하늘, 20초마다 별똥별. 왼쪽 위 이슬 표시 자리는 비운다. 클릭 마스크는 안 건드린다.
+    static const Color kTint[3] = {pal::coinHi, pal::ui, pal::waterHi};
+    const int x0 = garden_x0(), span = W - x0 - 8 > 1 ? W - x0 - 8 : 1;
+    for (int i = 0; i < 14; ++i) {
+        const int x = x0 + 4 + (i * 23 + 7) % span;
+        const int y = 3 + (i * 7 + 3) % 22;
+        if (y < 12 && x < x0 + 60) continue; // 이슬·별가루 표시 위
+        const int ph = (tick + i * 9) % 30;
+        const Color c = kTint[i % 3];
+        auto plus = [&](int d, Color arm) {
+            DrawPixel(x - d, y, arm); DrawPixel(x + d, y, arm); DrawPixel(x, y - d, arm); DrawPixel(x, y + d, arm);
+        };
+        if (ph < 3) { DrawPixel(x, y, c); plus(1, c); plus(2, pal::coin); }
+        else if (ph < 9) { DrawPixel(x, y, c); plus(1, pal::coin); }
+        else if (ph < 20) DrawPixel(x, y, c);
+    }
+    const int s = tick % 160; // 별똥별: 20초마다 1.5초 동안 오른쪽 위에서 왼쪽 아래로
+    if (s < 12) {
+        const int hx = W - 12 - s * 6, hy = 2 + s;
+        for (int k = 0; k < 6; ++k) {
+            const int px = hx + k * 2, py = hy - k / 2;
+            if (px >= x0 + 60 && px < W) DrawPixel(px, py, k == 0 ? pal::ui : (k < 3 ? pal::coinHi : pal::coin));
+        }
     }
 }
 

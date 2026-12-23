@@ -47,7 +47,7 @@ void draw_number(long long n, int x, int y, bool dim = false); // 3×5 숫자, �
 void draw_sparkle(int x, int y, int age);     // 줍기 반짝임: 0~3틱 동안 퍼지는 점 4개
 void draw_new(int x, int y);
 void draw_max(int x, int y);                 // 'MAX' 3글자 (폭 11px), draw_number 와 같은 모양
-void draw_dew_counter(long long dew);        // 정원 왼쪽 위: 이슬 아이콘 + 개수
+void draw_dew_counter(long long dew, long long stardust = 0); // 정원 왼쪽 위: 이슬 아이콘 + 개수 (별가루가 있으면 옆에 별 + 개수)
 int mossling_size();                  // 모스링 칸 크기 (20)
 
 // 꾸미기 키트 액세서리 0~5 (kit.h) — 모스링 머리 위. art_kit.cpp
@@ -68,6 +68,9 @@ void draw_reveal(int mossX, int age, int tier, int tick);
 void draw_shine(int age, int tier);                     // 전설·히든: 정원을 가로지르는 빛
 void draw_badge(bool isNew, int stars, int mossX, int lift); // 머리 위 NEW 또는 ★n
 void draw_star_aura(int stars, int mossX, int lift, int tick); // ★2 가끔 반짝 · ★3 반짝임이 맴돈다
+// 등급 오라 (gacha::Tier): 희귀 가끔 청록 반짝 · 전설 발밑 금빛 + 피어오르는 불티 + 머리 위 반짝 ·
+// 히든 무지개 빛 점들이 몸 둘레를 돈다. back=true 는 몸 뒤(발밑 빛), false 는 몸 앞
+void draw_tier_aura(int tier, int mossX, int lift, int tick, bool back);
 
 // 상점·장식 (M4). 아이콘 순서 = 상점 품목 순서(넓히기·입양·장식 8종) + 버튼·체크·닫기
 enum Icon {

@@ -50,6 +50,9 @@ struct Result {
 
 // 도감 보너스: 만난 종류마다 모든 이슬 +0.5%, ★3 마다 +0.5% 더 (40종 전부 ★3 이면 +40%)
 double dex_bonus(const Collection& c);
+// 정원에 나와 있는 모스링 등급 보너스 (모든 이슬): 희귀 +1% · 전설 +3% · 히든 +5% 마리마다 — 귀한 아이를 데려올 이유
+inline constexpr double kGardenTierBonus[4] = {0, 0.01, 0.03, 0.05};
+double garden_bonus(const int* species, int n);
 
 // 한 번 뽑는다. 히든 조건이 맞고 아직 없는 히든이 있으면 그 히든, 아니면 확률(+확정 보정)
 Result roll(Collection& c, const Context& ctx);

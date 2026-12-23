@@ -48,6 +48,7 @@ struct Args {
     const char* species = nullptr;
     bool decor = false; // 스냅샷 전용
     int shopTab = 0;    // 스냅샷 전용: 상점 탭
+    bool sparkle = false; // 스냅샷 전용: 반짝이는 정원
     int shopShot = -2;  // 스냅샷 전용: -1 상점 열림, 0~9 그 품목을 가리킴, 10 상점 버튼
     int pulls = 0;      // 스냅샷 전용: 씨앗 주머니를 N번 뽑은 결과 줄
     int theme = 0, acc = -1, scale = 3;
@@ -82,6 +83,7 @@ inline Args ParseArgs(int argc, char** argv) {
         else if (!std::strncmp(argv[i], "--acc=", 6)) a.acc = std::atoi(argv[i] + 6);
         else if (!std::strncmp(argv[i], "--scale=", 8)) a.scale = std::atoi(argv[i] + 8);
         else if (!std::strncmp(argv[i], "--shop-tab=", 11)) a.shopTab = std::atoi(argv[i] + 11);
+        else if (!std::strcmp(argv[i], "--sparkle")) a.sparkle = true;
     }
     for (int i = 1; i < argc; ++i)
         if (!std::strncmp(argv[i], "--garden=", 9) || !std::strncmp(argv[i], "--mosslings=", 12) ||
@@ -131,6 +133,7 @@ inline SnapshotArgs ToSnapshotArgs(const Args& a) {
     sa.accessory = a.acc >= kAccNone && a.acc <= kAccMixed ? a.acc : kAccNone;
     sa.shop = a.shopShot;
     sa.shopTab = a.shopTab;
+    sa.sparkle = a.sparkle;
     sa.pulls = a.pulls;
     sa.korean = !a.english;
     sa.scale = a.scale >= 1 && a.scale <= 8 ? a.scale : 3;

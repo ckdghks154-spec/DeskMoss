@@ -238,11 +238,11 @@ int main(int argc, char** argv) {
                     int i = world_dew_at(world, ix, iy);
                     const int decor = i < 0 ? decor_at(garden, ix, iy) : -1;
                     if (i >= 0) {
-                        bool bonus = econ::on_click_dew(eco, GetTime(), perks_now(garden, night, eco, dex));
+                        bool bonus = econ::on_click_dew(eco, GetTime(), perks_now(garden, night, eco, dex, &world));
                         world_pop_dew(world, i, bonus);
                         sound::play_pick();
                     } else if (decor >= 0 &&
-                               decor_click(decor, eco, garden, world, fx, GetTime(), perks_now(garden, night, eco, dex))) {
+                               decor_click(decor, eco, garden, world, fx, GetTime(), perks_now(garden, night, eco, dex, &world))) {
                         sound::play_pick(); // 장식 반응 (버섯 +1 · 등불 · 웅덩이 수확 · 의자 하트)
                     }
                 }
@@ -260,7 +260,7 @@ int main(int argc, char** argv) {
                 menu.startup = dm_is_run_at_startup();
                 menu.kit = kit;
                 menu.stardust = eco.stardust;
-                menu.bonusPct = static_cast<int>((dust::all_mult(eco, dex) - 1) * 100 + 0.5);
+                menu.bonusPct = static_cast<int>((perks_now(garden, night, eco, dex, &world).allMult - 1) * 100 + 0.5);
                 menu.stars = dex.stars;
                 const DmMenuCmd cmd = dm_show_context_menu(hwnd, menu);
                 if (cmd == DM_MENU_QUIT) break;
@@ -327,7 +327,7 @@ int main(int argc, char** argv) {
             art::grow_tick();
             double now = GetTime();
             int n = (int)world.moss.size();
-            const econ::Perks perks = perks_now(garden, night, eco, dex); // 놓인 장식 효과
+            const econ::Perks perks = perks_now(garden, night, eco, dex, &world); // 놓인 장식 효과
             int drops = econ::on_inputs(eco, dm_input_take(), now, DayKey(), n, perks);
             drops += econ::on_time(eco, kTick, now, n, perks);
             if (args.demo && tick % 16 == 0) { ++drops; ++eco.dew; }
@@ -335,7 +335,7 @@ int main(int argc, char** argv) {
             if (args.rich && eco.dew < 1000000) eco.dew = eco.totalDew = 9999999;
 #endif
             if constexpr (kDevBuild) // 개발자 빌드: 이슬 늘 가득 (누적 통계는 그대로)
-                if (!devRun && eco.dew < kDevDew) eco.dew = kDevDew;
+                if (!devRun && eco.dew < kDevDew) eco.dew = kDevDew, eco.stardust = kDevDew / 10; // 별가루도 가득
             world_add_drops(world, drops);
             const int picked = world_tick(world, sleepy);
             if (picked > 0 && !paused) sound::play_pick();
@@ -358,7 +358,7 @@ int main(int argc, char** argv) {
         }
         BeginTextureMode(canvas);
         ClearBackground(BLANK);
-        scene_draw(world, eco.dew, tick, gMask, &garden, &fx, eco.puddle, &kit, eco.totalDew, dex.stars);
+        scene_draw(world, eco.dew, tick, gMask, &garden, &fx, eco.puddle, &kit, eco.totalDew, dex.stars, eco.stardust);
         if (kit.sparkle) art::draw_sparkles(tick); // 반짝이는 정원 (별가루)
         if (shop.open) shop_draw(shop, eco, garden, kit);
         else if (shop.armedDecor >= 0) shop_draw_placement(shop, garden, tick);
@@ -376,7 +376,7 @@ int main(int argc, char** argv) {
                        Rectangle{0, 0, static_cast<float>(art::W * gScale), static_cast<float>(art::H * gScale)},
                        Vector2{0, 0}, 0, WHITE);
         shop_draw_text(shop, eco, kit, gScale);
-        if constexpr (kDevBuild) DrawText(str::dev_label(), 2, 2, 10, Color{255, 120, 120, 200}); // 개발자 빌드 표시 (배포본엔 없음)
+        if constexpr (kDevBuild) DrawText(str::dev_label(), art::W * gScale - 64, 4, 10, Color{255, 120, 120, 220}); // 개발자 빌드 표시 (배포본엔 없음)
         EndDrawing();
     }
     dm_on_session_end(nullptr); // 아래에서 상태를 정리하므로 더 부르지 않게

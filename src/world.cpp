@@ -170,6 +170,8 @@ void world_draw(const World& w, int tick, const Kit* kit, long long /*totalDew: 
         if (world_revealing(w, static_cast<int>(i))) continue; // 씨앗 연출이 끝나야 보인다
         int lift = 0;
         art::MossLook look = mossling_look(m, tick, &lift, w.gazeX);
+        const int tier = gacha::tier_of(m.species);
+        art::draw_tier_aura(tier, m.x, lift, tick + static_cast<int>(i) * 5, true); // 전설·히든 발밑 빛
         if (art::creature_has(m.species)) { // 희귀 이상: 다른 생물
             const bool closed = look.eyes == art::EYES_SLEEP || look.eyes == art::EYES_BLINK;
             art::draw_creature(m.species, m.x, lift, look.foot != 0, closed, m.dir < 0, tick + static_cast<int>(i) * 11);
@@ -181,6 +183,7 @@ void world_draw(const World& w, int tick, const Kit* kit, long long /*totalDew: 
         art::draw_growth(growth_stage(m.togetherSec), m.x, m.dir < 0);
         if (kit) art::draw_accessory(kit_acc_for(*kit, static_cast<int>(i)), m.x, lift, m.dir < 0);
         if (stars) art::draw_star_aura(stars[m.species], m.x, lift, tick + static_cast<int>(i) * 7);
+        art::draw_tier_aura(tier, m.x, lift, tick + static_cast<int>(i) * 5, false);
         if (m.badgeT > 0) art::draw_badge(m.badgeNew, m.badgeStars, m.x, lift);
         if (m.st == MState::Sleep)
             for (int k = 0; k < 2; ++k) { // Zz 2개를 8px 띄워 겹치지 않게 (Q9)

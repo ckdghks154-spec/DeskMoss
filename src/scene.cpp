@@ -12,7 +12,7 @@
 
 void scene_draw(const World& world, long long dew, int tick, uint8_t* mask, const Garden* garden, const DecorFx* fx,
                 int puddle, const Kit* kit, long long totalDew,
-                const unsigned char* stars) {
+                const unsigned char* stars, long long stardust) {
     art::begin_scene(mask);
     art::draw_props(tick);
     if (garden) {
@@ -27,7 +27,7 @@ void scene_draw(const World& world, long long dew, int tick, uint8_t* mask, cons
     }
     world_draw(world, tick, kit, totalDew, stars);
     art::draw_ambient(tick);
-    art::draw_dew_counter(dew);
+    art::draw_dew_counter(dew, stardust);
 }
 
 int snapshot_run(const SnapshotArgs& a) {
@@ -72,7 +72,8 @@ int snapshot_run(const SnapshotArgs& a) {
     RenderTexture2D rt = LoadRenderTexture(art::W, art::H);
     BeginTextureMode(rt);
     ClearBackground(BLANK);
-    scene_draw(world, dew, a.ticks, nullptr, &garden, nullptr, 0, &kit, 1000000);
+    scene_draw(world, dew, a.ticks, nullptr, &garden, nullptr, 0, &kit, 1000000, nullptr, eco.stardust);
+    if (a.sparkle) art::draw_sparkles(a.ticks);
     ShopState shop;
     shop_init(shop, a.korean);
     shop.open = a.shop >= -1 && a.shop < 10;
