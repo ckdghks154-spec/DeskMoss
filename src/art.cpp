@@ -74,8 +74,8 @@ void buildIcons() {
     using namespace pal;
     gIcons[ICON_EXPAND].pix = bake(spr::ICON_EXPAND, {Key{'A', mHi}, Key{'G', mLi}, Key{'g', mMid}}, mOl);
     gIcons[ICON_ADOPT].pix = trim(make_mossling(MossLook{})); // 실제 모스링 그림 그대로
-    gIcons[ICON_SHOP].pix = bake(spr::ICON_SHOP, {Key{'R', cap}, Key{'r', capSh}, Key{'W', spot}, Key{'w', stemSh}, Key{'B', stem},
-                                                  Key{'d', wood}, Key{'G', water}, Key{'g', waterHi}}, muOl);
+    // "SHOP" 글자 아이콘: 둥근 픽셀 판 위에 바로 그리므로 외곽선 없음 (17px 버튼 안에 15px 글자 + 좌우 1px 여백)
+    gIcons[ICON_SHOP].pix = bake(spr::ICON_SHOP, {Key{'X', coinHi}}, kClear);
     gIcons[ICON_SEED].pix = bake(spr::ICON_SEED, {Key{'b', mLi}, Key{'c', wood}, Key{'C', woodHi}, Key{'d', woodSh}}, woodOl);
     gIcons[ICON_CHECK].pix = bake(spr::ICON_CHECK, {Key{'g', check}}, uiOl);
     gIcons[ICON_CLOSE].pix = bake(spr::ICON_CLOSE, {Key{'X', ui}}, uiOl);

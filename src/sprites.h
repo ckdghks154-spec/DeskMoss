@@ -31,9 +31,9 @@ inline const char* const BFLY_B[] = {".....", ".YbY.", ".y.y."}; // 날개 접�
 // ── 상점 아이콘 (M4) ──
 inline const char* const ICON_EXPAND[] = {"....A....", "...AA....", "..AAA....", ".AAAAAAAA", "..AAA....",
                                           "...AA....", "....A....", "..ggggg..", ".gGGGGGg.", "ggggggggg"};
-// 줄무늬 차양 가게 (상점 버튼)
-inline const char* const ICON_SHOP[] = {"RRWWRRRWWRR", "RRWWRRRWWRR", "rrwwrrrwwrr", ".BBBBBBBBB.",
-                                        ".BddBBgGGB.", ".BddBBGGGB.", ".BddBBBBBB.", ".BddBBBBBB."};
+// 상점 버튼: "SHOP" 대문자 글자 아이콘 (3×5 글꼴, S-H-O-P 순서, 15×5)
+inline const char* const ICON_SHOP[] = {".XX.X.X.XXX.XXX", "X...X.X.X.X.X.X", ".XX.XXX.X.X.XXX",
+                                        "..X.X.X.X.X.X..", "XX..X.X.XXX.X.."};
 // 씨앗 주머니: 잎 매듭 + 자루
 inline const char* const ICON_SEED[] = {"..bb.bb..", "...bbb...", "..cCCcc..", ".cCCcccc.", ".cCCcccd.",
                                         ".ccccccd.", "..ccccd..", "...cdd..."};
