@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T09:20:01+09:00",
+  "who": "sik8h",
+  "branch": "fix/real-run-dpi",
+  "n": 1,
+  "areas": {
+   "문서": 1,
+   "대시보드": 1
+  },
+  "titles": [
+   "docs: 마우스 올림 CPU·GPU 실측값을 대시보드와 README 에 기록"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/bcbdf6103e6a...ab0d6fa88b30",
+  "summary": "sik8h 님이 fix/real-run-dpi 에 커밋 1개 — 파일 2개 (문서 1 · 대시보드 1). docs: 마우스 올림 CPU·GPU 실측값을 대시보드와 README 에 기록"
+ },
+ {
   "at": "2026-12-23T08:50:10+09:00",
   "who": "sik8h",
   "branch": "chore/save-fuzz",
