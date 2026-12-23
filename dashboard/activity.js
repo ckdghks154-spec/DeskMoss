@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T09:56:04+09:00",
+  "who": "sik8h",
+  "branch": "fix/nvidia-black-bg",
+  "n": 1,
+  "areas": {
+   "문서": 3,
+   "코드": 1,
+   "대시보드": 1,
+   "기타": 1
+  },
+  "titles": [
+   "fix(window): NVIDIA 노트북에서 투명 배경이 검게 나오는 문제 수정"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/9322ddd709a1",
+  "summary": "sik8h 님이 fix/nvidia-black-bg 에 커밋 1개 — 파일 6개 (문서 3 · 코드 1 · 대시보드 1 · 기타 1). fix(window): NVIDIA 노트북에서 투명 배경이 검게 나오는 문제 수정"
+ },
+ {
   "at": "2026-12-23T09:23:31+09:00",
   "who": "sik8h",
   "branch": "fix/real-run-dpi",
@@ -3310,17 +3327,5 @@ window.DESKMOSS_ACTIVITY = [
   ],
   "url": "https://github.com/marvelousjerry/desk-moss/compare/824d8269c38c...445e2cce351e",
   "summary": "marvelousjerry 님이 docs/plan-r4 에 커밋 1개 — 파일 0개 (). docs: 기획안 R4 — 루프 점검 9건 반영 (입력 상한·마우스 정의·손잡이 위치·전체화면 판정·이슬 표시 상한·2FPS·테스트 의존 제거, 결정 대기 2건)"
- },
- {
-  "at": "2026-12-21T23:16:17+09:00",
-  "who": "marvelousjerry",
-  "branch": "main",
-  "n": 1,
-  "areas": {},
-  "titles": [
-   "chore: 브랜치 규칙·푸시 자동 요약·대시보드 작업 내역 탭 (#1)"
-  ],
-  "url": "https://github.com/marvelousjerry/desk-moss/compare/303d1a5c771a...e040765ef52b",
-  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 0개 (). chore: 브랜치 규칙·푸시 자동 요약·대시보드 작업 내역 탭 (#1)"
  }
 ];
