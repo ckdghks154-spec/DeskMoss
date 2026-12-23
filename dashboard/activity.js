@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T09:56:28+09:00",
+  "who": "sik8h",
+  "branch": "fix/real-run-dpi",
+  "n": 1,
+  "areas": {
+   "문서": 1,
+   "대시보드": 1
+  },
+  "titles": [
+   "docs: 전체화면 창이 덮었을 때 CPU 실측값 기록"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/daed1a91b4ea...77f6e0b21b75",
+  "summary": "sik8h 님이 fix/real-run-dpi 에 커밋 1개 — 파일 2개 (문서 1 · 대시보드 1). docs: 전체화면 창이 덮었을 때 CPU 실측값 기록"
+ },
+ {
   "at": "2026-12-23T09:56:04+09:00",
   "who": "sik8h",
   "branch": "fix/nvidia-black-bg",
@@ -3315,17 +3330,5 @@ window.DESKMOSS_ACTIVITY = [
   ],
   "url": "https://github.com/marvelousjerry/desk-moss/compare/9548692f8186^...8d98cb1a6170",
   "summary": "marvelousjerry 님이 feat/m3-input 에 커밋 2개 — 파일 0개 (). feat: M3 — Raw Input 횟수 집계, 이슬 생성·낙하·줍기, 경제 상수, 이슬 개수 표시 / docs: M3 실측 결과·결정 갱신 (대시보드 data.js, README 인수인계, NOTES)"
- },
- {
-  "at": "2026-12-21T23:16:22+09:00",
-  "who": "marvelousjerry",
-  "branch": "docs/plan-r4",
-  "n": 1,
-  "areas": {},
-  "titles": [
-   "docs: 기획안 R4 — 루프 점검 9건 반영 (입력 상한·마우스 정의·손잡이 위치·전체화면 판정·이슬 표시 상한·2FPS·테스트 의존 제거, 결정 대기 2건)"
-  ],
-  "url": "https://github.com/marvelousjerry/desk-moss/compare/824d8269c38c...445e2cce351e",
-  "summary": "marvelousjerry 님이 docs/plan-r4 에 커밋 1개 — 파일 0개 (). docs: 기획안 R4 — 루프 점검 9건 반영 (입력 상한·마우스 정의·손잡이 위치·전체화면 판정·이슬 표시 상한·2FPS·테스트 의존 제거, 결정 대기 2건)"
  }
 ];
