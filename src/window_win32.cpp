@@ -11,6 +11,7 @@
 #include <thread>
 #include <utility>
 
+#include "win32_hooks.h"
 #include "window_win32.h"
 
 namespace {
@@ -63,6 +64,9 @@ bool dm_cursor_screen_x(int* x) {
 static LRESULT CALLBACK NoActivateProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR, DWORD_PTR) {
     // 클릭해도 활성화하지 않는다 → 쓰던 창의 포커스·한글 조합이 유지됨 (선행조사 2-5)
     if (msg == WM_MOUSEACTIVATE) return MA_NOACTIVATE;
+    long long res = 0; // 메뉴 픽셀 글꼴 그리기 · 단축키 · 알림 영역 · 바탕화면 보기
+    if ((msg == WM_MEASUREITEM || msg == WM_DRAWITEM) && dm_menu_owner_msg(msg, lp, &res)) return static_cast<LRESULT>(res);
+    if (dm_desktop_msg(hwnd, msg, wp, lp, &res)) return static_cast<LRESULT>(res);
     static const UINT kTaskbarCreated = RegisterWindowMessageW(L"TaskbarCreated"); // 탐색기가 다시 켜졌다
     if (msg == WM_DISPLAYCHANGE || (msg == WM_SETTINGCHANGE && wp == SPI_SETWORKAREA) || msg == kTaskbarCreated)
         gLayoutChanged = true;

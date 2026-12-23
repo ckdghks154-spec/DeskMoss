@@ -3,9 +3,12 @@
 #include <windows.h>
 
 #include <cwchar>
+#include <string>
+#include <vector>
 
 #include "gacha.h"
 #include "kit.h"
+#include "win32_hooks.h"
 #include "window_win32.h"
 
 #ifndef DM_VERSION
@@ -16,6 +19,81 @@
 #endif
 
 namespace {
+// ── 픽셀 글꼴 메뉴 (2026-12-24): Windows 메뉴는 글꼴을 못 바꾸므로 항목을 owner-draw 로 바꿔 직접 그린다.
+// 글꼴은 상점과 같은 갈무리9(exe 리소스), 색은 상점 판과 같은 어두운 초록. 10px 격자의 정수배라 또렷하다.
+constexpr COLORREF kBg = RGB(0x18, 0x23, 0x1f), kSel = RGB(0x3a, 0x6a, 0x48), kText = RGB(0xff, 0xfd, 0xf2),
+                   kDim = RGB(0x6f, 0x9a, 0x78), kCheck = RGB(0x9c, 0xf0, 0x7a), kLine = RGB(0x3b, 0x57, 0x47);
+struct Item { std::wstring text; bool sep, popup; };
+std::vector<Item> gItems; // 열려 있는 메뉴의 항목 (dwItemData = 번호 + 1)
+HFONT gFont = nullptr;
+int gPx = 0;
+HBRUSH gBgBrush = nullptr;
+
+HFONT MenuFont(HWND hwnd) {
+    static bool added = false;
+    if (!added) { // exe 안 글꼴을 이 프로세스에만 등록
+        added = true;
+        const unsigned char* d = nullptr;
+        int n = 0;
+        DWORD cnt = 0;
+        if (dm_pixel_font(&d, &n)) AddFontMemResourceEx(const_cast<unsigned char*>(d), static_cast<DWORD>(n), nullptr, &cnt);
+    }
+    const UINT dpi = GetDpiForWindow(hwnd);
+    const int px = 10 * (dpi >= 96 ? static_cast<int>(dpi * 2 / 96) : 2); // 100% 20px · 150% 30px · 200% 40px
+    if (gFont && px == gPx) return gFont;
+    if (gFont) DeleteObject(gFont);
+    gPx = px;
+    for (const wchar_t* face : {L"Galmuri9 Regular", L"Galmuri9", L"Malgun Gothic"}) {
+        gFont = CreateFontW(-px, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS,
+                            NONANTIALIASED_QUALITY, DEFAULT_PITCH, face);
+        HDC dc = GetDC(nullptr);
+        HGDIOBJ old = SelectObject(dc, gFont);
+        wchar_t got[64] = {};
+        GetTextFaceW(dc, 64, got);
+        SelectObject(dc, old);
+        ReleaseDC(nullptr, dc);
+        if (std::wcsncmp(got, L"Galmuri", 7) == 0 || std::wcscmp(face, L"Malgun Gothic") == 0) break;
+        DeleteObject(gFont);
+    }
+    return gFont;
+}
+
+void MakeOwnerDraw(HMENU m) {
+    if (!gBgBrush) gBgBrush = CreateSolidBrush(kBg);
+    MENUINFO mi = {};
+    mi.cbSize = sizeof(mi);
+    mi.fMask = MIM_BACKGROUND;
+    mi.hbrBack = gBgBrush;
+    SetMenuInfo(m, &mi);
+    for (int i = 0, n = GetMenuItemCount(m); i < n; ++i) {
+        wchar_t buf[160] = {};
+        MENUITEMINFOW it = {};
+        it.cbSize = sizeof(it);
+        it.fMask = MIIM_FTYPE | MIIM_STRING | MIIM_SUBMENU;
+        it.dwTypeData = buf;
+        it.cch = 160;
+        if (!GetMenuItemInfoW(m, static_cast<UINT>(i), TRUE, &it)) continue;
+        gItems.push_back(Item{buf, (it.fType & MFT_SEPARATOR) != 0, it.hSubMenu != nullptr});
+        MENUITEMINFOW set = {};
+        set.cbSize = sizeof(set);
+        set.fMask = MIIM_FTYPE | MIIM_DATA;
+        set.fType = it.fType | MFT_OWNERDRAW;
+        set.dwItemData = gItems.size();
+        SetMenuItemInfoW(m, static_cast<UINT>(i), TRUE, &set);
+        if (it.hSubMenu) MakeOwnerDraw(it.hSubMenu);
+    }
+}
+
+// 체크 표시 (상점 체크와 같은 모양) — 한 칸 = px/10
+void DrawCheck(HDC dc, int x, int y, int u) {
+    static const char* const kRows[] = {"....g", "...gg", "g.gg.", "ggg..", ".g..."};
+    HBRUSH b = CreateSolidBrush(kCheck);
+    for (int r = 0; r < 5; ++r)
+        for (int c = 0; c < 5; ++c)
+            if (kRows[r][c] == 'g') { RECT q{x + c * u, y + r * u, x + (c + 1) * u, y + (r + 1) * u}; FillRect(dc, &q, b); }
+    DeleteObject(b);
+}
+
 void FormatVersionLabel(wchar_t* out, size_t cap) {
     wchar_t ver[32] = {}, sha[32] = {};
     MultiByteToWideChar(CP_UTF8, 0, DM_VERSION, -1, ver, 32);
@@ -98,6 +176,60 @@ HMENU BuildDexMenu(const unsigned char* stars, bool ko, long long stardust, int 
 }
 } // namespace
 
+bool dm_menu_owner_msg(unsigned msg, long long lp, long long* result) {
+    if (msg == WM_MEASUREITEM) {
+        auto* m = reinterpret_cast<MEASUREITEMSTRUCT*>(lp);
+        if (m->CtlType != ODT_MENU || m->itemData == 0 || m->itemData > gItems.size() || gPx == 0) return false;
+        const Item& it = gItems[m->itemData - 1];
+        if (it.sep) { m->itemWidth = gPx; m->itemHeight = gPx / 2; }
+        else {
+            HDC dc = GetDC(nullptr);
+            HGDIOBJ old = SelectObject(dc, gFont);
+            SIZE sz = {};
+            GetTextExtentPoint32W(dc, it.text.c_str(), static_cast<int>(it.text.size()), &sz);
+            SelectObject(dc, old);
+            ReleaseDC(nullptr, dc);
+            m->itemWidth = static_cast<UINT>(sz.cx + gPx * 3 + gPx / 3); // 왼쪽 체크 칸 + 오른쪽 화살표 칸
+            m->itemHeight = static_cast<UINT>(gPx + gPx / 2);
+        }
+        *result = TRUE;
+        return true;
+    }
+    if (msg != WM_DRAWITEM) return false;
+    auto* d = reinterpret_cast<DRAWITEMSTRUCT*>(lp);
+    if (d->CtlType != ODT_MENU || d->itemData == 0 || d->itemData > gItems.size()) return false;
+    const Item& it = gItems[d->itemData - 1];
+    const RECT rc = d->rcItem;
+    const bool sel = (d->itemState & ODS_SELECTED) && !(d->itemState & (ODS_GRAYED | ODS_DISABLED));
+    HBRUSH bg = CreateSolidBrush(sel ? kSel : kBg);
+    FillRect(d->hDC, &rc, bg);
+    DeleteObject(bg);
+    const int u = gPx / 10;
+    if (it.sep) {
+        RECT line{rc.left + u * 4, (rc.top + rc.bottom) / 2, rc.right - u * 4, (rc.top + rc.bottom) / 2 + u};
+        HBRUSH b = CreateSolidBrush(kLine);
+        FillRect(d->hDC, &line, b);
+        DeleteObject(b);
+    } else {
+        if (d->itemState & ODS_CHECKED) DrawCheck(d->hDC, rc.left + u * 3, (rc.top + rc.bottom) / 2 - u * 3, u); // 3~8칸
+        HGDIOBJ old = SelectObject(d->hDC, gFont);
+        SetBkMode(d->hDC, TRANSPARENT);
+        SetTextColor(d->hDC, (d->itemState & (ODS_GRAYED | ODS_DISABLED)) ? kDim : kText);
+        RECT tr{rc.left + gPx + u * 3, rc.top, rc.right - gPx, rc.bottom}; // 체크와 3칸 띄움
+        DrawTextW(d->hDC, it.text.c_str(), -1, &tr, DT_SINGLELINE | DT_VCENTER | DT_LEFT | DT_NOPREFIX);
+        if (it.popup) { // 하위 메뉴 화살표: 픽셀 ▶ (Windows 기본 화살표는 어두운 판에 안 보여 가린다)
+            const int ax = rc.right - gPx + u * 2, ay = (rc.top + rc.bottom) / 2;
+            HBRUSH b = CreateSolidBrush(kDim);
+            for (int k = 0; k < 4; ++k) { RECT q{ax + k * u, ay - (3 - k) * u, ax + (k + 1) * u, ay + (4 - k) * u}; FillRect(d->hDC, &q, b); }
+            DeleteObject(b);
+            ExcludeClipRect(d->hDC, rc.right - gPx, rc.top, rc.right, rc.bottom);
+        }
+        SelectObject(d->hDC, old);
+    }
+    *result = TRUE;
+    return true;
+}
+
 DmMenuCmd dm_show_context_menu(void* h, const DmMenuState& st) {
     HWND hwnd = static_cast<HWND>(h);
     HMENU menu = CreatePopupMenu();
@@ -126,8 +258,15 @@ DmMenuCmd dm_show_context_menu(void* h, const DmMenuState& st) {
     AppendMenuW(menu, MF_STRING, DM_MENU_STARTUP, ko ? L"Windows 시작 시 실행" : L"Start with Windows");
     CheckMenuItem(menu, DM_MENU_STARTUP, MF_BYCOMMAND | (st.startup ? MF_CHECKED : MF_UNCHECKED));
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    wchar_t keyLabel[96]; // 앞으로 불러오기 안내 (desktop_win32.cpp) — 단축키를 못 잡았으면 알림 영역 아이콘만
+    if (dm_hotkey_label()) std::swprintf(keyLabel, 96, ko ? L"불러오기: %ls · 알림 영역 아이콘" : L"Bring back: %ls · tray icon", dm_hotkey_label());
+    else std::swprintf(keyLabel, 96, ko ? L"불러오기: 알림 영역 아이콘 클릭" : L"Bring back: click the tray icon");
+    AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, keyLabel);
     AppendMenuW(menu, MF_STRING, DM_MENU_QUIT, ko ? L"종료" : L"Quit");
 
+    gItems.clear();
+    MenuFont(hwnd);
+    MakeOwnerDraw(menu);
     POINT p;
     GetCursorPos(&p);
     // NOACTIVATE 창은 SetForegroundWindow 가 실패하면 바깥 클릭으로 메뉴가 안 닫힌다.
@@ -141,5 +280,6 @@ DmMenuCmd dm_show_context_menu(void* h, const DmMenuState& st) {
     SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex);
     if (prev && prev != hwnd && IsWindow(prev)) SetForegroundWindow(prev); // 쓰던 창 포커스 복구
     DestroyMenu(menu);
+    gItems.clear();
     return static_cast<DmMenuCmd>(cmd);
 }

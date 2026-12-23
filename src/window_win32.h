@@ -61,6 +61,15 @@ bool dm_set_run_at_startup(bool on);
 // OS 표시 언어가 한국어인지 (툴팁 언어 선택, 기획안 6장)
 bool dm_os_is_korean();
 
+// 바탕화면 보기·앞으로 불러오기·알림 영역 (desktop_win32.cpp). start: 단축키를 잡고 아이콘을 단다 — 잡은 단축키 이름(없으면 nullptr)
+const wchar_t* dm_desktop_start(void* hwnd);
+void dm_desktop_stop(void* hwnd);
+const wchar_t* dm_hotkey_label();          // 우클릭 메뉴 안내용
+bool dm_take_summon();                     // 단축키나 알림 영역 아이콘으로 불렀다 (한 번 읽으면 지워짐)
+bool dm_take_tray_menu();                  // 알림 영역 아이콘을 오른쪽 클릭했다 → 메뉴를 연다
+void dm_bring_front(void* hwnd, bool topmost);
+bool dm_keep_on_desktop(void* hwnd, bool topmost); // 1초마다: 최소화됐거나 바탕화면이 막 앞으로 왔으면 다시 올린다
+
 // exe 안에 넣어 둔 픽셀 한글 글꼴(갈무리9, res/DeskMoss.rc.in 의 DM_FONT). 없으면 false (테스트 exe 등)
 bool dm_pixel_font(const unsigned char** data, int* size);
 

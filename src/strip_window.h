@@ -8,6 +8,8 @@ struct StripWindow {
     int fullscreenHits = 0; // 창 전환 순간의 오탐을 피하려고 2번 연속일 때만 숨긴다
     int relayout = 0;       // 남은 자리 다시 잡기 횟수
     double nextCheck = 0;
+    double forceUntil = 0;  // 불러온 뒤 이 시각까지는 전체화면 앱이 있어도 숨지 않는다
+    bool summoned = false;  // 방금 불렀다 — main 이 모스링 하트로 반긴다 (읽고 지운다)
 };
 
 // 1초마다 살핀다. savedX 는 사용자가 정한 가로 위치(잘리기 전 값) — 작은 화면에 잠깐 붙였다 돌아와도 제자리로 온다.

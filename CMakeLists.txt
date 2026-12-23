@@ -63,6 +63,7 @@ add_executable(DeskMoss WIN32
   src/main.cpp
   src/window_win32.cpp
   src/menu_win32.cpp
+  src/desktop_win32.cpp
   src/strip_window.cpp
   src/art.cpp
   src/art_decor.cpp

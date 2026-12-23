@@ -1,5 +1,6 @@
 // 루프와 프레임 단계 전환. raylib 만 쓴다 — Win32 는 window_win32.cpp · input_counter.cpp 에서만 (기획안 3장 R3).
 #include <cstdint>
+#include <utility>
 
 #include "achievements.h"
 #include "args.h"
@@ -72,6 +73,7 @@ int main(int argc, char** argv) {
     drag.offset = cfg.stripX;
     if (!args.hidden) {
         dm_make_tool_window(hwnd);
+        dm_desktop_start(hwnd); // 앞으로 불러오기 단축키 + 알림 영역 아이콘 (바탕화면 보기 대응은 strip_window)
         dm_move_window(hwnd, dm_strip_rect(art::W * gScale, art::H * gScale, &drag.offset), topmost);
     }
     dm_input_start(hwnd); // 실패해도 게임은 돈다 (기본 흐름 이슬만 생김)
@@ -159,8 +161,7 @@ int main(int argc, char** argv) {
     StripWindow strip;
 
     while (!WindowShouldClose()) {
-        // 0) 전체화면 앱이 덮었거나 잠겼으면 쉰다 (기획안 2장)
-        const bool paused = !args.hidden && strip_window_update(strip, hwnd, GetTime(), art::W * gScale, art::H * gScale,
+        const bool paused = !args.hidden && strip_window_update(strip, hwnd, GetTime(), art::W * gScale, art::H * gScale, // 전체화면·잠김이면 쉰다 (기획안 2장)
                                                                 drag, cfg.stripX, topmost);
 
         // 1) 클릭 통과: 커서 아래가 불투명할 때만 끈다. 상태가 바뀔 때만 호출
@@ -199,7 +200,9 @@ int main(int argc, char** argv) {
         int wantFps = hovering ? kHoverFps : (world_all_asleep(world) ? kAsleepFps : kIdleFps);
         if (wantFps != fps) SetTargetFPS(fps = wantFps);
 
-        if (!passthrough) {
+        const bool trayMenu = dm_take_tray_menu(); // 알림 영역 아이콘 오른쪽 클릭 → 같은 메뉴
+        if (std::exchange(strip.summoned, false)) for (int i = 0; i < static_cast<int>(world.moss.size()); ++i) world_pet(world, i);
+        if (!passthrough || trayMenu) {
             const bool pressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
             if (shop.open) {
                 const int themeBefore = kit.theme;
@@ -252,7 +255,7 @@ int main(int argc, char** argv) {
                 shop.open = false;
                 shop.armedDecor = -1;
                 bringSpecies = -1; // 데려오기 취소
-            } else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+            } else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) || trayMenu) {
                 DmMenuState menu;
                 menu.scale = gScale;
                 menu.topmost = topmost;
@@ -303,8 +306,7 @@ int main(int argc, char** argv) {
             saveGame();
         }
 
-        // 쓰다듬기: 모스링 위에서 좌우로 움직이면 하트 (기획안 5.4). 상점·배치·데려오기 중에는 안 한다.
-        // 어느 모스링인지는 따지지 않는다 — 겹쳐 있을 때 획이 끊기지 않게
+        // 쓰다듬기: 모스링 위에서 좌우로 움직이면 하트 (기획안 5.4). 상점·배치·데려오기 중엔 안 함, 겹쳐도 획이 안 끊기게 어느 모스링인지는 안 따짐
         const int petMoss = inside && !shop.open && shop.armedDecor < 0 && bringSpecies < 0 ? world_moss_at(world, ix, iy) : -1;
         world.gazeX = inside && !shop.open ? ix : -1;
         if (pet_update(petting, petMoss >= 0, ix, GetTime())) {
@@ -312,7 +314,6 @@ int main(int argc, char** argv) {
             ++eco.pets;
         }
 
-        // 2) 8Hz 로직: 입력 → 이슬 → 모스링
         if (paused) {
             dm_sleep_ms(1000); // 그리지 않는 동안 로직은 1초에 한 번 몰아서 돈다
             acc = 1.0;
@@ -351,7 +352,6 @@ int main(int argc, char** argv) {
         }
         if (GetTime() - lastSave >= 60) saveGame(); // 60초마다 — 강제 종료돼도 1분 안쪽만 잃는다
 
-        // 3) 그리기 (320×48 → 정수배 확대)
         if (paused) {
             PollInputEvents(); // EndDrawing 이 하던 창 메시지 처리만 한다
             continue;
@@ -387,6 +387,7 @@ int main(int argc, char** argv) {
         saveGame();
         if (saveFails > 0) saveGame();
     }
+    dm_desktop_stop(hwnd);
     steam_shutdown();
     shop_shutdown();
     art::accessories_unload();
