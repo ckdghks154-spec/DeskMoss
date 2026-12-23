@@ -1,6 +1,24 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T22:39:30+09:00",
+  "who": "sik8h",
+  "branch": "feat/mossling-habits",
+  "n": 2,
+  "areas": {
+   "문서": 3,
+   "코드": 10,
+   "대시보드": 2,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(shop): 꾹 눌러 연속 구매, 뽑기 결과를 등급 색으로 표시 (#74)",
+   "chore: main 의 연속 구매(#74)와 합침 — NOTES 두 항목 모두 유지"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/714bc74fd611...f4fd7ff54360",
+  "summary": "sik8h 님이 feat/mossling-habits 에 커밋 2개 — 파일 16개 (코드 10 · 문서 3 · 대시보드 2 · 테스트 1). feat(shop): 꾹 눌러 연속 구매, 뽑기 결과를 등급 색으로 표시 (#74) / chore: main 의 연속 구매(#74)와 합침 — NOTES 두 항목 모두 유지"
+ },
+ {
   "at": "2026-12-23T22:37:16+09:00",
   "who": "sik8h",
   "branch": "feat/collection-themes",
@@ -3350,20 +3368,5 @@ window.DESKMOSS_ACTIVITY = [
   ],
   "url": "https://github.com/marvelousjerry/desk-moss/compare/7c39e475f791...0c3ca7878ba1",
   "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 2개 (문서 1 · 대시보드 1). feat: 대시보드 작업 내역을 작업자별로 — 작업자 탭·카드(푸시·커밋·브랜치·영역)·PR 검토 링크 (#7)"
- },
- {
-  "at": "2026-12-21T23:39:10+09:00",
-  "who": "marvelousjerry",
-  "branch": "chore/activity-by-worker",
-  "n": 1,
-  "areas": {
-   "문서": 1,
-   "대시보드": 1
-  },
-  "titles": [
-   "feat: 대시보드 작업 내역을 작업자별로 — 작업자 탭·카드(푸시·커밋·브랜치·영역)·PR 검토 링크"
-  ],
-  "url": "https://github.com/marvelousjerry/desk-moss/commit/d58e513b4675",
-  "summary": "marvelousjerry 님이 chore/activity-by-worker 에 커밋 1개 — 파일 2개 (문서 1 · 대시보드 1). feat: 대시보드 작업 내역을 작업자별로 — 작업자 탭·카드(푸시·커밋·브랜치·영역)·PR 검토 링크"
  }
 ];
