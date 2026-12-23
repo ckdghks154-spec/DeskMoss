@@ -1,6 +1,20 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T15:32:51+09:00",
+  "who": "sik8h",
+  "branch": "chore/save-fuzz",
+  "n": 1,
+  "areas": {
+   "테스트": 1
+  },
+  "titles": [
+   "test(save): 함께한 시간 상한이 올라가도 무작위 검사가 맞게 판정하도록 고침"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/1319da4e45a0...91892afa0d2d",
+  "summary": "sik8h 님이 chore/save-fuzz 에 커밋 1개 — 파일 1개 (테스트 1). test(save): 함께한 시간 상한이 올라가도 무작위 검사가 맞게 판정하도록 고침"
+ },
+ {
   "at": "2026-12-23T15:21:32+09:00",
   "who": "sik8h",
   "branch": "fix/pre-release",
@@ -3338,17 +3352,5 @@ window.DESKMOSS_ACTIVITY = [
   ],
   "url": "https://github.com/marvelousjerry/desk-moss/compare/20a56e4445c2...4834507d6c93",
   "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 2개 (빌드·자동화 2). fix: 작업 요약이 바뀐 파일을 0개로 세던 문제 — git diff 로 직접 구함 (#4)"
- },
- {
-  "at": "2026-12-21T23:20:09+09:00",
-  "who": "marvelousjerry",
-  "branch": "fix/activity-files",
-  "n": 1,
-  "areas": {},
-  "titles": [
-   "fix: 작업 요약이 바뀐 파일을 0개로 세던 문제 — git diff 로 직접 구함"
-  ],
-  "url": "https://github.com/marvelousjerry/desk-moss/commit/eec1b682d80d",
-  "summary": "marvelousjerry 님이 fix/activity-files 에 커밋 1개 — 파일 0개 (). fix: 작업 요약이 바뀐 파일을 0개로 세던 문제 — git diff 로 직접 구함"
  }
 ];
