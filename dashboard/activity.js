@@ -1,6 +1,29 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T14:27:02+09:00",
+  "who": "sik8h",
+  "branch": "fix/visible-bugs",
+  "n": 8,
+  "areas": {
+   "문서": 3,
+   "코드": 15,
+   "테스트": 3
+  },
+  "titles": [
+   "fix(world): 이슬은 모스링이 닿는 곳에만 떨어지고 희귀 생물은 걸을 때 다리를 움직이게",
+   "fix(art): 꾸미기 장식이 얼굴을 가리지 않게, NEW·별 숫자가 밝은 배경에서도 보이게",
+   "fix(window): 짧은 클릭을 놓치지 않고, 최소화·두 번째 모니터에서도 띠가 제대로 있게",
+   "fix(shop): 장식 옮기기를 취소해도 제자리에 남게",
+   "fix(sound): 소리를 켜 둬도 PC 가 절전에 들어가게",
+   "fix(econ): 관리자 창 앞에서도 기본 이슬이 나오게",
+   "docs: 눈에 보이는 버그 수정 기록 추가",
+   "fix: 검토에서 나온 문제 다섯 가지 고치기"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/29012a30a673^...3751c19d3014",
+  "summary": "sik8h 님이 fix/visible-bugs 에 커밋 8개 — 파일 21개 (코드 15 · 문서 3 · 테스트 3). fix(world): 이슬은 모스링이 닿는 곳에만 떨어지고 희귀 생물은 걸을 때 다리를 움직이게 / fix(art): 꾸미기 장식이 얼굴을 가리지 않게, NEW·별 숫자가 밝은 배경에서도 보이게 / fix(window): 짧은 클릭을 놓치지 않고, 최소화·두 번째 모니터에서도 띠가 제대로 있게 / fix(shop): 장식 옮기기를 취소해도 제자리에 남게 / fix(sound): 소리를 켜 둬도 PC 가 절전에 들어가게 외 3개"
+ },
+ {
   "at": "2026-12-23T09:56:49+09:00",
   "who": "sik8h",
   "branch": "fix/real-run-dpi",
@@ -3319,17 +3342,5 @@ window.DESKMOSS_ACTIVITY = [
   ],
   "url": "https://github.com/marvelousjerry/desk-moss/compare/d42603c01bd1...6ec3c54ed831",
   "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 0개 (). feat: M3 — 입력 집계·이슬 생성·줍기·경제 (#3)"
- },
- {
-  "at": "2026-12-21T23:18:31+09:00",
-  "who": "marvelousjerry",
-  "branch": "main",
-  "n": 1,
-  "areas": {},
-  "titles": [
-   "docs: 기획안 R4 — 루프 점검 9건 반영 (입력 상한·마우스 정의·손잡이 위치·전체화면 판정·이슬 표시 상한·2FPS·테스트 의존 제거, 결정 대기 2건) (#2)"
-  ],
-  "url": "https://github.com/marvelousjerry/desk-moss/compare/e728f9b6b396...d42603c01bd1",
-  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 0개 (). docs: 기획안 R4 — 루프 점검 9건 반영 (입력 상한·마우스 정의·손잡이 위치·전체화면 판정·이슬 표시 상한·2FPS·테스트 의존 제거, 결정 대기 2건) (#2)"
  }
 ];
