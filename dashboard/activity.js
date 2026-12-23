@@ -1,6 +1,26 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T15:21:32+09:00",
+  "who": "sik8h",
+  "branch": "fix/pre-release",
+  "n": 4,
+  "areas": {
+   "문서": 7,
+   "코드": 27,
+   "기타": 1,
+   "테스트": 7
+  },
+  "titles": [
+   "fix(save): 모스링 종류 번호를 고정하고 장식 보유 비트를 32개로 늘림",
+   "fix(steam): 글자가 Steam 에서 고른 언어를 따르게",
+   "fix(gacha): 씨앗 주머니가 정원의 모스링을 바꾸지 않고 결과를 보여 주게",
+   "fix(gacha): 손님을 눌러도 뒤에 가린 모스링이 바뀌지 않게"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/6337a7e891c7^...c99a033af1a6",
+  "summary": "sik8h 님이 fix/pre-release 에 커밋 4개 — 파일 42개 (코드 27 · 문서 7 · 테스트 7 · 기타 1). fix(save): 모스링 종류 번호를 고정하고 장식 보유 비트를 32개로 늘림 / fix(steam): 글자가 Steam 에서 고른 언어를 따르게 / fix(gacha): 씨앗 주머니가 정원의 모스링을 바꾸지 않고 결과를 보여 주게 / fix(gacha): 손님을 눌러도 뒤에 가린 모스링이 바뀌지 않게"
+ },
+ {
   "at": "2026-12-23T14:27:02+09:00",
   "who": "sik8h",
   "branch": "fix/visible-bugs",
@@ -3330,17 +3350,5 @@ window.DESKMOSS_ACTIVITY = [
   ],
   "url": "https://github.com/marvelousjerry/desk-moss/commit/eec1b682d80d",
   "summary": "marvelousjerry 님이 fix/activity-files 에 커밋 1개 — 파일 0개 (). fix: 작업 요약이 바뀐 파일을 0개로 세던 문제 — git diff 로 직접 구함"
- },
- {
-  "at": "2026-12-21T23:18:36+09:00",
-  "who": "marvelousjerry",
-  "branch": "main",
-  "n": 1,
-  "areas": {},
-  "titles": [
-   "feat: M3 — 입력 집계·이슬 생성·줍기·경제 (#3)"
-  ],
-  "url": "https://github.com/marvelousjerry/desk-moss/compare/d42603c01bd1...6ec3c54ed831",
-  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 0개 (). feat: M3 — 입력 집계·이슬 생성·줍기·경제 (#3)"
  }
 ];
