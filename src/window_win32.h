@@ -61,6 +61,9 @@ bool dm_set_run_at_startup(bool on);
 // OS 표시 언어가 한국어인지 (툴팁 언어 선택, 기획안 6장)
 bool dm_os_is_korean();
 
+// exe 안에 넣어 둔 픽셀 한글 글꼴(갈무리9, res/DeskMoss.rc.in 의 DM_FONT). 없으면 false (테스트 exe 등)
+bool dm_pixel_font(const unsigned char** data, int* size);
+
 // 저장이 안 되고 있다고 알리는 경고 창. wait 면 닫을 때까지 멈추고, 아니면 창만 띄우고 게임은 계속 돈다
 void dm_warn_save(bool ko, bool wait);
 

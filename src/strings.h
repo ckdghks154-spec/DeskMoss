@@ -35,8 +35,8 @@ inline const char* tab(int t, bool ko) {
 }
 inline const char* tab_desc(int t, bool ko) {
     static const char* const k[2][kTabCount] = {
-        {"Expand · adopt · decorations", "Upgrades that make more dew", "Garden colors — click one you own to use it",
-         "Mossling outfits — click again to take off", "Duplicate mosslings turn into stardust — spend it here"},
+        {"Expand · adopt · decor", "Upgrades for more dew", "Garden colors — click to use",
+         "Outfits — click again to remove", "Dupes become stardust — spend it here"},
         {"넓히기 · 입양 · 장식", "이슬이 더 잘 모이는 업그레이드", "정원 색 — 가진 것을 누르면 바꿔요", "모스링 옷 — 쓴 걸 다시 누르면 벗어요",
          "중복 모스링이 별가루가 돼요 — 여기서 써요"}};
     return (t < 0 || t >= kTabCount) ? "" : k[ko ? 1 : 0][t];

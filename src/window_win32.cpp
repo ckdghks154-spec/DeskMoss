@@ -240,3 +240,15 @@ bool dm_session_locked() {
 void dm_sleep_ms(int ms) {
     Sleep(ms > 0 ? static_cast<DWORD>(ms) : 0);
 }
+
+bool dm_pixel_font(const unsigned char** data, int* size) {
+    HRSRC r = FindResourceW(nullptr, L"DM_FONT", MAKEINTRESOURCEW(10)); // 10 = RT_RCDATA
+    if (!r) return false;
+    HGLOBAL g = LoadResource(nullptr, r);
+    const DWORD n = SizeofResource(nullptr, r);
+    const void* p = g ? LockResource(g) : nullptr;
+    if (!p || n == 0) return false;
+    *data = static_cast<const unsigned char*>(p);
+    *size = static_cast<int>(n);
+    return true;
+}

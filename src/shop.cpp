@@ -1,6 +1,7 @@
 #include "shop.h"
 
 #include <cstdio>
+#include <cstring>
 
 #include <algorithm>
 #include <vector>
@@ -9,6 +10,7 @@
 #include "gacha.h"
 #include "raylib.h"
 #include "strings.h"
+#include "window_win32.h"
 
 static_assert(shop_layout::kItems == str::kItemCount, "상점 품목 수와 이름 표 수가 같아야 한다");
 static_assert(art::ICON_EXPAND == 0 && art::ICON_ADOPT == 1 && art::ICON_MUSH == 2 && art::ICON_GREENHOUSE == 9 &&
@@ -129,9 +131,16 @@ void ensure_font(int size) {
         }
     }
     if (cps.empty()) return;
-    // 한글은 raylib 기본 글꼴에 없다 → Windows 기본 한글 글꼴에서 필요한 글자만 (기획안 6장)
-    const char* path = gKo ? "C:/Windows/Fonts/malgun.ttf" : "C:/Windows/Fonts/segoeui.ttf";
-    gFont = LoadFontEx(path, size, cps.data(), static_cast<int>(cps.size()));
+    // 픽셀 그림에 맞춰 픽셀 한글 글꼴(갈무리9, exe 리소스)을 먼저 쓴다. 갈무리9 는 10px 격자로 그려져
+    // 10 의 정수배 크기로 구워야 또렷하다. 리소스가 없으면 Windows 기본 글꼴(기획안 6장)로
+    const unsigned char* ttf = nullptr;
+    int ttfSize = 0;
+    if (dm_pixel_font(&ttf, &ttfSize))
+        gFont = LoadFontFromMemory(".ttf", ttf, ttfSize, size, cps.data(), static_cast<int>(cps.size()));
+    if (gFont.texture.id == 0) {
+        const char* path = gKo ? "C:/Windows/Fonts/malgun.ttf" : "C:/Windows/Fonts/segoeui.ttf";
+        gFont = LoadFontEx(path, size * 9 / 10, cps.data(), static_cast<int>(cps.size()));
+    }
     if (gFont.texture.id == 0) gFont = Font{};
     else SetTextureFilter(gFont.texture, TEXTURE_FILTER_POINT);
 }
@@ -237,7 +246,7 @@ static void draw_result_line(const DrawLog& log, char* out, size_t size) {
 void shop_draw_text(const ShopState& s, const econ::State& eco, const Kit& kit, int scale) {
     using namespace shop_layout;
     if (!s.open) return;
-    const int size = 9 * scale;
+    const int size = 10 * scale; // 갈무리9 격자(10px)의 정수배
     ensure_font(size);
     if (gFont.texture.id == 0) return; // 글꼴이 없으면 설명만 생략 (아이콘·가격은 그대로)
     const int i = s.hoverItem < kTabItems[s.tab] ? s.hoverItem : -1;
@@ -267,7 +276,14 @@ void shop_draw_text(const ShopState& s, const econ::State& eco, const Kit& kit, 
     } else
         std::snprintf(line, sizeof line, "%s · %s", seed ? str::seed_name(gKo) : str::item(i, gKo),
                       seed ? str::seed_desc(gKo) : str::desc(i, gKo));
-    const Vector2 tw = MeasureTextEx(gFont, line, static_cast<float>(size), 0);
+    Vector2 tw = MeasureTextEx(gFont, line, static_cast<float>(size), 0);
+    // 설명 줄보다 길면 끝을 잘라 '..' — 픽셀 글꼴은 줄여 그리면 흐려지므로 크기는 그대로 둔다
+    const float maxW = static_cast<float>((art::W - kWalletX * 2 - 4) * scale);
+    for (size_t n = std::strlen(line); tw.x > maxW && n > 4;) {
+        do --n; while (n > 0 && (static_cast<unsigned char>(line[n]) & 0xC0) == 0x80); // UTF-8 글자 단위로
+        std::snprintf(line + n, sizeof line - n, "..");
+        tw = MeasureTextEx(gFont, line, static_cast<float>(size), 0);
+    }
     // 정수 좌표에 찍어야 글자가 또렷하다
     const int x = (art::W * scale - static_cast<int>(tw.x)) / 2;
     const int y = kBarY * scale + (kBarH * scale - static_cast<int>(tw.y)) / 2;
