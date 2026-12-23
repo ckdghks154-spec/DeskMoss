@@ -1,6 +1,29 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-24T00:38:34+09:00",
+  "who": "ckdghks154-spec",
+  "branch": "feat/strip-move-mode",
+  "n": 4,
+  "areas": {
+   "기타": 14,
+   "빌드·자동화": 23,
+   "문서": 14,
+   "코드": 61,
+   "대시보드": 3,
+   "아트": 21,
+   "테스트": 16
+  },
+  "titles": [
+   "feat(art): 전설·히든 등급 오라와 정원 등급 보너스, 반짝이는 정원 강화 (#82)",
+   "feat(ui): 상점 설명 줄을 픽셀 한글 글꼴 갈무리9 로 (#83)",
+   "feat(window): 바탕화면 보기에도 남기, 불러오기 단축키·알림 영역 아이콘, 픽셀 글꼴 우클릭 메뉴 (#84)",
+   "feat(window): 우클릭 메뉴에 위치 조정 모드 추가"
+  ],
+  "url": "https://github.com/ckdghks154-spec/DeskMoss/compare/ac4d2975c95e^...f18bdd22f932",
+  "summary": "ckdghks154-spec 님이 feat/strip-move-mode 에 커밋 4개 — 파일 152개 (코드 61 · 빌드·자동화 23 · 아트 21 · 테스트 16 · 기타 14 · 문서 14 · 대시보드 3). feat(art): 전설·히든 등급 오라와 정원 등급 보너스, 반짝이는 정원 강화 (#82) / feat(ui): 상점 설명 줄을 픽셀 한글 글꼴 갈무리9 로 (#83) / feat(window): 바탕화면 보기에도 남기, 불러오기 단축키·알림 영역 아이콘, 픽셀 글꼴 우클릭 메뉴 (#84) / feat(window): 우클릭 메뉴에 위치 조정 모드 추가"
+ },
+ {
   "at": "2026-12-23T23:50:57+09:00",
   "who": "ckdghks154-spec",
   "branch": "feat/shop-text-icon-v2",
