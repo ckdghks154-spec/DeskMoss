@@ -1,6 +1,23 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T22:37:16+09:00",
+  "who": "sik8h",
+  "branch": "feat/collection-themes",
+  "n": 1,
+  "areas": {
+   "문서": 7,
+   "코드": 29,
+   "기타": 1,
+   "테스트": 7
+  },
+  "titles": [
+   "feat(kit): 도감을 채우면 정원 색 네 가지가 열리게"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/ec8414a199c9",
+  "summary": "sik8h 님이 feat/collection-themes 에 커밋 1개 — 파일 44개 (코드 29 · 문서 7 · 테스트 7 · 기타 1). feat(kit): 도감을 채우면 정원 색 네 가지가 열리게"
+ },
+ {
   "at": "2026-12-23T22:37:03+09:00",
   "who": "sik8h",
   "branch": "feat/mossling-habits",
@@ -3348,19 +3365,5 @@ window.DESKMOSS_ACTIVITY = [
   ],
   "url": "https://github.com/marvelousjerry/desk-moss/commit/d58e513b4675",
   "summary": "marvelousjerry 님이 chore/activity-by-worker 에 커밋 1개 — 파일 2개 (문서 1 · 대시보드 1). feat: 대시보드 작업 내역을 작업자별로 — 작업자 탭·카드(푸시·커밋·브랜치·영역)·PR 검토 링크"
- },
- {
-  "at": "2026-12-21T23:30:55+09:00",
-  "who": "marvelousjerry",
-  "branch": "main",
-  "n": 1,
-  "areas": {
-   "문서": 1
-  },
-  "titles": [
-   "docs: 가격 산정 근거 — 기준점·한 장 순수익·판매량 시나리오·Steam 가격 규칙 (#6)"
-  ],
-  "url": "https://github.com/marvelousjerry/desk-moss/compare/c62e7b8e03c8...11c12b1f35c4",
-  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 1개 (문서 1). docs: 가격 산정 근거 — 기준점·한 장 순수익·판매량 시나리오·Steam 가격 규칙 (#6)"
  }
 ];
