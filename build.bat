@@ -7,6 +7,14 @@ if not defined VSDIR (echo Visual Studio 2022 not found. & exit /b 1)
 call "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
 rem Team sync: fetch latest main and merge it into this branch (tools/sync.cmake). Skip with: set DM_NO_SYNC=1
 if not defined DM_NO_SYNC cmake -P "%~dp0tools\sync.cmake"
+rem "build.bat dev" = developer build (max dew, separate save.dev.json). Never ship it.
+if /i "%~1"=="dev" (
+  cmake -S "%~dp0." -B "%~dp0build-dev" -G Ninja -DCMAKE_BUILD_TYPE=Release -DDESKMOSS_DEV=ON || exit /b 1
+  cmake --build "%~dp0build-dev" --target DeskMoss || exit /b 1
+  echo.
+  echo Done: %~dp0build-dev\DeskMoss-dev.exe
+  exit /b 0
+)
 cmake -S "%~dp0." -B "%~dp0build" -G Ninja -DCMAKE_BUILD_TYPE=Release || exit /b 1
 cmake --build "%~dp0build" || exit /b 1
 echo.

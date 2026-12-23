@@ -22,27 +22,33 @@ void FormatVersionLabel(wchar_t* out, size_t cap) {
     MultiByteToWideChar(CP_UTF8, 0, DM_GIT_SHA, -1, sha, 32);
     std::swprintf(out, cap, L"Desk Moss v%ls (%ls)", ver, sha);
 }
-// 꾸미기 하위 메뉴: 잠긴 항목은 회색 + 조건
-void AppendKitItem(HMENU m, bool ko, int id, const wchar_t* name, bool unlocked, long long need, bool checked) {
-    wchar_t label[64];
-    if (unlocked) std::swprintf(label, 64, L"%ls", name);
-    else std::swprintf(label, 64, ko ? L"%ls — 이슬 %lld 모으면" : L"%ls — collect %lld dew", name, need);
-    AppendMenuW(m, MF_STRING | (unlocked ? 0 : MF_GRAYED) | (checked ? MF_CHECKED : 0), id, label);
+// 꾸미기 하위 메뉴: 안 가진 항목은 회색 + 상점 가격 (사는 곳은 상점 '테마'·'액세서리' 탭)
+void AppendKitItem(HMENU m, bool ko, int id, const wchar_t* name, bool owned, long long price, bool checked) {
+    wchar_t label[80];
+    if (owned) std::swprintf(label, 80, L"%ls", name);
+    else std::swprintf(label, 80, ko ? L"%ls — 상점에서 이슬 %lld" : L"%ls — %lld dew in the shop", name, price);
+    AppendMenuW(m, MF_STRING | (owned ? 0 : MF_GRAYED) | (checked ? MF_CHECKED : 0), id, label);
 }
 
 HMENU BuildKitMenu(const DmMenuState& st, bool ko) {
-    static const wchar_t* const kThemes[2][kThemeCount] = {{L"Green (default)", L"Autumn leaves", L"Cherry blossom", L"Winter snow"},
-                                                         {L"초록 (기본)", L"가을 단풍", L"벚꽃", L"겨울 눈"}};
-    static const wchar_t* const kAccs[2][kAccCount] = {{L"Scarf", L"Bow tie", L"Flower garland", L"Bell", L"Star badge", L"Little bag"},
-                                                     {L"목도리", L"나비넥타이", L"꽃목걸이", L"방울", L"별 배지", L"작은 가방"}};
+    static const wchar_t* const kThemes[2][kThemeCount] = {
+        {L"Green (default)", L"Autumn leaves", L"Cherry blossom", L"Winter snow", L"Summer sea", L"Sunset", L"Lavender", L"Golden moss"},
+        {L"초록 (기본)", L"가을 단풍", L"벚꽃", L"겨울 눈", L"여름 바다", L"노을", L"라벤더", L"황금 이끼"}};
+    static const wchar_t* const kAccs[2][kAccCount] = {
+        {L"Scarf", L"Bow tie", L"Flower garland", L"Bell", L"Star badge", L"Little bag", L"Leaf cape", L"Pearl necklace",
+         L"Striped scarf", L"Heart badge"},
+        {L"목도리", L"나비넥타이", L"꽃목걸이", L"방울", L"별 배지", L"작은 가방", L"잎 망토", L"진주 목걸이", L"줄무늬 목도리",
+         L"하트 배지"}};
     HMENU kit = CreatePopupMenu(), theme = CreatePopupMenu(), acc = CreatePopupMenu();
+    const Kit& k = st.kit;
     for (int t = 0; t < kThemeCount; ++t)
-        AppendKitItem(theme, ko, DM_MENU_THEME_0 + t, kThemes[ko][t], kit_theme_unlocked(t, st.totalDew), kThemeUnlock[t], st.theme == t);
-    AppendKitItem(acc, ko, DM_MENU_ACC_NONE, ko ? L"없음" : L"None", true, 0, st.accessory == kAccNone);
+        AppendKitItem(theme, ko, DM_MENU_THEME_0 + t, kThemes[ko][t], kit_theme_owned(k, t), kThemePrice[t], k.theme == t);
+    AppendKitItem(acc, ko, DM_MENU_ACC_NONE, ko ? L"없음" : L"None", true, 0, k.accessory == kAccNone);
     for (int a = 0; a < kAccCount; ++a)
-        AppendKitItem(acc, ko, DM_MENU_ACC_0 + a, kAccs[ko][a], kit_acc_unlocked(a, st.totalDew), kAccUnlock[a], st.accessory == a);
-    AppendKitItem(acc, ko, DM_MENU_ACC_0 + kAccMixed, ko ? L"골고루 (모스링마다 다르게)" : L"Mixed (one each)", kit_acc_unlocked(0, st.totalDew), kAccUnlock[0],
-                  st.accessory == kAccMixed);
+        AppendKitItem(acc, ko, DM_MENU_ACC_0 + a, kAccs[ko][a], kit_acc_owned(k, a), kAccPrice[a], k.accessory == a);
+    const bool any = kit_acc_owned_count(k) > 0;
+    AppendMenuW(acc, MF_STRING | (any ? 0 : MF_GRAYED) | (k.accessory == kAccMixed ? MF_CHECKED : 0), DM_MENU_ACC_0 + kAccMixed,
+                ko ? L"골고루 (가진 것을 모스링마다 다르게)" : L"Mixed (one each of what you own)");
     AppendMenuW(kit, MF_POPUP, reinterpret_cast<UINT_PTR>(theme), ko ? L"색 테마" : L"Color theme");
     AppendMenuW(kit, MF_POPUP, reinterpret_cast<UINT_PTR>(acc), ko ? L"모스링 꾸미기" : L"Mossling outfit");
     return kit; // 상위 메뉴를 DestroyMenu 하면 하위도 함께 지워진다

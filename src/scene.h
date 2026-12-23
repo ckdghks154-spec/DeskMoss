@@ -27,8 +27,9 @@ struct SnapshotArgs {
     const char* species = nullptr; // "20,30,35" — 처음 모스링을 그 종류로 바꾼다
     double growHours = 0;          // 함께 자란 시간 (5·20 이면 새잎·꽃)
     bool decor = false;            // 장식 8종을 고르게 놓는다
-    int theme = 0;                 // 꾸미기 색 테마 0~3
-    int accessory = -1;            // kAccNone(-1) · 0~5 · kAccMixed
+    int theme = 0;                 // 꾸미기 색 테마 0~7
+    int accessory = -1;            // kAccNone(-1) · 0~9 · kAccMixed
+    int shopTab = 0;              // 상점 탭 0 정원 · 1 성장 · 2 테마 · 3 액세서리 (--shop-tab=N)
     int shop = -2;                // -1 상점을 연 모습, 0~9 그 품목을 가리킴, 10 상점 버튼
     int pulls = 0;                // 상점에서 씨앗 주머니를 N번 뽑은 결과 줄
     bool korean = true;           // 설명 글자 언어

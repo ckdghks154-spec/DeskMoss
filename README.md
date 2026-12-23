@@ -127,6 +127,10 @@ Next Fest(6월)를 기다리지 않고 바로 출시한다.
   **미검증:** 마우스 조작 전부(메뉴·상점·쓰다듬기·끌기), 실제 전체화면 게임, 모니터 두 대, `-DSTEAM=ON` 빌드(SDK 필요).
 - **꾹 눌러 연속 구매 (2026-12-23):** 넓히기·입양·씨앗 주머니, 결과는 상점 아래 줄에 등급 색으로. 판정 `src/shop_input.cpp`, 시간 `src/shop_hold.h`.
   **검증:** `test_shop`(30FPS 로 누르는 상황 모의), 결과 줄 스냅샷(`--shop=1 --pulls=N`), `real_run_test` 9/9. **미검증:** 실제 마우스로 누르는 느낌.
-- **끝까지 사 보는 확인용:** `tools\play_rich.bat` (`--rich`, 이슬 무제한). 저장하지 않고 진짜 세이브도 안 건드린다.
+- **경제 개편 v0.5.0 (2026-12-23, `docs/design/economy-v2.md`):** 시작 이슬·수급 상향, 성장 업그레이드 5종, 꾸미기 구매(테마 8·액세서리 10), 상점 탭 4개.
+  **검증:** 테스트 15종, `real_run_test` 9/9, 4탭 스냅샷. **미검증:** 며칠 실제로 써 본 체감(수치는 `tools/econ_sim.py` 기준).
+  **겹침:** sik8h #76(도감으로 테마 해금)·#72(세이브 형식)와 `kit.h`·`save.cpp` 가 겹친다 — 병합 전 맞춰야 함.
+- **개발자 전용:** `tools\play_dev.bat` (`build.bat dev` → `build-dev\DeskMoss-dev.exe`). 이슬 늘 가득, `save.dev.json` 에 따로 저장, 진짜 세이브 안 건드림.
+  CI·릴리스 exe 에는 안 들어간다(`DESKMOSS_DEV` 기본 OFF). `play_rich.bat` 은 같은 것을 부르는 옛 이름.
 - **다음:** 사람 손 확인(`docs/business/owner-todo.md`) → App ID 받으면 Steam 빌드 → 1.0 태그.
   메모리 목표 80MB·가격 $3.99 는 확정(대시보드 결정 탭). 디자인 다듬기는 "어디가 아쉬운지" 구체화 대기.

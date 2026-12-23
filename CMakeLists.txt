@@ -101,6 +101,14 @@ if(MSVC)
   target_compile_options(DeskMoss PRIVATE /W4 /utf-8)
 endif()
 
+# 개발자 빌드 (이슬 가득 + save.dev.json 에 따로 저장, 화면 왼쪽 위 DEV): 기본은 끔 — CI·릴리스 exe 에는 들어가지 않는다.
+# 켜려면 build.bat dev (build-dev\DeskMoss-dev.exe) 또는 -DDESKMOSS_DEV=ON
+option(DESKMOSS_DEV "개발자 전용 빌드 (배포 금지)" OFF)
+if(DESKMOSS_DEV)
+  target_compile_definitions(DeskMoss PRIVATE DM_DEV=1)
+  set_target_properties(DeskMoss PROPERTIES OUTPUT_NAME DeskMoss-dev)
+endif()
+
 # Steam (기획안 8장): 기본은 끔. 켜려면 -DSTEAM=ON -DSTEAMWORKS_SDK=<Steamworks SDK 의 sdk 폴더>
 option(STEAM "Steamworks 연동 (SDK 필요)" OFF)
 set(STEAMWORKS_SDK "" CACHE PATH "Steamworks SDK 의 sdk 폴더 (public/steam/steam_api.h 가 있는 곳)")

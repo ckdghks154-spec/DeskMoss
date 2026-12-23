@@ -160,7 +160,7 @@ int world_tick(World& w, bool sleepy) {
     return picked;
 }
 
-void world_draw(const World& w, int tick, const Kit* kit, long long totalDew, const unsigned char* stars) {
+void world_draw(const World& w, int tick, const Kit* kit, long long /*totalDew: 예전 해금 기준, 지금은 안 씀*/, const unsigned char* stars) {
     for (const Dew& d : w.dews) {
         bool twinkle = d.lift == 0 && ((tick + d.x) % 12) < 2;
         art::draw_on_ground(twinkle ? art::DEW_T : art::DEW, d.x, d.lift);
@@ -179,7 +179,7 @@ void world_draw(const World& w, int tick, const Kit* kit, long long totalDew, co
             art::draw_species_head(m.species, m.x, lift, look.sq, m.dir < 0, tick);
         }
         art::draw_growth(growth_stage(m.togetherSec), m.x, m.dir < 0);
-        if (kit) art::draw_accessory(kit_acc_for(*kit, static_cast<int>(i), totalDew), m.x, lift, m.dir < 0);
+        if (kit) art::draw_accessory(kit_acc_for(*kit, static_cast<int>(i)), m.x, lift, m.dir < 0);
         if (stars) art::draw_star_aura(stars[m.species], m.x, lift, tick + static_cast<int>(i) * 7);
         if (m.badgeT > 0) art::draw_badge(m.badgeNew, m.badgeStars, m.x, lift);
         if (m.st == MState::Sleep)

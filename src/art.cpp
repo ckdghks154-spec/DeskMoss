@@ -79,6 +79,16 @@ void buildIcons() {
     gIcons[ICON_SEED].pix = bake(spr::ICON_SEED, {Key{'b', mLi}, Key{'c', wood}, Key{'C', woodHi}, Key{'d', woodSh}}, woodOl);
     gIcons[ICON_CHECK].pix = bake(spr::ICON_CHECK, {Key{'g', check}}, uiOl);
     gIcons[ICON_CLOSE].pix = bake(spr::ICON_CLOSE, {Key{'X', ui}}, uiOl);
+    gIcons[ICON_TAB_GARDEN].pix = bake(spr::ICON_TAB_GARDEN, {Key{'g', mLi}, Key{'d', wood}}, uiOl);
+    gIcons[ICON_TAB_GROW].pix = bake(spr::ICON_TAB_GROW, {Key{'a', check}}, uiOl);
+    gIcons[ICON_TAB_THEME].pix = bake(spr::ICON_TAB_THEME, {Key{'r', cap}, Key{'y', coin}, Key{'g', mLi}, Key{'b', water}}, uiOl);
+    gIcons[ICON_TAB_ACC].pix = bake(spr::ICON_TAB_ACC, {Key{'b', water}, Key{'B', waterOl}}, uiOl);
+    {
+        const Key keys[] = {Key{'d', water}, Key{'k', stoneSh}, Key{'K', stone}, Key{'w', glassHi}, Key{'p', check},
+                            Key{'W', waterHi}, Key{'c', wood},   Key{'C', woodHi}, Key{'h', heart}};
+        for (int i = 0; i < 5; ++i)
+            gIcons[ICON_UPG_0 + i].pix = bake(spr::ICON_UPG[i], 7, keys, static_cast<int>(sizeof keys / sizeof keys[0]), uiOl);
+    }
     for (int k = 0; k < 8; ++k)
         if (k != 6) gIcons[ICON_MUSH + k].pix = bake_decor(k, 0); // 풍차 상점 아이콘은 따로 굽는다
     gIcons[ICON_WINDMILL].pix = bake(spr::DECOR_WINDMILL, {Key{'B', blade}, Key{'b', bladeSh}, Key{'H', cap},
@@ -252,6 +262,21 @@ void draw_icon(Icon ic, int cx, int cy) {
     if (ic < 0 || ic >= ICON_COUNT) return;
     const Spr& s = gIcons[ic];
     blit(s, cx - s.pix.w / 2, cy - s.pix.h / 2, false);
+}
+
+void draw_theme_swatch(int theme, int cx, int cy) {
+    using namespace pal;
+    // 작은 이끼 언덕: 위가 밝고 아래가 어둡다. 판 위 UI 라 밤에도 어둡게 하지 않는다
+    const int x = cx - 6, y = cy - 4;
+    DrawRectangle(x + 3, y, 7, 1, themed(mOl, theme));
+    DrawRectangle(x + 1, y + 1, 11, 1, themed(mOl, theme));
+    DrawRectangle(x, y + 2, 13, 7, themed(mOl, theme));
+    DrawRectangle(x + 3, y + 1, 7, 2, themed(mHi, theme));
+    DrawRectangle(x + 1, y + 3, 11, 2, themed(mLi, theme));
+    DrawRectangle(x + 1, y + 5, 11, 2, themed(mMid, theme));
+    DrawRectangle(x + 1, y + 7, 11, 1, themed(mDk, theme));
+    DrawPixel(x + 4, y + 2, themed(clover, theme));
+    DrawPixel(x + 8, y + 4, themed(clover, theme));
 }
 
 } // namespace art

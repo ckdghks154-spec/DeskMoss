@@ -1,3 +1,3 @@
 @echo off
-rem Unlimited dew test run: buy everything, nothing is saved (your real save is untouched).
-start "" "%~dp0..\build\DeskMoss.exe" --rich --grow=20
+rem Old name kept for habit: same as play_dev.bat (developer build, saves to save.dev.json).
+call "%~dp0play_dev.bat"

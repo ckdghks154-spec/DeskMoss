@@ -30,7 +30,8 @@ enum Decor : int { kMushroom, kPebble, kLantern, kPuddle, kFern, kBench, kWindmi
 constexpr double kGreenhouseDiscount = 0.9; // 유리 온실: 넓히기·입양 10% 할인
 
 // 놓인 장식으로 경제 효과를 만든다. night: 19~6시 (등불은 밤에 켜져 있을 때만)
-econ::Perks garden_perks(const Garden& g, bool night);
+// upg 를 주면 성장 업그레이드도 더한다 (econ::apply_upgrades)
+econ::Perks garden_perks(const Garden& g, bool night, const int (*upg)[econ::kUpgCount] = nullptr);
 
 enum class Buy : uint8_t { Ok, NoDew, Maxed, Owned, NoSpace, BadKind };
 

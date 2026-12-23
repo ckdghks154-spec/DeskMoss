@@ -17,6 +17,7 @@
 #include "shop.h"
 #include "sound.h"
 #include "steam_adapter.h"
+#include "strings.h"
 #include "strip_window.h"
 #include "window_win32.h"
 #include "world.h"
@@ -46,11 +47,12 @@ int main(int argc, char** argv) {
 
     // 저장 (M5). 개발용 인자로 띄운 실행은 진짜 세이브를 읽지도 쓰지도 않는다 (--demo 는 공짜 이슬)
     const bool devRun = args.dev;
-    if (!devRun && !save_single_instance()) return 0; // 이미 켜져 있으면 조용히 끝낸다
+    // 개발자 빌드는 다른 이름으로 하나만 — 진짜 게임과 같이 켜 둘 수 있다 (파일이 달라 서로 덮지 않는다)
+    if (!devRun && !save_single_instance(kDevBuild ? L"Local\\DeskMoss.DevInstance" : L"Local\\DeskMoss.Instance")) return 0;
     SaveSlot gameSlot, setSlot;
     if (!devRun) {
-        gameSlot = save_slot(L"save.json");
-        setSlot = save_slot(L"settings.local.json");
+        gameSlot = save_slot(kDevBuild ? L"save.dev.json" : L"save.json");
+        setSlot = save_slot(kDevBuild ? L"settings.dev.json" : L"settings.local.json");
     }
     Settings cfg;
     slot_load_settings(setSlot, cfg);
@@ -81,13 +83,13 @@ int main(int argc, char** argv) {
     Kit& kit = ms.kit;
     gacha::Collection& dex = ms.dex;
     dex.rng = static_cast<uint32_t>(std::time(nullptr)) | 1u;
-    slot_load_game(gameSlot, eco, garden, ms); // 없거나 깨졌으면 .bak, 둘 다 안 되면 새로 시작
+    if (slot_load_game(gameSlot, eco, garden, ms) == Load::Fresh) eco.dew = econ::kStartDew; // 없거나 깨졌으면 .bak, 둘 다 안 되면 새로 시작
     if (!steam_init()) TraceLog(LOG_INFO, "Steam 없이 실행"); // Steam 빌드가 아니거나 Steam 이 꺼져 있음
     auto announce = [](uint32_t bits) {
         for (int a = 0; a < ACH_COUNT; ++a)
             if (bits >> a & 1u) steam_unlock(ach_id(a));
     };
-    if (!devRun) announce(eco.achDone); // Steam 이 꺼져 있을 때 달성한 것도 다시 알린다 (이미 된 것은 어댑터가 거른다)
+    if (!devRun && !kDevBuild) announce(eco.achDone); // Steam 이 꺼져 있을 때 달성한 것도 다시 알린다 (이미 된 것은 어댑터가 거른다)
 
     RenderTexture2D canvas = LoadRenderTexture(art::W, art::H);
     SetTextureFilter(canvas.texture, TEXTURE_FILTER_POINT);
@@ -198,8 +200,10 @@ int main(int argc, char** argv) {
         if (!passthrough) {
             const bool pressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
             if (shop.open) {
-                if (shop_input(shop, eco, garden, ix, iy, pressed, IsMouseButtonDown(MOUSE_BUTTON_LEFT), GetTime())) {
+                const int themeBefore = kit.theme;
+                if (shop_input(shop, eco, garden, kit, ix, iy, pressed, IsMouseButtonDown(MOUSE_BUTTON_LEFT), GetTime())) {
                     art::set_garden_width(garden.width()); // 넓히기를 샀으면 이끼 바닥을 다시 굽는다
+                    if (kit.theme != themeBefore) art::set_theme(kit.theme); // 테마를 사거나 바꿨다
                     while (static_cast<int>(world.moss.size()) < baseMoss + garden.boughtAdopt &&
                            static_cast<int>(world.moss.size()) < econ::kMaxMosslings)
                         drawSeed(true); // 입양했으면 뽑아서 1마리 추가
@@ -231,11 +235,11 @@ int main(int argc, char** argv) {
                     int i = world_dew_at(world, ix, iy);
                     const int decor = i < 0 ? decor_at(garden, ix, iy) : -1;
                     if (i >= 0) {
-                        bool bonus = econ::on_click_dew(eco, GetTime(), garden_perks(garden, night));
+                        bool bonus = econ::on_click_dew(eco, GetTime(), garden_perks(garden, night, &eco.upg));
                         world_pop_dew(world, i, bonus);
                         sound::play_pick();
                     } else if (decor >= 0 &&
-                               decor_click(decor, eco, garden, world, fx, GetTime(), garden_perks(garden, night))) {
+                               decor_click(decor, eco, garden, world, fx, GetTime(), garden_perks(garden, night, &eco.upg))) {
                         sound::play_pick(); // 장식 반응 (버섯 +1 · 등불 · 웅덩이 수확 · 의자 하트)
                     }
                 }
@@ -251,9 +255,7 @@ int main(int argc, char** argv) {
                 menu.topmost = topmost;
                 menu.sound = sound::enabled();
                 menu.startup = dm_is_run_at_startup();
-                menu.theme = kit.theme;
-                menu.accessory = kit.accessory;
-                menu.totalDew = eco.totalDew;
+                menu.kit = kit;
                 menu.stars = dex.stars;
                 const DmMenuCmd cmd = dm_show_context_menu(hwnd, menu);
                 if (cmd == DM_MENU_QUIT) break;
@@ -320,11 +322,15 @@ int main(int argc, char** argv) {
             art::grow_tick();
             double now = GetTime();
             int n = (int)world.moss.size();
-            const econ::Perks perks = garden_perks(garden, night); // 놓인 장식 효과
+            const econ::Perks perks = garden_perks(garden, night, &eco.upg); // 놓인 장식 효과
             int drops = econ::on_inputs(eco, dm_input_take(), now, DayKey(), n, perks);
             drops += econ::on_time(eco, kTick, now, n, perks);
             if (args.demo && tick % 16 == 0) { ++drops; ++eco.dew; }
+#ifdef DM_DEV
             if (args.rich && eco.dew < 1000000) eco.dew = eco.totalDew = 9999999;
+#endif
+            if constexpr (kDevBuild) // 개발자 빌드: 이슬 늘 가득 (누적 통계는 그대로)
+                if (!devRun && eco.dew < kDevDew) eco.dew = kDevDew;
             world_add_drops(world, drops);
             const int picked = world_tick(world, sleepy);
             if (picked > 0 && !paused) sound::play_pick();
@@ -335,7 +341,7 @@ int main(int argc, char** argv) {
             ach_on_time(eco, kTick, night && !args.force, garden); // --night 로 고정한 밤은 세지 않는다
             if (const uint32_t got = ach_check(eco, garden)) {
                 eco.achDone |= got;
-                if (!devRun) announce(got);
+                if (!devRun && !kDevBuild) announce(got);
             }
         }
         if (GetTime() - lastSave >= 60) saveGame(); // 60초마다 — 강제 종료돼도 1분 안쪽만 잃는다
@@ -348,13 +354,14 @@ int main(int argc, char** argv) {
         BeginTextureMode(canvas);
         ClearBackground(BLANK);
         scene_draw(world, eco.dew, tick, gMask, &garden, &fx, eco.puddle, &kit, eco.totalDew, dex.stars);
-        if (shop.open) shop_draw(shop, eco, garden);
+        if (shop.open) shop_draw(shop, eco, garden, kit);
         else if (shop.armedDecor >= 0) shop_draw_placement(shop, garden, tick);
         else if (bringSpecies >= 0 && inside) { // 데려오기: 가리킨 모스링에 깜빡이는 칸
             const int i = world_moss_at(world, ix, iy);
             if (i >= 0) art::draw_placement_cursor(world.moss[i].x + 2, tick, true);
         }
         else if (showShopButton) shop_draw_button(shop);
+        else if (!inside) shop_draw_nudge(eco, garden, tick); // 살 수 있는 게 있으면 상점 자리에 작은 불빛
         EndTextureMode();
 
         BeginDrawing();
@@ -362,7 +369,8 @@ int main(int argc, char** argv) {
         DrawTexturePro(canvas.texture, Rectangle{0, 0, art::W, -art::H}, // RenderTexture 는 위아래가 뒤집혀 있음
                        Rectangle{0, 0, static_cast<float>(art::W * gScale), static_cast<float>(art::H * gScale)},
                        Vector2{0, 0}, 0, WHITE);
-        shop_draw_text(shop, gScale);
+        shop_draw_text(shop, eco, kit, gScale);
+        if constexpr (kDevBuild) DrawText(str::dev_label(), 2, 2, 10, Color{255, 120, 120, 200}); // 개발자 빌드 표시 (배포본엔 없음)
         EndDrawing();
     }
     dm_on_session_end(nullptr); // 아래에서 상태를 정리하므로 더 부르지 않게

@@ -12,8 +12,9 @@
 
 static_assert(shop_layout::kItems == str::kItemCount, "상점 품목 수와 이름 표 수가 같아야 한다");
 static_assert(art::ICON_EXPAND == 0 && art::ICON_ADOPT == 1 && art::ICON_MUSH == 2 && art::ICON_GREENHOUSE == 9 &&
-                  art::ICON_SHOP == 10,
-              "상점 아이콘 순서 = 품목 순서 (넓히기·입양·장식 8종)");
+                  art::ICON_SHOP == 10 && art::ICON_UPG_LAST - art::ICON_UPG_0 + 1 == econ::kUpgCount &&
+                  art::ICON_TAB_ACC - art::ICON_TAB_GARDEN + 1 == shop_layout::kTabCount,
+              "상점 아이콘 순서 = 품목 순서 (넓히기·입양·장식 8종), 탭·업그레이드 수와 아이콘 수가 같아야 한다");
 
 namespace {
 bool gKo = true;
@@ -25,27 +26,50 @@ constexpr Color kTierText[4] = {{190, 232, 150, 255}, {112, 224, 214, 255}, {255
 
 struct ItemInfo {
     long long price = 0;
-    bool available = false; // 지금 살 수 있거나(배치 가능) 옮길 수 있다
-    bool badge = false;     // 최대·보유 표시(체크)를 붙인다
+    bool available = false; // 지금 살 수 있거나(배치 가능) 옮기거나 쓸 수 있다
+    bool badge = false;     // 체크 표시: 최대·보유(정원) · 쓰는 중(테마·액세서리)
+    bool owned = false;     // 가격 대신 표시 (테마·액세서리는 가진 것, 성장은 최대)
+    int level = -1;         // 성장: 지금 단계
 };
 
-ItemInfo item_info(int i, const econ::State& eco, const Garden& g) {
+ItemInfo item_info(int tab, int i, const econ::State& eco, const Garden& g, const Kit& kit) {
     ItemInfo inf;
+    if (tab == shop_layout::kTabGrow) {
+        inf.level = eco.upg[i];
+        inf.price = static_cast<long long>(econ::price_upgrade(i, eco.upg[i]));
+        inf.owned = inf.badge = inf.price < 0;
+        inf.available = !inf.owned && eco.dew >= inf.price;
+        return inf;
+    }
+    if (tab == shop_layout::kTabTheme) {
+        inf.price = static_cast<long long>(kThemePrice[i]);
+        inf.owned = kit_theme_owned(kit, i);
+        inf.badge = kit.theme == i;
+        inf.available = inf.owned || eco.dew >= inf.price;
+        return inf;
+    }
+    if (tab == shop_layout::kTabAcc) {
+        inf.price = static_cast<long long>(kAccPrice[i]);
+        inf.owned = kit_acc_owned(kit, i);
+        inf.badge = inf.owned && kit.accessory == i;
+        inf.available = inf.owned || eco.dew >= inf.price;
+        return inf;
+    }
     if (i == 0) {
         inf.price = static_cast<long long>(garden_price_expand(g));
-        inf.badge = g.boughtExpand >= econ::kMaxExpand;
+        inf.owned = inf.badge = g.boughtExpand >= econ::kMaxExpand;
         inf.available = !inf.badge && eco.dew >= inf.price;
     } else if (i == 1 && g.boughtAdopt >= econ::kMaxAdopt) { // 씨앗 주머니
         inf.price = gacha::kSeedBagPrice;
         inf.available = eco.dew >= inf.price;
     } else if (i == 1) {
         inf.price = static_cast<long long>(garden_price_adopt(g));
-        inf.badge = g.boughtAdopt >= econ::kMaxAdopt;
+        inf.owned = inf.badge = g.boughtAdopt >= econ::kMaxAdopt;
         inf.available = !inf.badge && eco.dew >= inf.price;
     } else {
         int k = i - 2;
         inf.price = static_cast<long long>(econ::price_decor(k));
-        inf.badge = g.has_decor(k);
+        inf.owned = inf.badge = g.has_decor(k);
         if (inf.badge) inf.available = g.is_placed(k) || garden_free_cell(g) >= 0; // 집어 옮기거나 놓기
         else inf.available = garden_free_cell(g) >= 0 && eco.dew >= inf.price;
     }
@@ -60,11 +84,22 @@ void ensure_font(int size) {
     gFontSize = size;
     // 품목 이름에 쓰이는 글자 코드포인트만 모아 온다 (한글 전체를 불러오면 메모리를 많이 쓴다)
     std::vector<int> cps;
-    std::vector<const char*> texts = {" · ", str::shop_hint(gKo), str::seed_name(gKo), str::seed_desc(gKo)};
+    std::vector<const char*> texts = {" · ", str::shop_hint(gKo), str::seed_name(gKo), str::seed_desc(gKo), str::in_use(gKo),
+                                      str::tap_to_use(gKo), str::level_fmt(gKo), str::buy_to_use(gKo)};
     for (int i = 0; i < str::kItemCount; ++i) {
         texts.push_back(str::item(i, gKo));
         texts.push_back(str::desc(i, gKo));
     }
+    for (int t = 0; t < str::kTabCount; ++t) {
+        texts.push_back(str::tab(t, gKo));
+        texts.push_back(str::tab_desc(t, gKo));
+    }
+    for (int i = 0; i < econ::kUpgCount; ++i) {
+        texts.push_back(str::upg(i, gKo));
+        texts.push_back(str::upg_desc(i, gKo));
+    }
+    for (int t = 0; t < kThemeCount; ++t) texts.push_back(str::theme_name(t, gKo));
+    for (int a = 0; a < kAccCount; ++a) texts.push_back(str::acc_name(a, gKo));
     texts.push_back(str::draw_glyphs(gKo)); // 뽑기 결과 줄: 숫자·등급·종류 이름
     for (int t = 0; t < 4; ++t) texts.push_back(str::tier(t, gKo));
     for (int sp = 0; sp < gacha::kSpecies; ++sp) texts.push_back(gacha::name(sp, gKo));
@@ -113,28 +148,48 @@ static void centered_number(long long n, int cx, int y, bool dim) {
     art::draw_number(n, cx - (len * 4 - 1) / 2, y, dim);
 }
 
-void shop_draw(const ShopState& s, const econ::State& eco, const Garden& g) {
+void shop_draw(const ShopState& s, const econ::State& eco, const Garden& g, const Kit& kit) {
     using namespace shop_layout;
     constexpr int kIconY = kCellY + 11, kPriceY = kCellY + 23;
     art::draw_plate(0, 0, art::W, art::H, art::PLATE_PANEL);
-    // 가진 이슬 — 패널이 정원의 이슬 표시를 덮으므로 여기에 다시 보여 준다
-    art::draw_plate(kWalletX, kCellY, kWalletW, kCellH, art::PLATE_BAR);
-    art::draw(art::DEW, kWalletX + kWalletW / 2 - 3, kIconY - 3);
-    centered_number(eco.dew, kWalletX + kWalletW / 2, kPriceY, false);
-    for (int i = 0; i < kItems; ++i) {
+    // 가진 이슬 — 패널이 정원의 이슬 표시를 덮으므로 여기에 다시 보여 준다 (한 줄: 아이콘 + 숫자)
+    art::draw_plate(kWalletX, kWalletY, kWalletW, kWalletH, art::PLATE_BAR);
+    art::draw(art::DEW, kWalletX + 2, kWalletY + 4);
+    art::draw_number(eco.dew, kWalletX + 10, kWalletY + 5, false);
+    // 탭 4개: 고른 탭은 밝은 판
+    for (int t = 0; t < kTabCount; ++t) {
+        const int x = kWalletX + t * kTabStep;
+        const art::Plate plate = t == s.tab ? art::PLATE_CELL_OK : (t == s.hoverTab ? art::PLATE_BUTTON_HOVER : art::PLATE_CELL);
+        art::draw_plate(x, kTabY, kTabW, kTabH, plate);
+        art::draw_icon(static_cast<art::Icon>(art::ICON_TAB_GARDEN + t), x + kTabW / 2, kTabY + kTabH / 2);
+    }
+    for (int i = 0; i < kTabItems[s.tab]; ++i) {
         const int x = kX0 + i * kItemW, cx = x + (kItemW - 1) / 2;
-        const ItemInfo inf = item_info(i, eco, g);
+        const ItemInfo inf = item_info(s.tab, i, eco, g, kit);
         const art::Plate plate = s.hoverItem != i ? art::PLATE_CELL : inf.available ? art::PLATE_CELL_OK : art::PLATE_CELL_NO;
         art::draw_plate(x, kCellY, kItemW - 1, kCellH, plate);
-        art::draw_icon(i == 1 && s.seedMode ? art::ICON_SEED : static_cast<art::Icon>(i), cx, kIconY); // ICON_EXPAND=0 … = 품목 순서
-        if (inf.badge) { // 다 샀거나(넓히기·입양 상한) 이미 가진 장식은 가격 대신 MAX
-            art::draw_icon(art::ICON_CHECK, x + kItemW - 5, kCellY + 4);
-            art::draw_max(cx - 5, kPriceY);
-        } else centered_number(inf.price, cx, kPriceY, !inf.available);
+        if (s.tab == kTabGarden) // ICON_EXPAND=0 … = 품목 순서
+            art::draw_icon(i == 1 && s.seedMode ? art::ICON_SEED : static_cast<art::Icon>(i), cx, kIconY);
+        else if (s.tab == kTabGrow) {
+            art::draw_icon(static_cast<art::Icon>(art::ICON_UPG_0 + i), cx, kIconY);
+            if (inf.level > 0 && !inf.owned) art::draw_number(inf.level, x + 3, kCellY + 3, false); // 지금 단계 (왼쪽 위)
+        } else if (s.tab == kTabTheme) art::draw_theme_swatch(i, cx, kIconY);
+        else art::draw_accessory_icon(i, cx, kIconY);
+        if (inf.badge) art::draw_icon(art::ICON_CHECK, x + kItemW - 5, kCellY + 4);
+        if (inf.owned && (s.tab == kTabGarden || s.tab == kTabGrow)) art::draw_max(cx - 5, kPriceY); // 다 샀으면 가격 대신 MAX
+        else if (!inf.owned) centered_number(inf.price, cx, kPriceY, !inf.available);
     }
     art::draw_plate(kCloseX, kCellY, kCloseS, kCloseS, s.hoverClose ? art::PLATE_CELL_NO : art::PLATE_CELL);
     art::draw_icon(art::ICON_CLOSE, kCloseX + kCloseS / 2, kCellY + kCloseS / 2);
     art::draw_plate(kWalletX, kBarY, art::W - kWalletX * 2, kBarH, art::PLATE_BAR);
+}
+
+void shop_draw_nudge(const econ::State& eco, const Garden& g, int tick) {
+    if (!shop_has_deal(eco, g) || tick % 16 >= 10) return; // 2초 중 1.25초 켜짐
+    using namespace shop_layout;
+    // 클릭 마스크는 건드리지 않는다 (불빛 때문에 클릭이 막히지 않게)
+    DrawRectangle(kButtonX + kButtonW - 4, kButtonY + 1, 3, 3, Color{27, 29, 34, 255});
+    DrawRectangle(kButtonX + kButtonW - 3, kButtonY + 2, 1, 1, Color{150, 236, 120, 255});
 }
 
 void shop_draw_placement(const ShopState& s, const Garden& g, int tick) {
@@ -160,24 +215,38 @@ static void draw_result_line(const DrawLog& log, char* out, size_t size) {
     std::snprintf(out + n, size - n, " · %s", name);
 }
 
-void shop_draw_text(const ShopState& s, int scale) {
+void shop_draw_text(const ShopState& s, const econ::State& eco, const Kit& kit, int scale) {
+    using namespace shop_layout;
     if (!s.open) return;
     const int size = 9 * scale;
     ensure_font(size);
     if (gFont.texture.id == 0) return; // 글꼴이 없으면 설명만 생략 (아이콘·가격은 그대로)
-    const int i = s.hoverItem;
-    const bool seed = i == 1 && s.seedMode;
-    const bool result = i == 1 && s.log.count > 0;
+    const int i = s.hoverItem < kTabItems[s.tab] ? s.hoverItem : -1;
+    const bool seed = s.tab == kTabGarden && i == 1 && s.seedMode;
+    const bool result = s.tab == kTabGarden && i == 1 && s.log.count > 0;
     char line[256];
     if (result) draw_result_line(s.log, line, sizeof line);
+    else if (s.hoverTab >= 0) std::snprintf(line, sizeof line, "%s · %s", str::tab(s.hoverTab, gKo), str::tab_desc(s.hoverTab, gKo));
     else if (i < 0) std::snprintf(line, sizeof line, "%s", str::shop_hint(gKo));
-    else std::snprintf(line, sizeof line, "%s · %s", seed ? str::seed_name(gKo) : str::item(i, gKo), seed ? str::seed_desc(gKo) : str::desc(i, gKo));
+    else if (s.tab == kTabGrow) {
+        char lv[32];
+        std::snprintf(lv, sizeof lv, str::level_fmt(gKo), eco.upg[i], econ::kUpgMax[i]);
+        std::snprintf(line, sizeof line, "%s · %s · %s", str::upg(i, gKo), lv, str::upg_desc(i, gKo));
+    } else if (s.tab == kTabTheme || s.tab == kTabAcc) {
+        const bool theme = s.tab == kTabTheme;
+        const bool owned = theme ? kit_theme_owned(kit, i) : kit_acc_owned(kit, i);
+        const bool used = theme ? kit.theme == i : kit.accessory == i;
+        std::snprintf(line, sizeof line, "%s · %s", theme ? str::theme_name(i, gKo) : str::acc_name(i, gKo),
+                      used ? str::in_use(gKo) : owned ? str::tap_to_use(gKo) : str::buy_to_use(gKo));
+    } else
+        std::snprintf(line, sizeof line, "%s · %s", seed ? str::seed_name(gKo) : str::item(i, gKo),
+                      seed ? str::seed_desc(gKo) : str::desc(i, gKo));
     const Vector2 tw = MeasureTextEx(gFont, line, static_cast<float>(size), 0);
     // 정수 좌표에 찍어야 글자가 또렷하다
     const int x = (art::W * scale - static_cast<int>(tw.x)) / 2;
-    const int y = shop_layout::kBarY * scale + (shop_layout::kBarH * scale - static_cast<int>(tw.y)) / 2;
+    const int y = kBarY * scale + (kBarH * scale - static_cast<int>(tw.y)) / 2;
     DrawTextEx(gFont, line, Vector2{static_cast<float>(x), static_cast<float>(y)}, static_cast<float>(size), 0,
-               result  ? kTierText[gacha::tier_of(s.log.best.species)]
-               : i < 0 ? Color{140, 168, 148, 255}
-                       : Color{255, 253, 242, 255});
+               result                    ? kTierText[gacha::tier_of(s.log.best.species)]
+               : (i < 0 && s.hoverTab < 0) ? Color{140, 168, 148, 255}
+                                           : Color{255, 253, 242, 255});
 }

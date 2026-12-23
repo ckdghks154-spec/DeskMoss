@@ -117,20 +117,20 @@ int main() {
         CHECK(!garden_place(g, 3, 99)); // 범위 밖
         CHECK(garden_can_place(g, 3, 4));
     }
-    // 첫날 목표: 8시간 가상 하루(967개)로 넓히기 6회 + 입양 3회 = 656개 (기획안 5.3)
+    // 첫날 목표 (경제 개편): 평균 사용자의 하루(약 970개)로 넓히기 8회 + 입양 4회 = 629개, 남은 이슬로 장식·업그레이드
     {
         Garden g;
         garden_init(g);
         econ::State s;
-        s.dew = 967;
+        s.dew = 970;
         int ok = 0;
-        for (int i = 0; i < 6; ++i) ok += garden_buy_expand(s, g) == Buy::Ok;
-        for (int i = 0; i < 3; ++i) ok += garden_buy_adopt(s, g) == Buy::Ok;
-        CHECK(ok == 9);
-        CHECK(967 - s.dew == 656);
-        CHECK(g.width() == 64 + 6 * 16);
-        CHECK(s.dew >= 30); // 남은 이슬로 가장 싼 장식(버섯 30)을 살 수 있다
-        CHECK(garden_buy_decor(s, g, 0) == Buy::Ok);
+        for (int i = 0; i < 8; ++i) ok += garden_buy_expand(s, g) == Buy::Ok;
+        for (int i = 0; i < 4; ++i) ok += garden_buy_adopt(s, g) == Buy::Ok;
+        CHECK(ok == 12);
+        CHECK(970 - s.dew == 629);
+        CHECK(g.width() == 64 + 8 * 16);
+        CHECK(garden_buy_decor(s, g, 0) == Buy::Ok && garden_buy_decor(s, g, 1) == Buy::Ok);
+        CHECK(econ::buy_upgrade(s, econ::kUpgHands) == econ::UpgBuy::Ok);
     }
     // 장식이 2주에 걸쳐 나오는지: 평균 사용자(8시간·분당 35번)가 살 수 있는 가장 싼 것부터 산다 (기획안 5.3)
     {
@@ -157,10 +157,11 @@ int main() {
                 }
             }
         }
-        std::printf("밸런스: 평균 사용자 — 장식 첫 주 %d종, 마지막 장식 %d일째 (목표 13~17일째)\n", firstWeek, lastDecorDay);
+        // 업그레이드 없이 장식·정원만 사는 경우 — 업그레이드까지 사면 더 늦어진다 (tools/econ_sim.py: 약 11일째)
+        std::printf("밸런스: 평균 사용자 — 장식 첫 주 %d종, 마지막 장식 %d일째 (목표 8~14일째)\n", firstWeek, lastDecorDay);
         CHECK(decor == econ::kDecorCount);
-        CHECK(firstWeek >= 4 && firstWeek <= 6);
-        CHECK(lastDecorDay >= 13 && lastDecorDay <= 17);
+        CHECK(firstWeek >= 4 && firstWeek <= 7);
+        CHECK(lastDecorDay >= 8 && lastDecorDay <= 14);
     }
 
     std::printf("garden 검사: 통과 %d, 실패 %d\n", gPass, gFail);

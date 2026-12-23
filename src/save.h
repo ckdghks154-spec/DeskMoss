@@ -14,7 +14,7 @@
 #include "garden.h"
 #include "kit.h"
 
-constexpr int kSaveVersion = 1; // 출시 뒤 저장 항목을 더할 때마다 올린다 — 옛 버전은 더 높은 번호를 읽기만 하고 덮어쓰지 않는다
+constexpr int kSaveVersion = 2; // 2: 성장 업그레이드·꾸미기 구매(2026-12 경제 개편). 출시 뒤 저장 항목을 더할 때마다 올린다 — 옛 버전은 더 높은 번호를 읽기만 하고 덮어쓰지 않는다
 
 struct Settings {        // settings.local.json — 이 PC 전용, Steam 클라우드 제외
     int scale = 3;       // 2·3·4

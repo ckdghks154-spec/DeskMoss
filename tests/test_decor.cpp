@@ -26,8 +26,8 @@ Garden with_placed(std::initializer_list<int> kinds) {
     return g;
 }
 
-// 하루 8시간 · 분당 60입력을 8Hz 로. 반환: 끝난 날짜(전부 샀으면), 못 끝내면 -1
-int days_to_buy_all(bool useEffects) {
+// 하루 8시간 · 분당 60입력을 8Hz 로. 반환: 전부 사기까지 PC 를 쓴 시간(시간 단위), 못 끝내면 -1
+double hours_to_buy_all(bool useEffects) {
     econ::State eco;
     Garden g;
     garden_init(g);
@@ -48,7 +48,7 @@ int days_to_buy_all(bool useEffects) {
                 if (g.boughtAdopt < econ::kMaxAdopt) consider(garden_price_adopt(g), 101);
                 for (int k = 0; k < econ::kDecorCount; ++k)
                     if (!g.has_decor(k) && garden_free_cell(g) >= 0) consider(econ::price_decor(k), k);
-                if (what < 0) return day; // 다 샀다
+                if (what < 0) return (day - 1) * 8 + t / (8.0 * 3600 * 8) * 8; // 다 샀다
                 if (eco.dew < best) break;
                 if (what == 100) garden_buy_expand(eco, g);
                 else if (what == 101) { garden_buy_adopt(eco, g); ++mosslings; }
@@ -78,9 +78,9 @@ int main() {
         CHECK(garden_perks(with_placed({kMushroom}), false).mushroom);
         CHECK(garden_perks(with_placed({kPebble}), false).clickCooldown == 1);
         CHECK(garden_perks(with_placed({kPuddle}), false).puddle);
-        CHECK(garden_perks(with_placed({kFern}), false).softCapDew == 900);
-        CHECK(garden_perks(with_placed({kBench}), false).bonusPerMoss == 0.09);
-        CHECK(garden_perks(with_placed({kWindmill}), false).passiveSec == 75);
+        CHECK(garden_perks(with_placed({kFern}), false).softCapDew == econ::kSoftCapDew + 100);
+        CHECK(garden_perks(with_placed({kBench}), false).bonusPerMoss == econ::kBonusPerMossling + 0.01);
+        CHECK(garden_perks(with_placed({kWindmill}), false).passiveSec == econ::kPassiveSec * 0.85);
     }
     // 등불: 밤 + 켜짐일 때만, 풍차와 겹치면 75 ÷ 1.25 = 60
     {
@@ -89,19 +89,23 @@ int main() {
         CHECK(garden_perks(g, true).passiveSec == econ::kPassiveSec / 1.25);
         g.lanternLit = false;
         CHECK(garden_perks(g, true).passiveSec == econ::kPassiveSec);
-        CHECK(garden_perks(with_placed({kLantern, kWindmill}), true).passiveSec == 60);
+        CHECK(garden_perks(with_placed({kLantern, kWindmill}), true).passiveSec == econ::kPassiveSec * 0.85 / 1.25);
+        // 업그레이드를 주면 장식 효과 위에 더한다
+        int upg[econ::kUpgCount] = {0, 5, 0, 2, 0};
+        CHECK(garden_perks(with_placed({kFern}), false, &upg).softCapDew == econ::kSoftCapDew + 100 + 200);
+        CHECK(garden_perks(with_placed({}), false, &upg).passiveSec == 30);
     }
     // 온실: 넓히기·입양 10% 할인 (내림), 놓였을 때만
     {
         Garden g = with_placed({});
         g.boughtExpand = 5;
         g.boughtAdopt = 2;
-        CHECK(garden_price_expand(g) == 112);
-        CHECK(garden_price_adopt(g) == 144);
+        CHECK(garden_price_expand(g) == 60);
+        CHECK(garden_price_adopt(g) == 69);
         g.owned = static_cast<uint8_t>(1u << kGreenhouse);
         garden_place(g, kGreenhouse, 0);
-        CHECK(garden_price_expand(g) == 100); // 112 × 0.9 = 100.8
-        CHECK(garden_price_adopt(g) == 129);  // 144 × 0.9 = 129.6
+        CHECK(garden_price_expand(g) == 54); // 60 × 0.9
+        CHECK(garden_price_adopt(g) == 62);  // 69 × 0.9 = 62.1
     }
     // 버섯: 놓여 있어야 하고 5분 쿨다운
     {
@@ -109,9 +113,9 @@ int main() {
         econ::Perks off, on;
         on.mushroom = true;
         CHECK(!econ::on_click_mushroom(s, 0, off));
-        CHECK(econ::on_click_mushroom(s, 10, on) && s.dew == 1);
+        CHECK(econ::on_click_mushroom(s, 10, on) && s.dew == econ::kMushroomDew);
         CHECK(!econ::on_click_mushroom(s, 10 + 299, on));
-        CHECK(econ::on_click_mushroom(s, 10 + 300, on) && s.dew == 2);
+        CHECK(econ::on_click_mushroom(s, 10 + 300, on) && s.dew == 2 * econ::kMushroomDew);
     }
     // 조약돌: 이슬 클릭 쿨다운 1초
     {
@@ -141,8 +145,8 @@ int main() {
     }
     // 밸런스: 효과가 있으면 전부 사는 날이 줄어야 한다
     {
-        const int base = days_to_buy_all(false), boosted = days_to_buy_all(true);
-        std::printf("전부 사는 날: 효과 없음 %d일 → 장식 효과 %d일\n", base, boosted);
+        const double base = hours_to_buy_all(false), boosted = hours_to_buy_all(true);
+        std::printf("전부 사기까지: 효과 없음 %.1f시간 → 장식 효과 %.1f시간\n", base, boosted);
         CHECK(base > 0 && boosted > 0 && boosted < base);
     }
     std::printf("decor: %d 통과, %d 실패\n", gPass, gFail);

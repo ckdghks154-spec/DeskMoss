@@ -1,5 +1,6 @@
 .omc/
 build/
+build-dev/
 out/
 *.pfx
 *.p12

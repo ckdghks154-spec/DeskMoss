@@ -56,15 +56,16 @@ int64_t discounted(const Garden& g, int64_t price) {
 int64_t garden_price_expand(const Garden& g) { return discounted(g, econ::price_expand(g.boughtExpand)); }
 int64_t garden_price_adopt(const Garden& g) { return discounted(g, econ::price_adopt(g.boughtAdopt)); }
 
-econ::Perks garden_perks(const Garden& g, bool night) {
+econ::Perks garden_perks(const Garden& g, bool night, const int (*upg)[econ::kUpgCount]) {
     econ::Perks p;
     p.mushroom = g.is_placed(kMushroom);
     if (g.is_placed(kPebble)) p.clickCooldown = 1;
-    if (g.is_placed(kWindmill)) p.passiveSec = 75;
+    if (g.is_placed(kWindmill)) p.passiveSec *= 0.85;
     if (night && g.lanternLit && g.is_placed(kLantern)) p.passiveSec /= 1.25;
     p.puddle = g.is_placed(kPuddle);
-    if (g.is_placed(kFern)) p.softCapDew = 900;
-    if (g.is_placed(kBench)) p.bonusPerMoss = 0.09;
+    if (g.is_placed(kFern)) p.softCapDew += 100;
+    if (g.is_placed(kBench)) p.bonusPerMoss += 0.01;
+    if (upg) econ::apply_upgrades(p, *upg);
     return p;
 }
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "kit.h"
 // Win32 전용 기능. 이 헤더는 windows.h 도 raylib.h 도 include 하지 않는다 (기획안 3장 R3).
 // 창 핸들은 void* 로 주고받는다.
 
@@ -33,8 +34,8 @@ enum DmMenuCmd : int {
     DM_MENU_SOUND = 1011,
     DM_MENU_STARTUP = 1012,
     DM_MENU_QUIT = 1020,
-    DM_MENU_THEME_0 = 1100,  // 꾸미기 키트 색 테마 1100~1103 (kit.h)
-    DM_MENU_ACC_NONE = 1200, // 액세서리 없음, 1201~1206 = 0~5, 1207 = 골고루
+    DM_MENU_THEME_0 = 1100,  // 꾸미기 키트 색 테마 1100~1107 (kit.h)
+    DM_MENU_ACC_NONE = 1200, // 액세서리 없음, 1201~1210 = 0~9, 1211 = 골고루
     DM_MENU_ACC_0 = 1201,
     DM_MENU_DEX_0 = 2000,    // 도감에서 고른 종류 2000+종류 → 정원 모스링을 클릭해 데려오기
 };
@@ -44,9 +45,7 @@ struct DmMenuState {
     bool topmost = true;
     bool sound = false;
     bool startup = false;
-    int theme = 0;           // 꾸미기 키트 (kit.h)
-    int accessory = -1;      // kAccNone · 0~5 · kAccMixed
-    long long totalDew = 0;  // 해금 판정
+    Kit kit;                 // 꾸미기 키트 (kit.h): 지금 고른 것 + 가진 것
     const unsigned char* stars = nullptr; // 도감: 종류별 별 (gacha::kSpecies 개), 없으면 도감 생략
 };
 

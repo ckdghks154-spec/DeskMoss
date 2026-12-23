@@ -62,7 +62,7 @@ int world_moss_at(const World& w, int x, int y); // (x, y) 내부 좌표의 모�
 void world_add_drops(World& w, int n);
 int world_tick(World& w, bool sleepy); // 반환: 이번 틱에 모스링이 주운 이슬 수
 struct Kit;
-// kit 이 있으면 모스링마다 액세서리를 씌운다 (해금은 totalDew 기준)
+// kit 이 있으면 모스링마다 액세서리를 씌운다 (가진 것만, kit.h)
 // stars: 종류별 별(도감) — ★2·★3 모스링 주변 반짝임. 없으면 생략
 void world_draw(const World& w, int tick, const Kit* kit = nullptr, long long totalDew = 0,
                 const unsigned char* stars = nullptr);

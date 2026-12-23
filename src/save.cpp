@@ -240,6 +240,9 @@ std::string save_encode(const econ::State& eco, const Garden& g, const MossState
     s += ",\n\"stars\":" + int_list(m.dex.stars, gacha::kSpecies);
     s += ",\n\"moss\":" + int_list(m.species, econ::kMaxMosslings);
     s += ",\n\"mossSec\":" + int_list(m.togetherSec, econ::kMaxMosslings);
+    s += ",\n\"upg\":" + int_list(eco.upg, econ::kUpgCount);
+    s += ",\n\"ownThemes\":" + std::to_string(m.kit.ownThemes);
+    s += ",\n\"ownAccs\":" + std::to_string(m.kit.ownAccs);
     s += "\n}\n";
     return s;
 }
@@ -250,7 +253,9 @@ bool save_decode(const std::string& text, econ::State& eco, Garden& g, MossState
     garden_init(ng);
     MossState nm;
     nm.dex.rng = m.dex.rng;
-    int placed[kMaxCells], stars[gacha::kSpecies], moss[econ::kMaxMosslings];
+    int placed[kMaxCells], stars[gacha::kSpecies], moss[econ::kMaxMosslings], upg[econ::kUpgCount];
+    for (int& c : upg) c = 0;
+    bool sawOwn = false; // 꾸미기 구매 이전(버전 1) 세이브면 없다 → 예전 해금 기준으로 넘겨 준다
     for (int& c : placed) c = -1;
     for (int& c : stars) c = -1;
     for (int& c : moss) c = -1;
@@ -259,6 +264,7 @@ bool save_decode(const std::string& text, econ::State& eco, Garden& g, MossState
         if (k == "stars") return int_array(P, stars);
         if (k == "moss") return int_array(P, moss);
         if (k == "mossSec") return int_array(P, nm.togetherSec);
+        if (k == "upg") return int_array(P, upg);
         double d;
         if (!P.num(&d)) return false;
         if (k == "dew") e.dew = clamp_i(d, 0, kMaxCount);
@@ -268,7 +274,9 @@ bool save_decode(const std::string& text, econ::State& eco, Garden& g, MossState
         else if (k == "dayInputDew") e.dayInputDew = static_cast<int>(clamp_i(d, 0, 1000000000));
         else if (k == "totalInputs") e.totalInputs = clamp_i(d, 0, kMaxCount);
         else if (k == "totalDew") e.totalDew = clamp_i(d, 0, kMaxCount);
-        else if (k == "puddle") e.puddle = static_cast<int>(clamp_i(d, 0, econ::kPuddleMax));
+        else if (k == "puddle") e.puddle = static_cast<int>(clamp_i(d, 0, econ::kPuddleMaxAll));
+        else if (k == "ownThemes") { nm.kit.ownThemes = static_cast<uint32_t>(clamp_i(d, 0, (1 << kThemeCount) - 1)) | 1u; sawOwn = true; }
+        else if (k == "ownAccs") { nm.kit.ownAccs = static_cast<uint32_t>(clamp_i(d, 0, (1 << kAccCount) - 1)); sawOwn = true; }
         else if (k == "puddleAcc") e.puddleAcc = (d >= 0 && d < econ::kPuddleSec) ? d : 0;
         else if (k == "lanternLit") ng.lanternLit = d != 0;
         else if (k == "theme") nm.kit.theme = static_cast<int>(clamp_i(d, 0, kThemeCount - 1));
@@ -289,7 +297,9 @@ bool save_decode(const std::string& text, econ::State& eco, Garden& g, MossState
     // 배치 검증: 가진 장식만, 종류마다 한 칸, 지금 정원 폭 안에서만
     for (int c = 0; c < ng.cells(); ++c)
         if (placed[c] >= 0 && !ng.is_placed(placed[c]) && ng.has_decor(placed[c])) ng.placed[c] = static_cast<int8_t>(placed[c]);
-    if (!kit_theme_unlocked(nm.kit.theme, e.totalDew)) nm.kit.theme = 0; // 잠긴 액세서리는 kit_acc_for 가 거른다
+    for (int i = 0; i < econ::kUpgCount; ++i) e.upg[i] = upg[i] < 0 ? 0 : (upg[i] > econ::kUpgMax[i] ? econ::kUpgMax[i] : upg[i]);
+    if (!sawOwn) kit_grant_legacy(nm.kit, e.totalDew);
+    if (!kit_theme_owned(nm.kit, nm.kit.theme)) nm.kit.theme = 0; // 안 가진 액세서리는 kit_acc_for 가 거른다
     for (int i = 0; i < gacha::kSpecies; ++i)
         nm.dex.stars[i] = static_cast<uint8_t>(stars[i] < 0 ? 0 : (stars[i] > gacha::kMaxStars ? gacha::kMaxStars : stars[i]));
     for (int& t : nm.togetherSec)

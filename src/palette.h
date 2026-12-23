@@ -92,13 +92,17 @@ inline Color nightSoft(Color c) {
 // 꾸미기 키트 색 테마 (kit.h): 바닥 이끼·뒤 풀·클로버 9색만 바꾼다. 모스링 몸 색은 그대로.
 // 순서: mHi mLi mMid mDk mDeep mOl bk bkTip clover. 흰색은 eyeHi(ffffff)와 겹치면 밤에 안 어두워져 fdfdfd
 inline constexpr Color themeBase[9] = {mHi, mLi, mMid, mDk, mDeep, mOl, bk, bkTip, clover};
-inline constexpr Color themes[3][9] = {
+inline constexpr Color themes[7][9] = {
     {rgb(0xffd27a), rgb(0xf2a14b), rgb(0xd2703a), rgb(0x9c4a2c), rgb(0x6a3324), rgb(0x3a1c14), rgb(0x8a4a2c), rgb(0xb8733c), rgb(0xe8913f)}, // 가을 단풍
     {rgb(0xffe0ec), rgb(0xf8b4cd), rgb(0xe283a6), rgb(0xb45a7c), rgb(0x7d3c5a), rgb(0x40202f), rgb(0x9a5c78), rgb(0xc987a4), rgb(0xf0a0c0)}, // 벚꽃
     {rgb(0xfdfdfd), rgb(0xe6f0f7), rgb(0xc2d6e4), rgb(0x8fa9bf), rgb(0x5d7890), rgb(0x2a3a4a), rgb(0x6f8aa0), rgb(0xa6bfd2), rgb(0xd0e2ee)}, // 겨울 눈
+    {rgb(0x9ff5e8), rgb(0x5fdcc8), rgb(0x2fb3a6), rgb(0x1f7f80), rgb(0x175a63), rgb(0x0b2b33), rgb(0x2a8a8c), rgb(0x5cc4bd), rgb(0x7fe3d0)}, // 여름 바다
+    {rgb(0xffd1a6), rgb(0xff9f7a), rgb(0xe86f6a), rgb(0xb14a62), rgb(0x7a3157), rgb(0x3a1630), rgb(0xa0496a), rgb(0xe07b72), rgb(0xffb38a)}, // 노을
+    {rgb(0xeee0ff), rgb(0xcdb4f5), rgb(0xa98ade), rgb(0x7d63b5), rgb(0x574587), rgb(0x2a1f45), rgb(0x7a62a8), rgb(0xb39be0), rgb(0xd8c4ff)}, // 라벤더
+    {rgb(0xfff3a8), rgb(0xf3d35a), rgb(0xd4ab2e), rgb(0xa07c22), rgb(0x6f561a), rgb(0x33270a), rgb(0x9a7a22), rgb(0xd9b648), rgb(0xffe27a)}, // 황금 이끼
 };
 inline Color themed(Color c, int theme) {
-    if (theme <= 0 || theme > 3) return c;
+    if (theme <= 0 || theme > 7) return c;
     for (int i = 0; i < 9; ++i)
         if (same(c, themeBase[i])) return themes[theme - 1][i];
     return c;

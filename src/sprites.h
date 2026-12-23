@@ -37,6 +37,19 @@ inline const char* const ICON_SHOP[] = {"RRWWRRRWWRR", "RRWWRRRWWRR", "rrwwrrrww
 // 씨앗 주머니: 잎 매듭 + 자루
 inline const char* const ICON_SEED[] = {"..bb.bb..", "...bbb...", "..cCCcc..", ".cCCcccc.", ".cCCcccd.",
                                         ".ccccccd.", "..ccccd..", "...cdd..."};
+// 상점 탭 4종 (9px 판 안에 들어가게 5px 안팎)
+inline const char* const ICON_TAB_GARDEN[] = {"g...g", "gg.gg", ".ggg.", "..g..", "ddddd"};
+inline const char* const ICON_TAB_GROW[] = {"..a..", ".aaa.", "aaaaa", "..a..", "..a.."};
+inline const char* const ICON_TAB_THEME[] = {"rr.yy", "rr.yy", ".....", "gg.bb", "gg.bb"};
+inline const char* const ICON_TAB_ACC[] = {"bb.bb", "bbBbb", "bb.bb"};
+// 성장 업그레이드 5종: 부지런한 손(자판+이슬) · 산들바람 · 깊은 웅덩이 · 큰 이슬 그릇 · 다정한 이웃
+inline const char* const ICON_UPG[5][7] = {
+    {"...d...", "..ddd..", "...d...", "kkkkkkk", "kKKKKKk", "kKkKkKk", "kkkkkkk"},
+    {"wwww...", "....w..", "wwwww.w", "......w", ".wwwww.", "w......", ".www..."},
+    {"...p...", "..ppp..", "...p...", ".......", ".wwwww.", "wWwwWww", ".wwwww."},
+    {"...d...", "..ddd..", "...d...", ".......", "ccccccc", ".cCCCc.", "..ccc.."},
+    {".......", "hh.hh..", "hhhhh..", ".hhhhh.", "..hhhhh", "...hhh.", "....h.."},
+};
 inline const char* const ICON_CHECK[] = {"....g", "...gg", "g.gg.", "ggg..", ".g..."};
 inline const char* const ICON_CLOSE[] = {"XX...XX", "XXX.XXX", ".XXXXX.", "..XXX..", ".XXXXX.", "XXX.XXX", "XX...XX"};
 

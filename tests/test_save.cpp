@@ -186,6 +186,9 @@ int main() {
         MossState m;
         m.kit.theme = 3;
         m.kit.accessory = kAccMixed;
+        m.kit.ownThemes = 0b10001001u; // 0·3·7
+        m.kit.ownAccs = 0b1000000101u; // 0·2·9
+        for (int k = 0; k < econ::kUpgCount; ++k) a.upg[k] = k + 1;
         m.dex.sinceRare = 3;
         m.dex.rng = 4294967295u;
         for (int i = 0; i < gacha::kSpecies; ++i) m.dex.stars[i] = static_cast<uint8_t>(i % 4);
@@ -198,6 +201,8 @@ int main() {
         CHECK(save_decode(save_encode(a, ga, m), b, gb, n));
         CHECK(same(a, ga, b, gb) && b.puddle == 13 && b.puddleAcc == 120.5 && !gb.lanternLit);
         CHECK(n.kit.theme == 3 && n.kit.accessory == kAccMixed && n.dex.sinceRare == 3 && n.dex.rng == 4294967295u);
+        CHECK(n.kit.ownThemes == m.kit.ownThemes && n.kit.ownAccs == m.kit.ownAccs);
+        for (int k = 0; k < econ::kUpgCount; ++k) CHECK(b.upg[k] == k + 1);
         bool all = true;
         for (int i = 0; i < gacha::kSpecies; ++i) all = all && n.dex.stars[i] == m.dex.stars[i];
         for (int i = 0; i < econ::kMaxMosslings; ++i) all = all && n.species[i] == m.species[i] && n.togetherSec[i] == m.togetherSec[i];
@@ -205,6 +210,21 @@ int main() {
         // 깨진 JSON 이면 모스링 쪽도 그대로
         CHECK(!save_decode("{\"theme\":0,\"stars\":[1,2}", b, gb, n));
         CHECK(n.kit.theme == 3 && n.dex.stars[1] == 1);
+    }
+    // 6-2b) 경제 개편 이전 세이브(버전 1): 누적 이슬로 열려 있던 꾸미기는 가진 것으로 넘어오고, 업그레이드는 0
+    {
+        econ::State b;
+        Garden gb;
+        garden_init(gb);
+        MossState n;
+        CHECK(save_decode("{\"version\":1,\"dew\":3,\"totalDew\":4500,\"theme\":2,\"accessory\":3}", b, gb, n));
+        CHECK(kit_theme_owned(n.kit, 2) && !kit_theme_owned(n.kit, 3) && n.kit.theme == 2);
+        CHECK(kit_acc_owned(n.kit, 3) && !kit_acc_owned(n.kit, 4) && kit_acc_for(n.kit, 0) == 3);
+        for (int k = 0; k < econ::kUpgCount; ++k) CHECK(b.upg[k] == 0);
+        // 업그레이드 단계·보유 비트는 범위로 자른다
+        CHECK(save_decode("{\"upg\":[99,-4,2],\"ownThemes\":1e9,\"ownAccs\":-7}", b, gb, n));
+        CHECK(b.upg[0] == econ::kUpgMax[0] && b.upg[1] == 0 && b.upg[2] == 2 && b.upg[3] == 0);
+        CHECK(n.kit.ownThemes == (1u << kThemeCount) - 1 && n.kit.ownAccs == 0);
     }
     // 6-3) 뽑기·꾸미기 값 자르기, 키가 없는 저장
     {
@@ -216,10 +236,10 @@ int main() {
         CHECK(save_decode("{\"totalDew\":100,\"theme\":3,\"accessory\":99,\"sinceRare\":50,\"rng\":0,\"puddle\":999,"
                           "\"puddleAcc\":1e9,\"stars\":[9,-3,2],\"moss\":[40,-1,39,1e400,5],\"mossSec\":[-5,1e400,7]}",
                           b, gb, n));
-        CHECK(n.kit.theme == 0); // 아직 안 풀린 테마
+        CHECK(n.kit.theme == 0); // 옛 세이브(가진 것 키 없음): 누적 100 이면 테마 3은 예전에도 잠겨 있었다
         CHECK(n.kit.accessory == kAccMixed && n.dex.sinceRare == gacha::kPity);
         CHECK(n.dex.rng == 77); // 0 이면 뽑기가 한 종류로 굳는다 → 부르는 쪽 씨앗을 쓴다
-        CHECK(b.puddle == econ::kPuddleMax && b.puddleAcc == 0);
+        CHECK(b.puddle == econ::kPuddleMaxAll && b.puddleAcc == 0);
         CHECK(n.dex.stars[0] == gacha::kMaxStars && n.dex.stars[1] == 0 && n.dex.stars[2] == 2 && n.dex.stars[3] == 0);
         CHECK(n.species[0] == -1 && n.species[1] == -1 && n.species[2] == 39 && n.species[3] == -1 && n.species[4] == 5);
         CHECK(n.togetherSec[0] == 0 && n.togetherSec[1] == 1000000 && n.togetherSec[2] == 7 && n.togetherSec[3] == 0);
@@ -352,7 +372,7 @@ int main() {
         Garden g2;
         garden_init(g2);
         write_raw(slot.path + L".bak", save_encode(e, g).c_str());
-        const char* newer = "{\"version\":2,\"dew\":5,\"later\":[1]}";
+        const char* newer = "{\"version\":99,\"dew\":5,\"later\":[1]}";
         write_raw(slot.path, newer);
         CHECK(slot_load_game(s5, e2, g2) == Load::Main && e2.dew == 5 && !s5.writable);
         CHECK(!slot_store_game(s5, e2, g2) && read_raw(slot.path) == newer);
