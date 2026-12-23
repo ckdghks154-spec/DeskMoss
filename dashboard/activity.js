@@ -1,6 +1,24 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T21:51:48+09:00",
+  "who": "sik8h",
+  "branch": "feat/strip-position",
+  "n": 2,
+  "areas": {
+   "문서": 7,
+   "코드": 30,
+   "기타": 1,
+   "테스트": 8
+  },
+  "titles": [
+   "feat(window): 우클릭 메뉴에 위치(왼쪽·가운데·오른쪽) 추가, 좁은 정원도 화면 왼쪽 끝까지",
+   "fix(window): 상점 버튼 더블클릭으로 품목을 사지 않게, 상점이 열린 동안 창 고정"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/compare/b7803c16ac26^...11f2ec62d69a",
+  "summary": "sik8h 님이 feat/strip-position 에 커밋 2개 — 파일 46개 (코드 30 · 테스트 8 · 문서 7 · 기타 1). feat(window): 우클릭 메뉴에 위치(왼쪽·가운데·오른쪽) 추가, 좁은 정원도 화면 왼쪽 끝까지 / fix(window): 상점 버튼 더블클릭으로 품목을 사지 않게, 상점이 열린 동안 창 고정"
+ },
+ {
   "at": "2026-12-23T15:32:51+09:00",
   "who": "sik8h",
   "branch": "chore/save-fuzz",
@@ -3338,19 +3356,5 @@ window.DESKMOSS_ACTIVITY = [
   ],
   "url": "https://github.com/marvelousjerry/desk-moss/commit/eff68dbb368c",
   "summary": "marvelousjerry 님이 docs/price-paid 에 커밋 1개 — 파일 2개 (대시보드 1 · 기타 1). docs: BM 결정 — 소액 유료(기본안 $3.99), 게임 안 결제·DLC 없음"
- },
- {
-  "at": "2026-12-21T23:21:53+09:00",
-  "who": "marvelousjerry",
-  "branch": "main",
-  "n": 1,
-  "areas": {
-   "빌드·자동화": 2
-  },
-  "titles": [
-   "fix: 작업 요약이 바뀐 파일을 0개로 세던 문제 — git diff 로 직접 구함 (#4)"
-  ],
-  "url": "https://github.com/marvelousjerry/desk-moss/compare/20a56e4445c2...4834507d6c93",
-  "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 2개 (빌드·자동화 2). fix: 작업 요약이 바뀐 파일을 0개로 세던 문제 — git diff 로 직접 구함 (#4)"
  }
 ];
