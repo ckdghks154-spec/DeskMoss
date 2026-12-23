@@ -1,6 +1,21 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-24T01:27:46+09:00",
+  "who": "ckdghks154-spec",
+  "branch": "feat/strip-move-mode",
+  "n": 1,
+  "areas": {
+   "코드": 13,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(window): 위치 조정 종료 버튼과 화면 끝 붙임·좌우 반전 추가"
+  ],
+  "url": "https://github.com/ckdghks154-spec/DeskMoss/compare/f18bdd22f932...10faa790fc32",
+  "summary": "ckdghks154-spec 님이 feat/strip-move-mode 에 커밋 1개 — 파일 14개 (코드 13 · 테스트 1). feat(window): 위치 조정 종료 버튼과 화면 끝 붙임·좌우 반전 추가"
+ },
+ {
   "at": "2026-12-24T00:38:34+09:00",
   "who": "ckdghks154-spec",
   "branch": "feat/strip-move-mode",
