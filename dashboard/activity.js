@@ -1,6 +1,30 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T23:50:57+09:00",
+  "who": "ckdghks154-spec",
+  "branch": "feat/shop-text-icon-v2",
+  "n": 5,
+  "areas": {
+   "기타": 12,
+   "빌드·자동화": 23,
+   "문서": 14,
+   "코드": 59,
+   "대시보드": 3,
+   "아트": 21,
+   "테스트": 16
+  },
+  "titles": [
+   "feat(shop): 꾹 눌러 연속 구매, 뽑기 결과를 등급 색으로 표시 (#74)",
+   "feat(econ): 경제 개편 — 성장 업그레이드·꾸미기 구매·상점 탭, 개발자 빌드 분리 (#78)",
+   "feat(gacha): 별가루 — 뽑기 중복으로 모으는 두 번째 재화와 사용처, 도감 보너스 (#79)",
+   "chore: GitHub 자동 작업을 모두 끄고 로컬 빌드·검사로 바꿈 (#80)",
+   "feat(shop): 상점 버튼 아이콘을 SHOP 글자로 변경"
+  ],
+  "url": "https://github.com/ckdghks154-spec/DeskMoss/compare/8c2b71eb4455^...a3f867674877",
+  "summary": "ckdghks154-spec 님이 feat/shop-text-icon-v2 에 커밋 5개 — 파일 148개 (코드 59 · 빌드·자동화 23 · 아트 21 · 테스트 16 · 문서 14 · 기타 12 · 대시보드 3). feat(shop): 꾹 눌러 연속 구매, 뽑기 결과를 등급 색으로 표시 (#74) / feat(econ): 경제 개편 — 성장 업그레이드·꾸미기 구매·상점 탭, 개발자 빌드 분리 (#78) / feat(gacha): 별가루 — 뽑기 중복으로 모으는 두 번째 재화와 사용처, 도감 보너스 (#79) / chore: GitHub 자동 작업을 모두 끄고 로컬 빌드·검사로 바꿈 (#80) / feat(shop): 상점 버튼 아이콘을 SHOP 글자로 변경"
+ },
+ {
   "at": "2026-12-22T02:41:20+09:00",
   "who": "ckdghks154-spec",
   "branch": "ver/ckdghks154-spec",
