@@ -46,6 +46,8 @@ struct DmMenuState {
     bool sound = false;
     bool startup = false;
     Kit kit;                 // 꾸미기 키트 (kit.h): 지금 고른 것 + 가진 것
+    long long stardust = 0;  // 도감 머리말: 별가루 보유
+    int bonusPct = 0;        //   모든 이슬 보너스 % (별의 축복 + 도감 보너스)
     const unsigned char* stars = nullptr; // 도감: 종류별 별 (gacha::kSpecies 개), 없으면 도감 생략
 };
 

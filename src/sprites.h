@@ -42,6 +42,15 @@ inline const char* const ICON_TAB_GARDEN[] = {"g...g", "gg.gg", ".ggg.", "..g.."
 inline const char* const ICON_TAB_GROW[] = {"..a..", ".aaa.", "aaaaa", "..a..", "..a.."};
 inline const char* const ICON_TAB_THEME[] = {"rr.yy", "rr.yy", ".....", "gg.bb", "gg.bb"};
 inline const char* const ICON_TAB_ACC[] = {"bb.bb", "bbBbb", "bb.bb"};
+inline const char* const ICON_TAB_STAR[] = {"..s..", ".sSs.", "sSSSs", ".sSs.", "..s.."};
+// 별가루 품목 5종: 희귀 씨앗(청록 자루) · 전설 씨앗(금 자루) · 별의 축복 · 행운(네잎) · 반짝이는 정원
+inline const char* const ICON_DUST[5][7] = {
+    {"..b.b..", "...b...", "..rRrr.", ".rRRrrr", ".rRrrrr", "..rrrr.", "...rr.."},
+    {"..b.b..", "...b...", "..yYyy.", ".yYYyyy", ".yYyyyy", "..yyyy.", "...yy.."},
+    {"...s...", "...s...", ".sSSSs.", "sSSSSSs", ".sSSSs.", "..s.s..", ".s...s."},
+    {".gg.gg.", "gGggGgg", "ggg.ggg", "...d...", "ggg.ggg", "gGg.gGg", ".g..gg."},
+    {"s.....s", ".......", "...S...", "..SSS..", "...S...", ".......", "s..s..s"},
+};
 // 성장 업그레이드 5종: 부지런한 손(자판+이슬) · 산들바람 · 깊은 웅덩이 · 큰 이슬 그릇 · 다정한 이웃
 inline const char* const ICON_UPG[5][7] = {
     {"...d...", "..ddd..", "...d...", "kkkkkkk", "kKKKKKk", "kKkKkKk", "kkkkkkk"},

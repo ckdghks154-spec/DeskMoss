@@ -60,6 +60,8 @@ int snapshot_run(const SnapshotArgs& a) {
     econ::State eco;
     eco.dew = 1284;
     eco.upg[econ::kUpgHands] = 3;
+    eco.stardust = 57;
+    eco.blessing = 2;
     eco.upg[econ::kUpgFriends] = econ::kUpgMax[econ::kUpgFriends];
     long long dew = eco.dew;
     for (int t = 1; t <= a.ticks; ++t) {

@@ -13,7 +13,8 @@
 static_assert(shop_layout::kItems == str::kItemCount, "상점 품목 수와 이름 표 수가 같아야 한다");
 static_assert(art::ICON_EXPAND == 0 && art::ICON_ADOPT == 1 && art::ICON_MUSH == 2 && art::ICON_GREENHOUSE == 9 &&
                   art::ICON_SHOP == 10 && art::ICON_UPG_LAST - art::ICON_UPG_0 + 1 == econ::kUpgCount &&
-                  art::ICON_TAB_ACC - art::ICON_TAB_GARDEN + 1 == shop_layout::kTabCount,
+                  art::ICON_TAB_STAR - art::ICON_TAB_GARDEN + 1 == shop_layout::kTabCount &&
+                  art::ICON_DUST_LAST - art::ICON_DUST_0 + 1 == dust::kItems,
               "상점 아이콘 순서 = 품목 순서 (넓히기·입양·장식 8종), 탭·업그레이드 수와 아이콘 수가 같아야 한다");
 
 namespace {
@@ -39,6 +40,14 @@ ItemInfo item_info(int tab, int i, const econ::State& eco, const Garden& g, cons
         inf.price = static_cast<long long>(econ::price_upgrade(i, eco.upg[i]));
         inf.owned = inf.badge = inf.price < 0;
         inf.available = !inf.owned && eco.dew >= inf.price;
+        return inf;
+    }
+    if (tab == shop_layout::kTabStar) { // 별가루로 산다
+        inf.price = static_cast<long long>(dust::price(i, eco, kit));
+        inf.level = i == dust::kBlessing ? eco.blessing : (i == dust::kLuck ? eco.luck : -1);
+        inf.owned = inf.price < 0; // 축복·행운 최대, 반짝이는 정원 가짐
+        inf.badge = inf.owned && (i != dust::kSparkle || kit.sparkle);
+        inf.available = inf.owned ? i == dust::kSparkle : eco.stardust >= inf.price;
         return inf;
     }
     if (tab == shop_layout::kTabTheme) {
@@ -99,6 +108,10 @@ void ensure_font(int size) {
         texts.push_back(str::upg_desc(i, gKo));
     }
     for (int t = 0; t < kThemeCount; ++t) texts.push_back(str::theme_name(t, gKo));
+    for (int i = 0; i < dust::kItems; ++i) {
+        texts.push_back(str::dust_name(i, gKo));
+        texts.push_back(str::dust_desc(i, gKo));
+    }
     for (int a = 0; a < kAccCount; ++a) texts.push_back(str::acc_name(a, gKo));
     texts.push_back(str::draw_glyphs(gKo)); // 뽑기 결과 줄: 숫자·등급·종류 이름
     for (int t = 0; t < 4; ++t) texts.push_back(str::tier(t, gKo));
@@ -152,10 +165,11 @@ void shop_draw(const ShopState& s, const econ::State& eco, const Garden& g, cons
     using namespace shop_layout;
     constexpr int kIconY = kCellY + 11, kPriceY = kCellY + 23;
     art::draw_plate(0, 0, art::W, art::H, art::PLATE_PANEL);
-    // 가진 이슬 — 패널이 정원의 이슬 표시를 덮으므로 여기에 다시 보여 준다 (한 줄: 아이콘 + 숫자)
+    // 가진 재화 — 패널이 정원의 이슬 표시를 덮으므로 여기에 다시 보여 준다. 별가루 탭에서는 별가루
     art::draw_plate(kWalletX, kWalletY, kWalletW, kWalletH, art::PLATE_BAR);
-    art::draw(art::DEW, kWalletX + 2, kWalletY + 4);
-    art::draw_number(eco.dew, kWalletX + 10, kWalletY + 5, false);
+    if (s.tab == kTabStar) art::draw_icon(art::ICON_TAB_STAR, kWalletX + 5, kWalletY + 7);
+    else art::draw(art::DEW, kWalletX + 2, kWalletY + 4);
+    art::draw_number(s.tab == kTabStar ? eco.stardust : eco.dew, kWalletX + 10, kWalletY + 5, false);
     // 탭 4개: 고른 탭은 밝은 판
     for (int t = 0; t < kTabCount; ++t) {
         const int x = kWalletX + t * kTabStep;
@@ -173,10 +187,14 @@ void shop_draw(const ShopState& s, const econ::State& eco, const Garden& g, cons
         else if (s.tab == kTabGrow) {
             art::draw_icon(static_cast<art::Icon>(art::ICON_UPG_0 + i), cx, kIconY);
             if (inf.level > 0 && !inf.owned) art::draw_number(inf.level, x + 3, kCellY + 3, false); // 지금 단계 (왼쪽 위)
+        } else if (s.tab == kTabStar) {
+            art::draw_icon(static_cast<art::Icon>(art::ICON_DUST_0 + i), cx, kIconY);
+            if (inf.level > 0 && !inf.owned) art::draw_number(inf.level, x + 3, kCellY + 3, false);
         } else if (s.tab == kTabTheme) art::draw_theme_swatch(i, cx, kIconY);
         else art::draw_accessory_icon(i, cx, kIconY);
         if (inf.badge) art::draw_icon(art::ICON_CHECK, x + kItemW - 5, kCellY + 4);
-        if (inf.owned && (s.tab == kTabGarden || s.tab == kTabGrow)) art::draw_max(cx - 5, kPriceY); // 다 샀으면 가격 대신 MAX
+        if (inf.owned && (s.tab == kTabGarden || s.tab == kTabGrow || (s.tab == kTabStar && i != dust::kSparkle)))
+            art::draw_max(cx - 5, kPriceY); // 다 샀으면 가격 대신 MAX
         else if (!inf.owned) centered_number(inf.price, cx, kPriceY, !inf.available);
     }
     art::draw_plate(kCloseX, kCellY, kCloseS, kCloseS, s.hoverClose ? art::PLATE_CELL_NO : art::PLATE_CELL);
@@ -205,11 +223,12 @@ static void draw_result_line(const DrawLog& log, char* out, size_t size) {
     if (log.count == 1) {
         const char* tier = str::tier(gacha::tier_of(r.species), gKo);
         if (r.isNew) std::snprintf(out, size, "%s · %s · %s", tier, name, gKo ? "새로 만남!" : "New!");
-        else if (r.refund) std::snprintf(out, size, gKo ? "%s · %s · 이슬 +%d" : "%s · %s · +%d dew", tier, name, r.refund);
-        else std::snprintf(out, size, gKo ? "%s · %s · 별 %d개" : "%s · %s · %d stars", tier, name, r.stars);
+        else std::snprintf(out, size, gKo ? "%s · %s · 별 %d개 · 별가루 +%d" : "%s · %s · %d stars · +%d stardust", tier, name,
+                           r.stars, r.stardust);
         return;
     }
     int n = std::snprintf(out, size, gKo ? "%d번" : "%d pulls", log.count);
+    if (log.dust) n += std::snprintf(out + n, size - n, gKo ? " · 별가루 +%d" : " · +%d stardust", log.dust);
     for (int t = 0; t < 4; ++t)
         if (log.tiers[t]) n += std::snprintf(out + n, size - n, " · %s %d", str::tier(t, gKo), log.tiers[t]);
     std::snprintf(out + n, size - n, " · %s", name);
@@ -232,6 +251,13 @@ void shop_draw_text(const ShopState& s, const econ::State& eco, const Kit& kit, 
         char lv[32];
         std::snprintf(lv, sizeof lv, str::level_fmt(gKo), eco.upg[i], econ::kUpgMax[i]);
         std::snprintf(line, sizeof line, "%s · %s · %s", str::upg(i, gKo), lv, str::upg_desc(i, gKo));
+    } else if (s.tab == kTabStar) {
+        char lv[32] = "";
+        if (i == dust::kBlessing) std::snprintf(lv, sizeof lv, str::level_fmt(gKo), eco.blessing, dust::kBlessMax);
+        if (i == dust::kLuck) std::snprintf(lv, sizeof lv, str::level_fmt(gKo), eco.luck, dust::kLuckMax);
+        const char* tail = i == dust::kSparkle && kit.sparkleOwned ? (kit.sparkle ? str::in_use(gKo) : str::tap_to_use(gKo)) : str::dust_desc(i, gKo);
+        if (lv[0]) std::snprintf(line, sizeof line, "%s · %s · %s", str::dust_name(i, gKo), lv, tail);
+        else std::snprintf(line, sizeof line, "%s · %s", str::dust_name(i, gKo), tail);
     } else if (s.tab == kTabTheme || s.tab == kTabAcc) {
         const bool theme = s.tab == kTabTheme;
         const bool owned = theme ? kit_theme_owned(kit, i) : kit_acc_owned(kit, i);

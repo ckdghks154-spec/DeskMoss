@@ -76,7 +76,9 @@ Result roll(Collection& c, const Context& ctx) {
         if (!c.owns(kFirstHidden + i) && hidden_condition(i, c, ctx)) sp = kFirstHidden + i;
     if (sp < 0) {
         int r = pick(c.rng, 100);
-        if (c.sinceRare >= kPity) r = pick(c.rng, kRarePct + kLegendPct) + kCommonPct; // 확정: 희귀·전설만
+        const bool sure = c.sinceRare >= (ctx.pity < 1 ? 1 : ctx.pity) || ctx.minTier >= Rare;
+        if (sure) r = pick(c.rng, kRarePct + kLegendPct) + kCommonPct; // 확정: 희귀·전설만
+        if (ctx.minTier >= Legend) r = kCommonPct + kRarePct;          // 전설 씨앗
         if (r < kCommonPct) sp = pick(c.rng, kCommon);
         else if (r < kCommonPct + kRarePct) sp = kFirstRare + pick(c.rng, kRare);
         else sp = kFirstLegend + pick(c.rng, kLegend);
@@ -86,9 +88,18 @@ Result roll(Collection& c, const Context& ctx) {
     Result res;
     res.species = sp;
     res.isNew = c.stars[sp] == 0;
+    if (!res.isNew) res.stardust = kDustPerDupe[tier_of(sp)] * (c.stars[sp] >= kMaxStars ? 2 : 1);
     if (c.stars[sp] < kMaxStars) ++c.stars[sp];
-    else res.refund = kStarRefund;
     res.stars = c.stars[sp];
     return res;
+}
+
+double dex_bonus(const Collection& c) {
+    int owned = 0, full = 0;
+    for (int sp = 0; sp < kSpecies; ++sp) {
+        owned += c.stars[sp] > 0;
+        full += c.stars[sp] >= kMaxStars;
+    }
+    return 0.005 * (owned + full);
 }
 } // namespace gacha

@@ -54,6 +54,7 @@ struct Perks {
     int softCapDew = kSoftCapDew;               // 고사리 +100, 큰 이슬 그릇
     double bonusPerMoss = kBonusPerMossling;    // 나무 의자 +1%p, 다정한 이웃
     double inputMult = 1;                       // 부지런한 손: 입력으로 생긴 이슬에만 곱한다
+    double allMult = 1;                         // 별의 축복 · 도감 보너스: 입력·기본 이슬 모두에 곱한다
     bool mushroom = false;                      // 버섯 클릭 보너스
     bool puddle = false;                        // 물웅덩이 고임
     int puddleMax = kPuddleMax;                 // 깊은 웅덩이
@@ -83,6 +84,9 @@ struct State {
     int puddle = 0;             // 웅덩이에 고인 이슬 (클릭하면 수확)
     double puddleAcc = 0;
     int upg[kUpgCount] = {};    // 성장 업그레이드 단계
+    int64_t stardust = 0;       // 별가루: 뽑기 중복으로 모으는 두 번째 재화 (stardust.h)
+    int blessing = 0;           // 별의 축복 단계
+    int luck = 0;               // 행운 단계 (확정 보정 4 → 3 → 2)
 };
 
 // 성장 업그레이드 하나를 산다. 성공하면 이슬을 빼고 단계 +1

@@ -1,18 +1,19 @@
 #pragma once
 // 상점 UI (기획안 5.3, M4 → 2026-12 경제 개편). 띠 위에 마우스를 올리면 오른쪽에 작은 상점 버튼이 생기고,
-// 누르면 48px 띠 안에 상점이 펼쳐진다. 왼쪽 탭 4개: 정원(넓히기·입양·장식 8종) · 성장(업그레이드 5종) ·
-// 테마(색 8종) · 액세서리(10종). 구매·배치 계산은 garden.cpp·econ.cpp·kit.h(순수 로직), 여기서는 그리기와 클릭 판정만.
+// 누르면 48px 띠 안에 상점이 펼쳐진다. 왼쪽 탭 5개: 정원(넓히기·입양·장식 8종) · 성장(업그레이드 5종) ·
+// 테마(색 8종) · 액세서리(10종) · 별가루(뽑기 중복으로 모은 두 번째 재화로 사는 것, stardust.h). 구매·배치 계산은 garden.cpp·econ.cpp·kit.h(순수 로직), 여기서는 그리기와 클릭 판정만.
 #include "econ.h"
 #include "gacha.h"
 #include "garden.h"
 #include "kit.h"
 #include "shop_hold.h"
+#include "stardust.h"
 
 namespace shop_layout {
 // 가로 320: 가진 이슬·탭 3~43 | 품목 10칸 46~305 | 닫기 307~317.  세로 48: 칸 3~32 | 설명 줄 35~45
 constexpr int kWalletX = 3, kWalletW = 41;
 constexpr int kWalletY = 3, kWalletH = 14;  // 가진 이슬 (아이콘 + 숫자 한 줄)
-constexpr int kTabY = 19, kTabH = 14, kTabW = 9, kTabStep = 10; // 탭 4개: x 3·13·23·33
+constexpr int kTabY = 19, kTabH = 14, kTabW = 7, kTabStep = 8; // 탭 5개: x 3·11·19·27·35
 constexpr int kItemW = 26;      // 품목 칸 간격 (판은 25 + 틈 1)
 constexpr int kX0 = 46;         // 첫 칸 왼쪽
 constexpr int kCellY = 3;
@@ -22,9 +23,9 @@ constexpr int kCloseX = 307, kCloseS = 11;
 constexpr int kButtonX = 300, kButtonY = 2, kButtonW = 17, kButtonH = 14; // 상점 버튼 (화면 끝에서 3px)
 constexpr int kItems = 10;      // 칸 수 (가장 많은 탭 기준)
 
-enum Tab : int { kTabGarden, kTabGrow, kTabTheme, kTabAcc, kTabCount };
-// 탭마다 품목 수. 정원: 0 넓히기, 1 입양, 2~9 장식 8종 · 성장: 업그레이드 5종 · 테마 8 · 액세서리 10
-inline constexpr int kTabItems[kTabCount] = {10, econ::kUpgCount, kThemeCount, kAccCount};
+enum Tab : int { kTabGarden, kTabGrow, kTabTheme, kTabAcc, kTabStar, kTabCount };
+// 탭마다 품목 수. 정원: 0 넓히기, 1 입양, 2~9 장식 8종 · 성장: 업그레이드 5종 · 테마 8 · 액세서리 10 · 별가루 5
+inline constexpr int kTabItems[kTabCount] = {10, econ::kUpgCount, kThemeCount, kAccCount, dust::kItems};
 
 // 패널 안 품목 칸 번호(탭 품목 수와 상관없이), 없으면 -1
 inline int item_at(int x, int y) {
@@ -48,6 +49,7 @@ struct DrawLog {
     int count = 0;
     int tiers[4] = {};   // 등급별 개수 (gacha::Tier)
     gacha::Result best;  // 가장 높은 등급 (같으면 마지막 것)
+    int dust = 0;        // 이번에 모은 별가루
 };
 
 struct ShopState {
@@ -60,6 +62,7 @@ struct ShopState {
     bool hoverClose = false, hoverButton = false;
     bool seedMode = false; // 입양을 다 해서 입양 칸이 씨앗 주머니
     int seedBags = 0;      // 산 씨앗 주머니 — main 이 뽑기로 처리하고 0 으로
+    int dustSeeds[2] = {}; // 별가루로 산 희귀 씨앗 · 전설 씨앗 — 위와 같이 main 이 처리
     ShopHold hold;         // 꾹 눌러 연속 구매
     DrawLog log;
     bool unsaved = false;  // 샀는데 아직 저장 안 함 — main 이 연속 구매가 끝나면 저장하고 false 로

@@ -39,7 +39,12 @@ bool shop_has_deal(const econ::State& eco, const Garden& g) {
         const int64_t p = econ::price_upgrade(i, eco.upg[i]);
         if (p >= 0 && eco.dew >= p) return true;
     }
-    return false; // 씨앗 주머니·꾸미기는 끝없이 살 수 있어 불빛을 켜지 않는다 (늘 켜져 있으면 의미가 없다)
+    const Kit none;
+    for (int i : {dust::kBlessing, dust::kLuck}) { // 별가루로 사는 영구 효과
+        const int64_t p = dust::price(i, eco, none);
+        if (p >= 0 && eco.stardust >= p) return true;
+    }
+    return false; // 씨앗·꾸미기는 끝없이 살 수 있어 불빛을 켜지 않는다 (늘 켜져 있으면 의미가 없다)
 }
 
 static void click_garden(ShopState& s, econ::State& eco, Garden& g, int item) {
@@ -98,6 +103,11 @@ static bool click(ShopState& s, econ::State& eco, Garden& g, Kit& kit, int x, in
         if (kit_acc_owned(kit, item)) kit.accessory = kit.accessory == item ? kAccNone : item; // 쓰던 것을 누르면 벗는다
         else if (kit_buy_acc(kit, eco.dew, item) == KitBuy::Ok) sound::play_pick();
         break;
+    case kTabStar: {
+        const dust::Buy r = dust::buy(item, eco, kit, s.dustSeeds);
+        if (r == dust::Buy::Ok || r == dust::Buy::Toggled) sound::play_pick();
+        break;
+    }
     default: break;
     }
     return true;
@@ -114,15 +124,16 @@ bool shop_input(ShopState& s, econ::State& eco, Garden& g, Kit& kit, int x, int 
         return false;
     } else if (item != s.hold.item || !hold_due(s.hold, now)) return false;
 
-    const int64_t before = eco.dew;
+    const int64_t before = eco.dew + eco.stardust;
     const bool seeds = g.boughtAdopt >= econ::kMaxAdopt;
     const int tab = s.tab;
     const bool consumed = click(s, eco, g, kit, x, y);
     if (consumed) s.unsaved = true;
-    const bool bought = eco.dew != before;
-    // 꾹 누르기: 넓히기·입양(·씨앗 주머니)과 업그레이드만. 장식·꾸미기는 하나씩.
+    const bool bought = eco.dew + eco.stardust != before;
+    // 꾹 누르기: 넓히기·입양(·씨앗 주머니)·업그레이드·별가루 씨앗과 축복만. 장식·꾸미기는 하나씩.
     // 마지막 입양 뒤에는 멈춘다 — 이어서 누르고 있다가 씨앗 주머니까지 사지 않게
-    const bool repeatable = (tab == kTabGarden && item <= 1 && seeds == (g.boughtAdopt >= econ::kMaxAdopt)) || tab == kTabGrow;
+    const bool repeatable = (tab == kTabGarden && item <= 1 && seeds == (g.boughtAdopt >= econ::kMaxAdopt)) || tab == kTabGrow ||
+                            (tab == kTabStar && item <= dust::kBlessing);
     const bool more = bought && s.open && s.tab == tab && repeatable;
     if (!more) hold_stop(s.hold);
     else if (pressed) hold_begin(s.hold, item, now);
@@ -134,4 +145,5 @@ void shop_note_draw(ShopState& s, const gacha::Result& r) {
     if (s.log.count == 0 || tier >= gacha::tier_of(s.log.best.species)) s.log.best = r;
     ++s.log.count;
     ++s.log.tiers[tier];
+    s.log.dust += r.stardust;
 }

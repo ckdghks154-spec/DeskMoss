@@ -88,27 +88,65 @@ int main() {
         CHECK(roll(all, Context{}).species == kFirstHidden + 4);
     }
 
-    // 별: 새로 → ★1, 중복 → ★2·★3, 그 뒤는 이슬 환급
+    // 별: 새로 → ★1, 중복 → ★2·★3 + 별가루, ★3 뒤 중복은 별가루 두 배
     {
         Collection c;
         Context night;
         night.hour = 2;
         const Result r = roll(c, night);
-        CHECK(r.isNew && r.stars == 1 && r.refund == 0);
+        CHECK(r.isNew && r.stars == 1 && r.stardust == 0);
 
         Collection d;
         d.stars[0] = 2;
-        int got3 = 0, refunds = 0, other = 0;
+        int got3 = 0, doubled = 0, other = 0;
         for (int i = 0; i < 3000; ++i) {
             const Result x = roll(d, Context{});
             if (x.species != 0) { ++other; continue; }
-            if (x.stars == 3 && x.refund == 0) ++got3;
-            else if (x.stars == 3 && x.refund == kStarRefund) ++refunds;
+            if (x.stars == 3 && x.stardust == kDustPerDupe[Common]) ++got3;
+            else if (x.stars == 3 && x.stardust == 2 * kDustPerDupe[Common]) ++doubled;
         }
-        CHECK(got3 == 1);           // 2 → 3 은 한 번
-        CHECK(refunds > 0);         // 그 뒤로는 환급
+        CHECK(got3 == 1);    // 2 → 3 은 한 번 (별가루 기본)
+        CHECK(doubled > 0);  // 그 뒤로는 두 배
         CHECK(d.stars[0] == kMaxStars);
         CHECK(other > 0);
+    }
+    // 별가루 씨앗: 희귀 씨앗은 희귀 이상만, 전설 씨앗은 전설만 (히든 조건이 맞으면 히든이 먼저)
+    {
+        Collection c;
+        Context rare, legend;
+        rare.minTier = Rare;
+        legend.minTier = Legend;
+        bool rareOk = true, legendOk = true;
+        for (int i = 0; i < 2000; ++i) {
+            rareOk = rareOk && tier_of(roll(c, rare).species) >= Rare;
+            legendOk = legendOk && tier_of(roll(c, legend).species) == Legend;
+        }
+        CHECK(rareOk && legendOk);
+        Collection h;
+        legend.hour = 3; // 반딧불 조건
+        CHECK(roll(h, legend).species == kFirstHidden);
+    }
+    // 행운: 확정 보정이 2 면 일반은 최대 2번 연속
+    {
+        Collection c;
+        Context luck;
+        luck.pity = 2;
+        int run = 0, maxRun = 0;
+        for (int i = 0; i < 5000; ++i) {
+            run = tier_of(roll(c, luck).species) == Common ? run + 1 : 0;
+            if (run > maxRun) maxRun = run;
+        }
+        CHECK(maxRun == 2);
+    }
+    // 도감 보너스: 만난 종류마다 0.5%, ★3마다 0.5% 더
+    {
+        Collection c;
+        CHECK(dex_bonus(c) == 0);
+        c.stars[0] = 1;
+        c.stars[1] = 3;
+        CHECK(dex_bonus(c) > 0.0149 && dex_bonus(c) < 0.0151);
+        for (auto& st : c.stars) st = kMaxStars;
+        CHECK(dex_bonus(c) > 0.399 && dex_bonus(c) < 0.401);
     }
 
     // 밸런스 회귀: 도감 모으기에 드는 뽑기 횟수 (씨앗 주머니 250 기준 기획서 3장 시뮬레이션의 바탕)

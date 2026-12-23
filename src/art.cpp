@@ -79,10 +79,18 @@ void buildIcons() {
     gIcons[ICON_SEED].pix = bake(spr::ICON_SEED, {Key{'b', mLi}, Key{'c', wood}, Key{'C', woodHi}, Key{'d', woodSh}}, woodOl);
     gIcons[ICON_CHECK].pix = bake(spr::ICON_CHECK, {Key{'g', check}}, uiOl);
     gIcons[ICON_CLOSE].pix = bake(spr::ICON_CLOSE, {Key{'X', ui}}, uiOl);
-    gIcons[ICON_TAB_GARDEN].pix = bake(spr::ICON_TAB_GARDEN, {Key{'g', mLi}, Key{'d', wood}}, uiOl);
-    gIcons[ICON_TAB_GROW].pix = bake(spr::ICON_TAB_GROW, {Key{'a', check}}, uiOl);
-    gIcons[ICON_TAB_THEME].pix = bake(spr::ICON_TAB_THEME, {Key{'r', cap}, Key{'y', coin}, Key{'g', mLi}, Key{'b', water}}, uiOl);
-    gIcons[ICON_TAB_ACC].pix = bake(spr::ICON_TAB_ACC, {Key{'b', water}, Key{'B', waterOl}}, uiOl);
+    // 탭 아이콘은 7px 판 안에 들어가게 외곽선 없이
+    gIcons[ICON_TAB_GARDEN].pix = bake(spr::ICON_TAB_GARDEN, {Key{'g', mLi}, Key{'d', wood}}, kClear);
+    gIcons[ICON_TAB_GROW].pix = bake(spr::ICON_TAB_GROW, {Key{'a', check}}, kClear);
+    gIcons[ICON_TAB_THEME].pix = bake(spr::ICON_TAB_THEME, {Key{'r', cap}, Key{'y', coin}, Key{'g', mLi}, Key{'b', water}}, kClear);
+    gIcons[ICON_TAB_ACC].pix = bake(spr::ICON_TAB_ACC, {Key{'b', water}, Key{'B', waterOl}}, kClear);
+    gIcons[ICON_TAB_STAR].pix = bake(spr::ICON_TAB_STAR, {Key{'s', coin}, Key{'S', coinHi}}, kClear);
+    {
+        const Key keys[] = {Key{'b', mLi}, Key{'r', glass}, Key{'R', glassHi}, Key{'y', coin}, Key{'Y', coinHi},
+                            Key{'s', coin}, Key{'S', coinHi}, Key{'g', mLi}, Key{'G', mHi}, Key{'d', wood}};
+        for (int i = 0; i < 5; ++i)
+            gIcons[ICON_DUST_0 + i].pix = bake(spr::ICON_DUST[i], 7, keys, static_cast<int>(sizeof keys / sizeof keys[0]), uiOl);
+    }
     {
         const Key keys[] = {Key{'d', water}, Key{'k', stoneSh}, Key{'K', stone}, Key{'w', glassHi}, Key{'p', check},
                             Key{'W', waterHi}, Key{'c', wood},   Key{'C', woodHi}, Key{'h', heart}};
@@ -262,6 +270,23 @@ void draw_icon(Icon ic, int cx, int cy) {
     if (ic < 0 || ic >= ICON_COUNT) return;
     const Spr& s = gIcons[ic];
     blit(s, cx - s.pix.w / 2, cy - s.pix.h / 2, false);
+}
+
+void draw_sparkles(int tick) {
+    // 정원 위 하늘에 별 7개: 자리마다 다른 박자로 반짝 (+ 모양 → 점 → 꺼짐). 클릭 마스크는 안 건드린다
+    const int x0 = garden_x0();
+    for (int i = 0; i < 7; ++i) {
+        const int x = x0 + 6 + ((i * 53 + 17) % (W - x0 - 12 > 1 ? W - x0 - 12 : 1));
+        const int y = 4 + (i * 11) % 18;
+        const int ph = (tick + i * 7) % 24;
+        if (ph < 3) {
+            DrawPixel(x, y, pal::coinHi);
+            DrawPixel(x - 1, y, pal::coin);
+            DrawPixel(x + 1, y, pal::coin);
+            DrawPixel(x, y - 1, pal::coin);
+            DrawPixel(x, y + 1, pal::coin);
+        } else if (ph < 6) DrawPixel(x, y, pal::coinHi);
+    }
 }
 
 void draw_theme_swatch(int theme, int cx, int cy) {

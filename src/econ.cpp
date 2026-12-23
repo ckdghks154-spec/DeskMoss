@@ -74,7 +74,7 @@ int on_inputs(State& s, int n, double now, int dayKey, int mosslings, const Perk
         ++s.dayInputDew;
         ++made;
     }
-    credit(s, made, mosslings, p.bonusPerMoss, p.inputMult);
+    credit(s, made, mosslings, p.bonusPerMoss, p.inputMult * p.allMult);
     return made;
 }
 
@@ -94,7 +94,7 @@ int on_time(State& s, double dt, double now, int mosslings, const Perks& p) {
         s.passiveAcc -= p.passiveSec;
         ++made;
     }
-    credit(s, made, mosslings, p.bonusPerMoss);
+    credit(s, made, mosslings, p.bonusPerMoss, p.allMult);
     return made;
 }
 

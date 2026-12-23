@@ -10,6 +10,7 @@
 #include <io.h>
 
 #include "achievements.h"
+#include "stardust.h"
 
 namespace {
 // ── 아주 작은 JSON 읽기 (외부 라이브러리 없음). 최상위 객체 하나, 값은 숫자·숫자 배열만 쓴다.
@@ -243,6 +244,9 @@ std::string save_encode(const econ::State& eco, const Garden& g, const MossState
     s += ",\n\"upg\":" + int_list(eco.upg, econ::kUpgCount);
     s += ",\n\"ownThemes\":" + std::to_string(m.kit.ownThemes);
     s += ",\n\"ownAccs\":" + std::to_string(m.kit.ownAccs);
+    s += ",\n\"stardust\":" + std::to_string(eco.stardust);
+    s += ",\n\"blessing\":" + std::to_string(eco.blessing) + ",\n\"luck\":" + std::to_string(eco.luck);
+    s += ",\n\"sparkle\":" + std::to_string((m.kit.sparkleOwned ? 1 : 0) | (m.kit.sparkle ? 2 : 0));
     s += "\n}\n";
     return s;
 }
@@ -276,6 +280,10 @@ bool save_decode(const std::string& text, econ::State& eco, Garden& g, MossState
         else if (k == "totalDew") e.totalDew = clamp_i(d, 0, kMaxCount);
         else if (k == "puddle") e.puddle = static_cast<int>(clamp_i(d, 0, econ::kPuddleMaxAll));
         else if (k == "ownThemes") { nm.kit.ownThemes = static_cast<uint32_t>(clamp_i(d, 0, (1 << kThemeCount) - 1)) | 1u; sawOwn = true; }
+        else if (k == "stardust") e.stardust = clamp_i(d, 0, kMaxCount);
+        else if (k == "blessing") e.blessing = static_cast<int>(clamp_i(d, 0, dust::kBlessMax));
+        else if (k == "luck") e.luck = static_cast<int>(clamp_i(d, 0, dust::kLuckMax));
+        else if (k == "sparkle") { const int b = static_cast<int>(clamp_i(d, 0, 3)); nm.kit.sparkleOwned = b & 1; nm.kit.sparkle = (b & 3) == 3; }
         else if (k == "ownAccs") { nm.kit.ownAccs = static_cast<uint32_t>(clamp_i(d, 0, (1 << kAccCount) - 1)); sawOwn = true; }
         else if (k == "puddleAcc") e.puddleAcc = (d >= 0 && d < econ::kPuddleSec) ? d : 0;
         else if (k == "lanternLit") ng.lanternLit = d != 0;

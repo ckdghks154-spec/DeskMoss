@@ -54,10 +54,16 @@ HMENU BuildKitMenu(const DmMenuState& st, bool ko) {
     return kit; // 상위 메뉴를 DestroyMenu 하면 하위도 함께 지워진다
 }
 // 도감: 등급별 하위 메뉴, 보유는 '이름 ★★', 없는 것은 회색, 히든은 발견 전 '??? — 힌트'. 고르는 동작은 없다
-HMENU BuildDexMenu(const unsigned char* stars, bool ko) {
+HMENU BuildDexMenu(const unsigned char* stars, bool ko, long long stardust, int bonusPct) {
     static const wchar_t* const kTier[2][4] = {{L"Common", L"Rare", L"Legendary", L"Hidden"}, {L"일반", L"희귀", L"전설", L"히든"}};
     static const int kFirst[5] = {0, gacha::kFirstRare, gacha::kFirstLegend, gacha::kFirstHidden, gacha::kSpecies};
     HMENU dex = CreatePopupMenu();
+    wchar_t head[96];
+    std::swprintf(head, 96, ko ? L"별가루 %lld · 모든 이슬 +%d%% (도감 보너스 + 별의 축복)" : L"Stardust %lld · All dew +%d%% (collection + blessing)",
+                  stardust, bonusPct);
+    AppendMenuW(dex, MF_STRING | MF_GRAYED, 0, head);
+    AppendMenuW(dex, MF_STRING | MF_GRAYED, 0,
+                ko ? L"중복은 별가루로 · 만난 종류마다 +0.5%, ★3마다 +0.5%" : L"Duplicates give stardust · +0.5% per species, +0.5% per ★3");
     AppendMenuW(dex, MF_STRING | MF_GRAYED, 0,
                 ko ? L"확률: 일반 80% · 희귀 16% · 전설 4%" : L"Odds: Common 80% · Rare 16% · Legendary 4%");
     AppendMenuW(dex, MF_STRING | MF_GRAYED, 0,
@@ -110,7 +116,7 @@ DmMenuCmd dm_show_context_menu(void* h, const DmMenuState& st) {
 
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(BuildKitMenu(st, ko)), ko ? L"꾸미기" : L"Customize");
-    if (st.stars) AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(BuildDexMenu(st.stars, ko)), ko ? L"도감" : L"Collection");
+    if (st.stars) AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(BuildDexMenu(st.stars, ko, st.stardust, st.bonusPct)), ko ? L"도감" : L"Collection");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, DM_MENU_TOPMOST, ko ? L"항상 위" : L"Always on top");
     CheckMenuItem(menu, DM_MENU_TOPMOST, MF_BYCOMMAND | (st.topmost ? MF_CHECKED : MF_UNCHECKED));

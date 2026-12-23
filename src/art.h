@@ -74,13 +74,15 @@ enum Icon {
     ICON_EXPAND, ICON_ADOPT, ICON_MUSH, ICON_PEBBLE, ICON_LANTERN, ICON_PUDDLE,
     ICON_FERN, ICON_BENCH, ICON_WINDMILL, ICON_GREENHOUSE,
     ICON_SHOP, ICON_CHECK, ICON_CLOSE, ICON_SEED,
-    ICON_TAB_GARDEN, ICON_TAB_GROW, ICON_TAB_THEME, ICON_TAB_ACC, // 상점 탭 (shop.h)
+    ICON_TAB_GARDEN, ICON_TAB_GROW, ICON_TAB_THEME, ICON_TAB_ACC, ICON_TAB_STAR, // 상점 탭 (shop.h). 별 = 별가루
     ICON_UPG_0, ICON_UPG_LAST = ICON_UPG_0 + 4,                    // 성장 업그레이드 5종 (econ::Upg 순서)
+    ICON_DUST_0, ICON_DUST_LAST = ICON_DUST_0 + 4,                 // 별가루 품목 5종 (dust::Item 순서)
     ICON_COUNT
 };
 void draw_icon(Icon ic, int cx, int cy);            // 가운데 정렬, 클릭 마스크 포함
 void draw_theme_swatch(int theme, int cx, int cy);  // 상점 '테마' 칸: 그 테마 색의 작은 이끼 언덕 (13×9)
 void draw_accessory_icon(int acc, int cx, int cy);  // 상점 '액세서리' 칸: 액세서리 그림만 가운데에
+void draw_sparkles(int tick);                       // 반짝이는 정원 (별가루): 정원 위 하늘에 반짝이는 별 몇 개
 // 장식 0~7을 칸 가운데 땅 위에. 등불은 밤에 켜져 있으면(lit) 빛난다. lift·dx: 클릭 반응 흔들림
 void draw_decor(int kind, int cellX, int tick, int lift = 0, int dx = 0, bool lit = true);
 // 픽셀 판: 모서리를 1px 깎은 테두리 + 안쪽 아래 그늘 1줄 (클릭 마스크 포함, 밤·테마와 상관없는 색)

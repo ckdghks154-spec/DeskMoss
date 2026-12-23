@@ -21,6 +21,8 @@ struct Kit {
     int accessory = kAccNone;  // kAccNone · 0~9 · kAccMixed
     uint32_t ownThemes = 1u;   // 가진 테마 비트 (0번은 처음부터)
     uint32_t ownAccs = 0;      // 가진 액세서리 비트
+    bool sparkleOwned = false; // 반짝이는 정원 (별가루로 산다, stardust.h)
+    bool sparkle = false;      //   켜 둠
 };
 
 inline bool kit_theme_owned(const Kit& k, int t) { return t >= 0 && t < kThemeCount && (k.ownThemes >> t & 1u); }

@@ -16,6 +16,7 @@
 #include "scene.h"
 #include "shop.h"
 #include "sound.h"
+#include "stardust.h"
 #include "steam_adapter.h"
 #include "strings.h"
 #include "strip_window.h"
@@ -115,15 +116,16 @@ int main(int argc, char** argv) {
     }
     DecorFx fx; // 장식 클릭 반응
     ShopState shop;
-    auto drawSeed = [&](bool adopt) { // 입양 또는 씨앗 주머니 한 번
+    auto drawSeed = [&](bool adopt, int minTier = gacha::Common) { // 입양 · 씨앗 주머니 · 별가루 씨앗(minTier) 한 번
         gacha::Context ctx;
         ctx.hour = LocalNow().tm_hour;
         ctx.theme = kit.theme;
         ctx.dewAfter = eco.dew;
         ctx.allDecorPlaced = garden_placed_count(garden) == econ::kDecorCount;
+        ctx.minTier = minTier;
+        ctx.pity = dust::pity(eco); // 별가루 행운
         const gacha::Result r = gacha::roll(dex, ctx);
-        eco.dew += r.refund; // ★3 뒤 중복은 이슬 환급
-        eco.totalDew += r.refund;
+        eco.stardust += r.stardust; // 중복은 별가루
         world_receive(world, r.species, r.isNew, adopt, r.stars);
         shop_note_draw(shop, r);
     };
@@ -208,6 +210,7 @@ int main(int argc, char** argv) {
                            static_cast<int>(world.moss.size()) < econ::kMaxMosslings)
                         drawSeed(true); // 입양했으면 뽑아서 1마리 추가
                     for (; shop.seedBags > 0; --shop.seedBags) drawSeed(false); // 씨앗 주머니
+                    for (int t = 0; t < 2; ++t) for (; shop.dustSeeds[t] > 0; --shop.dustSeeds[t]) drawSeed(false, t ? gacha::Legend : gacha::Rare);
                 }
             } else if (pressed) {
                 if (bringSpecies >= 0) {
@@ -235,11 +238,11 @@ int main(int argc, char** argv) {
                     int i = world_dew_at(world, ix, iy);
                     const int decor = i < 0 ? decor_at(garden, ix, iy) : -1;
                     if (i >= 0) {
-                        bool bonus = econ::on_click_dew(eco, GetTime(), garden_perks(garden, night, &eco.upg));
+                        bool bonus = econ::on_click_dew(eco, GetTime(), perks_now(garden, night, eco, dex));
                         world_pop_dew(world, i, bonus);
                         sound::play_pick();
                     } else if (decor >= 0 &&
-                               decor_click(decor, eco, garden, world, fx, GetTime(), garden_perks(garden, night, &eco.upg))) {
+                               decor_click(decor, eco, garden, world, fx, GetTime(), perks_now(garden, night, eco, dex))) {
                         sound::play_pick(); // 장식 반응 (버섯 +1 · 등불 · 웅덩이 수확 · 의자 하트)
                     }
                 }
@@ -256,6 +259,8 @@ int main(int argc, char** argv) {
                 menu.sound = sound::enabled();
                 menu.startup = dm_is_run_at_startup();
                 menu.kit = kit;
+                menu.stardust = eco.stardust;
+                menu.bonusPct = static_cast<int>((dust::all_mult(eco, dex) - 1) * 100 + 0.5);
                 menu.stars = dex.stars;
                 const DmMenuCmd cmd = dm_show_context_menu(hwnd, menu);
                 if (cmd == DM_MENU_QUIT) break;
@@ -322,7 +327,7 @@ int main(int argc, char** argv) {
             art::grow_tick();
             double now = GetTime();
             int n = (int)world.moss.size();
-            const econ::Perks perks = garden_perks(garden, night, &eco.upg); // 놓인 장식 효과
+            const econ::Perks perks = perks_now(garden, night, eco, dex); // 놓인 장식 효과
             int drops = econ::on_inputs(eco, dm_input_take(), now, DayKey(), n, perks);
             drops += econ::on_time(eco, kTick, now, n, perks);
             if (args.demo && tick % 16 == 0) { ++drops; ++eco.dew; }
@@ -354,6 +359,7 @@ int main(int argc, char** argv) {
         BeginTextureMode(canvas);
         ClearBackground(BLANK);
         scene_draw(world, eco.dew, tick, gMask, &garden, &fx, eco.puddle, &kit, eco.totalDew, dex.stars);
+        if (kit.sparkle) art::draw_sparkles(tick); // 반짝이는 정원 (별가루)
         if (shop.open) shop_draw(shop, eco, garden, kit);
         else if (shop.armedDecor >= 0) shop_draw_placement(shop, garden, tick);
         else if (bringSpecies >= 0 && inside) { // 데려오기: 가리킨 모스링에 깜빡이는 칸

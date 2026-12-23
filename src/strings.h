@@ -27,16 +27,18 @@ inline const char* seed_desc(bool ko) {
     return ko ? "중복은 별, 더 드문 종류는 정원에" : "Dupes add stars, rarer ones join";
 }
 // 상점 탭 (shop.h kTab*)
-constexpr int kTabCount = 4;
+constexpr int kTabCount = 5;
 inline const char* tab(int t, bool ko) {
-    static const char* const k[2][kTabCount] = {{"Garden", "Growth", "Themes", "Outfits"}, {"정원", "성장", "테마", "액세서리"}};
+    static const char* const k[2][kTabCount] = {{"Garden", "Growth", "Themes", "Outfits", "Stardust"},
+                                               {"정원", "성장", "테마", "액세서리", "별가루"}};
     return (t < 0 || t >= kTabCount) ? "" : k[ko ? 1 : 0][t];
 }
 inline const char* tab_desc(int t, bool ko) {
     static const char* const k[2][kTabCount] = {
         {"Expand · adopt · decorations", "Upgrades that make more dew", "Garden colors — click one you own to use it",
-         "Mossling outfits — click again to take off"},
-        {"넓히기 · 입양 · 장식", "이슬이 더 잘 모이는 업그레이드", "정원 색 — 가진 것을 누르면 바꿔요", "모스링 옷 — 쓴 걸 다시 누르면 벗어요"}};
+         "Mossling outfits — click again to take off", "Duplicate mosslings turn into stardust — spend it here"},
+        {"넓히기 · 입양 · 장식", "이슬이 더 잘 모이는 업그레이드", "정원 색 — 가진 것을 누르면 바꿔요", "모스링 옷 — 쓴 걸 다시 누르면 벗어요",
+         "중복 모스링이 별가루가 돼요 — 여기서 써요"}};
     return (t < 0 || t >= kTabCount) ? "" : k[ko ? 1 : 0][t];
 }
 // 성장 업그레이드 (econ::Upg 순서)
@@ -51,6 +53,19 @@ inline const char* upg_desc(int i, bool ko) {
          "Mossling bonus +1%p per level"},
         {"입력 이슬 단계마다 +10%", "기본 이슬 단계마다 6초 빨리", "웅덩이 +10방울 · 더 빨리 고임", "하루 입력 상한 +100",
          "모스링 보너스 단계마다 +1%p"}};
+    return (i < 0 || i >= 5) ? "" : k[ko ? 1 : 0][i];
+}
+// 별가루 품목 (dust::Item 순서)
+inline const char* dust_name(int i, bool ko) {
+    static const char* const k[2][5] = {{"Rare seed", "Legend seed", "Star blessing", "Lucky charm", "Sparkling garden"},
+                                       {"희귀 씨앗", "전설 씨앗", "별의 축복", "행운", "반짝이는 정원"}};
+    return (i < 0 || i >= 5) ? "" : k[ko ? 1 : 0][i];
+}
+inline const char* dust_desc(int i, bool ko) {
+    static const char* const k[2][5] = {
+        {"Rare or better, guaranteed", "Legendary, guaranteed", "All dew +3% per level", "Guarantee comes 1 sooner",
+         "Stars twinkle over the garden"},
+        {"희귀 이상 확정", "전설 확정", "모든 이슬 단계마다 +3%", "확정 보정이 1번 빨라져요", "정원 위에 별이 반짝여요"}};
     return (i < 0 || i >= 5) ? "" : k[ko ? 1 : 0][i];
 }
 inline const char* theme_name(int t, bool ko) {
@@ -77,7 +92,7 @@ inline const char* tier(int t, bool ko) { // gacha::Tier 순서
     static const char* const kTier[2][4] = {{"Common", "Rare", "Legend", "Hidden"}, {"일반", "희귀", "전설", "히든"}};
     return (t < 0 || t > 3) ? "" : kTier[ko ? 1 : 0][t];
 }
-inline const char* draw_glyphs(bool ko) { return ko ? "0123456789 +/%p번이슬별개새로만남!" : "0123456789 +/%pullsdewstarsNew!Lv"; }
+inline const char* draw_glyphs(bool ko) { return ko ? "0123456789 +/%p번이슬별가루개새로만남!" : "0123456789 +/%pullsdewstarsNew!Lvu"; }
 inline const char* desc(int i, bool ko) { return (i < 0 || i >= kItemCount) ? "" : (ko ? DESC_KO[i] : DESC_EN[i]); }
 inline const char* item(int i, bool ko) { return (i < 0 || i >= kItemCount) ? "" : (ko ? ITEM_KO[i] : ITEM_EN[i]); }
 } // namespace str
