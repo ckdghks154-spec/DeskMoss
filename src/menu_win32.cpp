@@ -246,6 +246,7 @@ DmMenuCmd dm_show_context_menu(void* h, const DmMenuState& st) {
     AppendMenuW(menu, MF_STRING, DM_MENU_SCALE_4, ko ? L"배율 4배" : L"Size 4x");
     const int scaleId = st.scale <= 2 ? DM_MENU_SCALE_2 : (st.scale == 3 ? DM_MENU_SCALE_3 : DM_MENU_SCALE_4);
     CheckMenuRadioItem(menu, DM_MENU_SCALE_2, DM_MENU_SCALE_4, scaleId, MF_BYCOMMAND);
+    AppendMenuW(menu, MF_STRING, DM_MENU_MOVE, ko ? L"위치 조정" : L"Move strip");
 
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(BuildKitMenu(st, ko)), ko ? L"꾸미기" : L"Customize");

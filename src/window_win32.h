@@ -33,6 +33,7 @@ enum DmMenuCmd : int {
     DM_MENU_TOPMOST = 1010,
     DM_MENU_SOUND = 1011,
     DM_MENU_STARTUP = 1012,
+    DM_MENU_MOVE = 1013,   // 위치 조정 모드: 띠를 좌우로 끌어 옮기고 우클릭으로 끝낸다
     DM_MENU_QUIT = 1020,
     DM_MENU_THEME_0 = 1100,  // 꾸미기 키트 색 테마 1100~1107 (kit.h)
     DM_MENU_ACC_NONE = 1200, // 액세서리 없음, 1201~1210 = 0~9, 1211 = 골고루

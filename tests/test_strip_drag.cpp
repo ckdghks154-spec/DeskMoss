@@ -17,6 +17,18 @@ int main() {
     CHECK(strip_drag_handle_at(259, 256));
     CHECK(!strip_drag_handle_at(260, 256));
 
+    // 평소에는 불투명한 손잡이만 잡힌다 (투명 픽셀이나 손잡이 밖은 안 잡힘)
+    CHECK(!strip_drag_grab_at(false, false, true, 256, 256));
+    CHECK(!strip_drag_grab_at(false, true, false, 256, 256));
+    CHECK(!strip_drag_grab_at(false, true, true, 255, 256));
+    CHECK(strip_drag_grab_at(false, true, true, 256, 256));
+
+    // 위치 조정 모드에서는 띠 창 안이면 투명한 부분·손잡이 밖도 다 잡힌다 (창 밖은 안 잡힘)
+    CHECK(!strip_drag_grab_at(true, false, false, 256, 256));
+    CHECK(strip_drag_grab_at(true, true, false, 256, 256));
+    CHECK(strip_drag_grab_at(true, true, false, 10, 256));
+    CHECK(strip_drag_grab_at(true, true, true, 319, 256));
+
     // 잡기 전에는 움직여도 offset 이 그대로
     StripDrag d;
     strip_drag_update(d, 500);

@@ -17,6 +17,13 @@ inline bool strip_drag_handle_at(int canvasX, int gardenX0) {
     return canvasX >= gardenX0 && canvasX < gardenX0 + kStripHandleW;
 }
 
+// 띠를 잡을 수 있는 자리인가. 평소에는 불투명한 정원 왼쪽 끝 4px 손잡이만,
+// 위치 조정 모드(moveMode)에서는 띠 창 안이면 어디든 잡아서 가로로 끌 수 있다.
+inline bool strip_drag_grab_at(bool moveMode, bool inside, bool opaque, int canvasX, int gardenX0) {
+    if (!inside) return false;
+    return moveMode || (opaque && strip_drag_handle_at(canvasX, gardenX0));
+}
+
 inline void strip_drag_begin(StripDrag& d, int cursorScreenX) {
     d.active = true;
     d.startCursorX = cursorScreenX;

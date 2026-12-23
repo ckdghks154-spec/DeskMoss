@@ -153,6 +153,7 @@ int main(int argc, char** argv) {
     dm_on_session_end([&] { saveGame(); }); // Windows 종료·로그오프: 60초를 기다리지 않고 바로 저장
 
     bool passthrough = true, hovering = false, resizeCursor = false;
+    bool moveMode = false; // 우클릭 메뉴 '위치 조정': 띠 전체를 끌어 가로로 옮기고 우클릭으로 끝낸다
     int bringSpecies = -1; // 도감에서 고른 종류 — 정원 모스링을 누르면 그 자리로
     int fps = kIdleFps;
     SetTargetFPS(fps);
@@ -169,10 +170,11 @@ int main(int argc, char** argv) {
         bool inside = !paused && dm_cursor_in_window(hwnd, &cx, &cy);
         const int ix = inside ? cx / gScale : -1, iy = inside ? cy / gScale : -1;
         shop_update_hover(shop, garden, ix, iy);
-        const bool showShopButton = inside && !shop.open && shop.armedDecor < 0 && bringSpecies < 0; // 띠 위에 마우스를 올리면 보인다
-        const bool onHandle = inside && !shop.open && shop.armedDecor < 0 && OpaqueAt(cx, cy) &&
-                              strip_drag_handle_at(ix, art::garden_x0());
-        bool wantPass = !drag.active && !(inside && (OpaqueAt(cx, cy) || (showShopButton && shop_layout::button_at(ix, iy)) ||
+        const bool showShopButton = inside && !moveMode && !shop.open && shop.armedDecor < 0 && bringSpecies < 0; // 띠 위에 마우스를 올리면 보인다
+        const bool canGrab = !shop.open && shop.armedDecor < 0 && bringSpecies < 0 &&
+                             strip_drag_grab_at(moveMode, inside, OpaqueAt(cx, cy), ix, art::garden_x0());
+        bool wantPass = !drag.active && !(inside && (moveMode || OpaqueAt(cx, cy) ||
+                                     (showShopButton && shop_layout::button_at(ix, iy)) ||
                                      (shop.armedDecor >= 0 && shop.hoverCell >= 0)));
         if (wantPass != passthrough) {
             if (wantPass) SetWindowState(FLAG_WINDOW_MOUSE_PASSTHROUGH);
@@ -180,7 +182,7 @@ int main(int argc, char** argv) {
             passthrough = wantPass;
         }
         hovering = inside || drag.active;
-        const bool wantResize = onHandle || drag.active;
+        const bool wantResize = canGrab || drag.active;
         if (wantResize != resizeCursor) SetMouseCursor((resizeCursor = wantResize) ? MOUSE_CURSOR_RESIZE_EW : MOUSE_CURSOR_DEFAULT);
         if (drag.active) {
             int sx = 0;
@@ -204,7 +206,12 @@ int main(int argc, char** argv) {
         if (std::exchange(strip.summoned, false)) for (int i = 0; i < static_cast<int>(world.moss.size()); ++i) world_pet(world, i);
         if (!passthrough || trayMenu) {
             const bool pressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
-            if (shop.open) {
+            if (moveMode) {
+                if (pressed && !drag.active && canGrab) { // 위치 조정 모드: 띠 안 아무 데나 잡고 가로로 끈다
+                    int sx = 0;
+                    if (dm_cursor_screen_x(&sx)) strip_drag_begin(drag, sx);
+                }
+            } else if (shop.open) {
                 const int themeBefore = kit.theme;
                 if (shop_input(shop, eco, garden, kit, ix, iy, pressed, IsMouseButtonDown(MOUSE_BUTTON_LEFT), GetTime())) {
                     art::set_garden_width(garden.width()); // 넓히기를 샀으면 이끼 바닥을 다시 굽는다
@@ -231,7 +238,7 @@ int main(int argc, char** argv) {
                         sound::play_pick();
                         saveGame();
                     }
-                } else if (onHandle) {
+                } else if (canGrab) {
                     int sx = 0;
                     if (dm_cursor_screen_x(&sx)) strip_drag_begin(drag, sx); // 손잡이 → 가로 위치 옮기기
                 } else if (showShopButton && shop_layout::button_at(ix, iy)) {
@@ -250,8 +257,20 @@ int main(int argc, char** argv) {
                     }
                 }
             }
-            // 우클릭: 상점·배치 중이면 닫기/취소, 아니면 메뉴 (M4): 배율 · 항상 위 · 소리 · 시작 프로그램 · 종료
-            if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && (shop.open || shop.armedDecor >= 0 || bringSpecies >= 0)) {
+            // 우클릭: 위치 조정 중이면 모드 끝내기(끄는 중이면 그 자리에서 저장), 상점·배치 중이면 닫기/취소,
+            // 아니면 메뉴 (M4): 배율 · 위치 조정 · 항상 위 · 소리 · 시작 프로그램 · 종료
+            if (moveMode) {
+                if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) || trayMenu) {
+                    if (drag.active) { // 끄는 도중 우클릭하면 지금 위치로 끝내고 저장
+                        strip_drag_end(drag);
+                        if (drag.offset != drag.startOffset) {
+                            cfg.stripX = drag.offset;
+                            slot_store_settings(setSlot, cfg);
+                        }
+                    }
+                    moveMode = false;
+                }
+            } else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && (shop.open || shop.armedDecor >= 0 || bringSpecies >= 0)) {
                 shop.open = false;
                 shop.armedDecor = -1;
                 bringSpecies = -1; // 데려오기 취소
@@ -267,7 +286,12 @@ int main(int argc, char** argv) {
                 menu.stars = dex.stars;
                 const DmMenuCmd cmd = dm_show_context_menu(hwnd, menu);
                 if (cmd == DM_MENU_QUIT) break;
-                if (cmd == DM_MENU_SCALE_2 || cmd == DM_MENU_SCALE_3 || cmd == DM_MENU_SCALE_4) {
+                if (cmd == DM_MENU_MOVE) { // 위치 조정 모드: 띠 전체를 끌 수 있고 우클릭으로 끝낸다
+                    shop.open = false;
+                    shop.armedDecor = -1;
+                    bringSpecies = -1;
+                    moveMode = true;
+                } else if (cmd == DM_MENU_SCALE_2 || cmd == DM_MENU_SCALE_3 || cmd == DM_MENU_SCALE_4) {
                     const int ns = cmd == DM_MENU_SCALE_2 ? 2 : (cmd == DM_MENU_SCALE_3 ? 3 : 4);
                     if (ns != gScale) {
                         gScale = ns;
@@ -307,8 +331,9 @@ int main(int argc, char** argv) {
         }
 
         // 쓰다듬기: 모스링 위에서 좌우로 움직이면 하트 (기획안 5.4). 상점·배치·데려오기 중엔 안 함, 겹쳐도 획이 안 끊기게 어느 모스링인지는 안 따짐
-        const int petMoss = inside && !shop.open && shop.armedDecor < 0 && bringSpecies < 0 ? world_moss_at(world, ix, iy) : -1;
-        world.gazeX = inside && !shop.open ? ix : -1;
+        const int petMoss =
+            inside && !moveMode && !shop.open && shop.armedDecor < 0 && bringSpecies < 0 ? world_moss_at(world, ix, iy) : -1;
+        world.gazeX = inside && !moveMode && !shop.open ? ix : -1;
         if (pet_update(petting, petMoss >= 0, ix, GetTime())) {
             world_pet(world, petMoss);
             ++eco.pets;
@@ -360,14 +385,16 @@ int main(int argc, char** argv) {
         ClearBackground(BLANK);
         scene_draw(world, eco.dew, tick, gMask, &garden, &fx, eco.puddle, &kit, eco.totalDew, dex.stars, eco.stardust);
         if (kit.sparkle) art::draw_sparkles(tick); // 반짝이는 정원 (별가루)
-        if (shop.open) shop_draw(shop, eco, garden, kit);
-        else if (shop.armedDecor >= 0) shop_draw_placement(shop, garden, tick);
-        else if (bringSpecies >= 0 && inside) { // 데려오기: 가리킨 모스링에 깜빡이는 칸
-            const int i = world_moss_at(world, ix, iy);
-            if (i >= 0) art::draw_placement_cursor(world.moss[i].x + 2, tick, true);
+        if (!moveMode) { // 위치 조정 중에는 상점·배치·데려오기 표시를 잠시 감춘다
+            if (shop.open) shop_draw(shop, eco, garden, kit);
+            else if (shop.armedDecor >= 0) shop_draw_placement(shop, garden, tick);
+            else if (bringSpecies >= 0 && inside) { // 데려오기: 가리킨 모스링에 깜빡이는 칸
+                const int i = world_moss_at(world, ix, iy);
+                if (i >= 0) art::draw_placement_cursor(world.moss[i].x + 2, tick, true);
+            }
+            else if (showShopButton) shop_draw_button(shop);
+            else if (!inside) shop_draw_nudge(eco, garden, tick); // 살 수 있는 게 있으면 상점 자리에 작은 불빛
         }
-        else if (showShopButton) shop_draw_button(shop);
-        else if (!inside) shop_draw_nudge(eco, garden, tick); // 살 수 있는 게 있으면 상점 자리에 작은 불빛
         EndTextureMode();
 
         BeginDrawing();
@@ -375,6 +402,14 @@ int main(int argc, char** argv) {
         DrawTexturePro(canvas.texture, Rectangle{0, 0, art::W, -art::H}, // RenderTexture 는 위아래가 뒤집혀 있음
                        Rectangle{0, 0, static_cast<float>(art::W * gScale), static_cast<float>(art::H * gScale)},
                        Vector2{0, 0}, 0, WHITE);
+        if (moveMode) { // 위치 조정 모드 표시: 노란 테두리 (좌우로 끌고 우클릭으로 끝낸다)
+            const int bw = art::W * gScale, bh = art::H * gScale, th = gScale;
+            const Color border{255, 214, 102, 255};
+            DrawRectangle(0, 0, bw, th, border);
+            DrawRectangle(0, bh - th, bw, th, border);
+            DrawRectangle(0, 0, th, bh, border);
+            DrawRectangle(bw - th, 0, th, bh, border);
+        }
         shop_draw_text(shop, eco, kit, gScale);
         if constexpr (kDevBuild) DrawText(str::dev_label(), art::W * gScale - 64, 4, 10, Color{255, 120, 120, 220}); // 개발자 빌드 표시 (배포본엔 없음)
         EndDrawing();
