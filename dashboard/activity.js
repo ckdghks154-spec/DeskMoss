@@ -1,6 +1,22 @@
 // 자동 생성 — 손으로 고치지 않는다. 푸시될 때마다 .github/workflows/activity.yml 이 맨 앞에 붙인다.
 window.DESKMOSS_ACTIVITY = [
  {
+  "at": "2026-12-23T22:37:03+09:00",
+  "who": "sik8h",
+  "branch": "feat/mossling-habits",
+  "n": 1,
+  "areas": {
+   "문서": 2,
+   "코드": 5,
+   "테스트": 1
+  },
+  "titles": [
+   "feat(mossling): 40종이 저마다 다른 버릇을 하게"
+  ],
+  "url": "https://github.com/marvelousjerry/desk-moss/commit/714bc74fd611",
+  "summary": "sik8h 님이 feat/mossling-habits 에 커밋 1개 — 파일 8개 (코드 5 · 문서 2 · 테스트 1). feat(mossling): 40종이 저마다 다른 버릇을 하게"
+ },
+ {
   "at": "2026-12-23T22:32:29+09:00",
   "who": "marvelousjerry",
   "branch": "main",
@@ -3346,19 +3362,5 @@ window.DESKMOSS_ACTIVITY = [
   ],
   "url": "https://github.com/marvelousjerry/desk-moss/compare/c62e7b8e03c8...11c12b1f35c4",
   "summary": "marvelousjerry 님이 main 에 커밋 1개 — 파일 1개 (문서 1). docs: 가격 산정 근거 — 기준점·한 장 순수익·판매량 시나리오·Steam 가격 규칙 (#6)"
- },
- {
-  "at": "2026-12-21T23:29:26+09:00",
-  "who": "marvelousjerry",
-  "branch": "docs/pricing",
-  "n": 1,
-  "areas": {
-   "문서": 1
-  },
-  "titles": [
-   "docs: 가격 산정 근거 — 기준점·한 장 순수익·판매량 시나리오·Steam 가격 규칙"
-  ],
-  "url": "https://github.com/marvelousjerry/desk-moss/commit/7e1d95bbc30c",
-  "summary": "marvelousjerry 님이 docs/pricing 에 커밋 1개 — 파일 1개 (문서 1). docs: 가격 산정 근거 — 기준점·한 장 순수익·판매량 시나리오·Steam 가격 규칙"
  }
 ];
